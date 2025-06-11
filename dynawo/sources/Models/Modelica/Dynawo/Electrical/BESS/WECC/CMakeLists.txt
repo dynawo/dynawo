@@ -20,6 +20,18 @@ set(MODEL_FILES
   BESSCurrentSourceNoPlantControl.mo
   BESSCurrentSourceNoPlantControl.extvar
   BESSCurrentSourceNoPlantControl.mandatoryParam
+  BESSCurrentSource2.mo
+  BESSCurrentSource2.extvar
+  BESSCurrentSource2.mandatoryParam
+  BESSCurrentSourceNoPlantControl2.mo
+  BESSCurrentSourceNoPlantControl2.extvar
+  BESSCurrentSourceNoPlantControl2.mandatoryParam
+  BESSCurrentSource3.mo
+  BESSCurrentSource3.extvar
+  BESSCurrentSource3.mandatoryParam
+  BESSCurrentSourceNoPlantControl3.mo
+  BESSCurrentSourceNoPlantControl3.extvar
+  BESSCurrentSourceNoPlantControl3.mandatoryParam
   )
 
 #

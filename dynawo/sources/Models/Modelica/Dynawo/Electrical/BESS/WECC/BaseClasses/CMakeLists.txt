@@ -13,6 +13,7 @@ set(MODEL_FILES
   package.mo
   package.order
   BaseBESSCurrentSource.mo
+  BaseBESSCurrentSourceDE.mo
   )
 
 #

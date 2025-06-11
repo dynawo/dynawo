@@ -117,6 +117,6 @@ equation
     Line(points = {{411, -7}, {470, -7}, {470, -30}, {550, -30}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
 
   annotation(
-  preferredView = "diagram",
+    preferredView = "diagram",
     Icon(graphics = {Text(origin = {-19, 11}, extent = {{-45, 23}, {84, -40}}, textString = "REEC C"), Text(origin = {-16, 134}, extent = {{-13, 4}, {21, -5}}, textString = "PAuxPu"), Text(origin = {-87, 127}, extent = {{-14, 9}, {21, -14}}, textString = "ipMaxPu"), Text(origin = {48, 128}, extent = {{-12, 8}, {19, -12}}, textString = "iqMaxPu"), Text(origin = {-47, 128}, extent = {{-15, 9}, {23, -15}}, textString = "ipMinPu"), Text(origin = {81, 129}, extent = {{-12, 9}, {19, -15}}, textString = "iqMinPu")}));
 end REECc;
