@@ -1381,4 +1381,16 @@ ModelMulti::evalLinearization(const double t, const vector<double>& y, const vec
   return linearizedSystem;
 }
 
+void ModelMulti::setSymbolicJacobian() {
+  for (auto& subModel : subModels_) {
+    subModel->setEvalJIsSymbolic();
+  }
+}
+
+void ModelMulti::setSymbolicResidual() {
+  for (auto& subModel : subModels_) {
+    subModel->setEvalFIsSymbolic();
+  }
+}
+
 }  // namespace DYN
