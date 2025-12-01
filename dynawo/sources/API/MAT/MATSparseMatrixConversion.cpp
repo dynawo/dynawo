@@ -34,10 +34,13 @@ fromSparseMatrix(const DYN::SparseMatrix& sparseMatrix) {
 
   // the arrays of the sparse matrix are allocated by blocks, only the first values are meaningful
   const unsigned int nbNonZeros = sparseMatrix.nbElem();
+  const std::vector<unsigned int>& ap = sparseMatrix.getAp();
+  const std::vector<unsigned int>& ai = sparseMatrix.getAi();
+  const std::vector<double>& ax = sparseMatrix.getAx();
   return Matrix(sparseMatrix.nbRow(), nbColumns, Matrix::Storage::BY_COLUMNS,
-                std::vector<unsigned int>(sparseMatrix.Ap_.begin(), sparseMatrix.Ap_.begin() + nbColumns + 1),
-                std::vector<unsigned int>(sparseMatrix.Ai_.begin(), sparseMatrix.Ai_.begin() + nbNonZeros),
-                std::vector<double>(sparseMatrix.Ax_.begin(), sparseMatrix.Ax_.begin() + nbNonZeros));
+                std::vector<unsigned int>(ap.begin(), ap.begin() + nbColumns + 1),
+                std::vector<unsigned int>(ai.begin(), ai.begin() + nbNonZeros),
+                std::vector<double>(ax.begin(), ax.begin() + nbNonZeros));
 }
 
 }  // namespace matrix

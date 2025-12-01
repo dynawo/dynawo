@@ -1235,13 +1235,13 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   smj.changeCol();
   smj.changeCol();
   // column IBranch_re: irb, iib, ur1, ur2, omegaRef
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[2], -smj.Ax_[3]);
-  ASSERT_EQ(smj.Ai_[4], 2u);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[4], smj.Ax_[1] * y[1]);  // omegaNom * X * iib, with omegaRef = y[2] = 1
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[2], -smj.getAx()[3]);
+  ASSERT_EQ(smj.getAi()[4], 2u);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[4], smj.getAx()[1] * y[1]);  // omegaNom * X * iib, with omegaRef = y[2] = 1
   // column IBranch_im: irb, iib, ui1, ui2, omegaRef
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[7], -smj.Ax_[8]);
-  ASSERT_EQ(smj.Ai_[9], 2u);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[9], smj.Ax_[5] * y[0]);  // - omegaNom * X * irb, with omegaRef = y[2] = 1
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[7], -smj.getAx()[8]);
+  ASSERT_EQ(smj.getAi()[9], 2u);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[9], smj.getAx()[5] * y[0]);  // - omegaNom * X * irb, with omegaRef = y[2] = 1
   ASSERT_EQ(smj.nbElem(), 10);
 
   SparseMatrix smjPrime;
@@ -1249,7 +1249,7 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   dl->evalJtPrim(0, smjPrime);
   smjPrime.changeCol();
   smjPrime.changeCol();
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smjPrime.Ax_[0], smjPrime.Ax_[1]);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjPrime.getAx()[0], smjPrime.getAx()[1]);
   ASSERT_EQ(smjPrime.nbElem(), 2);
 
   ASSERT_NO_THROW(dl->evalDerivatives(1));
@@ -1288,8 +1288,8 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   dl->evalJt(1., 0, smjQuasiStatic);
   ASSERT_EQ(smjQuasiStatic.nbElem(), smjSteadyState.nbElem());
   for (int i = 0; i < smjQuasiStatic.nbElem(); ++i) {
-    ASSERT_EQ(smjQuasiStatic.Ai_[i], smjSteadyState.Ai_[i]);
-    ASSERT_DOUBLE_EQUALS_DYNAWO(smjQuasiStatic.Ax_[i], smjSteadyState.Ax_[i]);
+    ASSERT_EQ(smjQuasiStatic.getAi()[i], smjSteadyState.getAi()[i]);
+    ASSERT_DOUBLE_EQUALS_DYNAWO(smjQuasiStatic.getAx()[i], smjSteadyState.getAx()[i]);
   }
 
   SparseMatrix smjPrimeQuasiStatic;
@@ -1362,7 +1362,7 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   int size3 = dl3->sizeF();
   smj3.init(size3, size3);
   dl3->evalJt(1., 0, smj3);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[0], 1);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.getAx()[0], 1);
   ASSERT_EQ(smj3.nbElem(), 2);
 
   // test evalJtPrim: one empty column per equation, the term of the next column must be in the third column
@@ -1372,7 +1372,7 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   smjPrime3.changeCol();
   smjPrime3.addTerm(0, 1.);
   ASSERT_EQ(smjPrime3.nbElem(), 1);
-  ASSERT_EQ(smjPrime3.Ap_[2], 0u);
+  ASSERT_EQ(smjPrime3.getAp()[2], 0u);
 
   // Close side2 then only side1 then both sides
   unsigned nbG = 9;
