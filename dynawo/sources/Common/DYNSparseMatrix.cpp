@@ -251,7 +251,7 @@ double SparseMatrix::infinityNorm() const {
 void SparseMatrix::getRowColIndicesFromPosition(const unsigned int position, int& iRow, int& jCol) const {
   assert(position < static_cast<unsigned int>(nbTerm_) && "Position must be lower than number of terms");
   const auto lower = std::upper_bound(Ap_.begin(), Ap_.end(), position);
-  iRow = Ai_[position];
+  iRow = static_cast<int>(Ai_[position]);
   jCol = static_cast<int>(lower - Ap_.begin()) - 1;
 }
 

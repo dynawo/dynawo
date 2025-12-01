@@ -462,27 +462,27 @@ TEST(ModelsModelNetwork, ModelNetworkDanglingLineJt) {
   smj.init(size, size);
   dl->evalJt(1., 0, smj);
   ASSERT_EQ(smj.nbElem(), 8);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[0], -0.041666666666666664);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[1], -0.041666666666666671);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[2], -0.034107399762306888);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[3],  0.040991117783198847);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[4],  0.041666666666666671);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[5], -0.041666666666666664);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[6], -0.042342215550134496);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[7],  0.11744073309564021);
-  ASSERT_EQ(smj.Ap_[0], 0);
-  ASSERT_EQ(smj.Ap_[1], 4);
-  ASSERT_EQ(smj.Ap_[2], 8);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[0], -0.041666666666666664);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[1], -0.041666666666666671);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[2], -0.034107399762306888);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[3],  0.040991117783198847);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[4],  0.041666666666666671);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[5], -0.041666666666666664);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[6], -0.042342215550134496);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.getAx()[7],  0.11744073309564021);
+  ASSERT_EQ(smj.getAp()[0], 0);
+  ASSERT_EQ(smj.getAp()[1], 4);
+  ASSERT_EQ(smj.getAp()[2], 8);
 
   dl->getModelBus()->switchOff();
   SparseMatrix smj2;
   smj2.init(size, size);
   dl->evalJt(1., 0, smj2);
   ASSERT_EQ(smj2.nbElem(), 2);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[0], 1.0);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[1], 1.0);
-  ASSERT_EQ(smj2.Ap_[0], 0);
-  ASSERT_EQ(smj2.Ap_[1], 1);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.getAx()[0], 1.0);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.getAx()[1], 1.0);
+  ASSERT_EQ(smj2.getAp()[0], 0);
+  ASSERT_EQ(smj2.getAp()[1], 1);
 
   SparseMatrix smjPrime;
   smjPrime.init(size, size);
@@ -534,7 +534,7 @@ TEST(ModelsModelNetwork, ModelNetworkDanglingLineAlphaBetaJt) {
   dl->evalJt(1., 0, smj);
   ASSERT_EQ(smj.nbElem(), 8);
   // the load is no longer a constant power load (see ModelNetworkDanglingLineJt)
-  ASSERT_GT(std::abs(smj.Ax_[2] - (-0.034107399762306888)), 1e-6);
+  ASSERT_GT(std::abs(smj.getAx()[2] - (-0.034107399762306888)), 1e-6);
 
   // compare the derivatives with respect to the fictitious node voltage with finite differences
   const double h = 1e-6;
@@ -548,8 +548,8 @@ TEST(ModelsModelNetwork, ModelNetworkDanglingLineAlphaBetaJt) {
     dl->evalF(UNDEFINED_EQ);
     const std::vector<double> fMinus = f;
     y[fictNums[iVar]] = yRef;
-    ASSERT_NEAR(smj.Ax_[2 + iVar], (fPlus[0] - fMinus[0]) / (2. * h), 1e-6);  // d(f[0])/d(yFict)
-    ASSERT_NEAR(smj.Ax_[6 + iVar], (fPlus[1] - fMinus[1]) / (2. * h), 1e-6);  // d(f[1])/d(yFict)
+    ASSERT_NEAR(smj.getAx()[2 + iVar], (fPlus[0] - fMinus[0]) / (2. * h), 1e-6);  // d(f[0])/d(yFict)
+    ASSERT_NEAR(smj.getAx()[6 + iVar], (fPlus[1] - fMinus[1]) / (2. * h), 1e-6);  // d(f[1])/d(yFict)
   }
   delete[] zConnected;
 }
