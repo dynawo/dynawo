@@ -155,7 +155,7 @@ SparseMatrix::free() {
 void SparseMatrix::print() const {
   for (int iCol = 0; iCol < nbCol_; ++iCol) {
     for (unsigned ind = Ap_[iCol]; ind < Ap_[iCol + 1]; ++ind) {
-      int iRow = Ai_[ind];
+      int iRow = static_cast<int>(Ai_[ind]);
       Trace::debug() << "A(" << iRow << ";" << iCol << ")" << std::setprecision(16) << Ax_[ind] << Trace::endline;
     }
   }
@@ -193,7 +193,7 @@ SparseMatrix::erase(const std::unordered_set<int>& rows, const std::unordered_se
     if (itC == columns.end()) {
       M.changeCol();
       for (unsigned ind = Ap_[iCol]; ind < Ap_[iCol + 1]; ++ind) {
-        int iRow = Ai_[ind];
+        int iRow = static_cast<int>(Ai_[ind]);
         itL = rows.find(iRow);
 
         if (itL == rows.end()) {
@@ -251,7 +251,7 @@ double SparseMatrix::infinityNorm() const {
 void SparseMatrix::getRowColIndicesFromPosition(const unsigned int position, int& iRow, int& jCol) const {
   assert(position < static_cast<unsigned int>(nbTerm_) && "Position must be lower than number of terms");
   const auto lower = std::upper_bound(Ap_.begin(), Ap_.end(), position);
-  iRow = Ai_[position];
+  iRow = static_cast<int>(Ai_[position]);
   jCol = static_cast<int>(lower - Ap_.begin()) - 1;
 }
 
