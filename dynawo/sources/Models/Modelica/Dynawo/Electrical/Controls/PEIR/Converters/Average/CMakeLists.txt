@@ -13,6 +13,7 @@ set(MODEL_FILES
   # Average converters control models
   package.mo
   package.order
+  DynGridFollowingControl.mo
   DynGridFollowingControlQ.mo
   DynGridFollowingControlU.mo
   DynGridFormingControlVSM.mo

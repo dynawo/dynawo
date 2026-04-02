@@ -12,6 +12,8 @@
 set(MODEL_FILES
   package.mo
   package.order
+  DynGFL.mo
+  DynGFL.extvar
   DynGFLConverterQCtrl.mo
   DynGFLConverterQCtrl.extvar
   DynGFLConverterQCtrl.mandatoryParam

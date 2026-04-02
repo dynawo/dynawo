@@ -30,6 +30,7 @@ set(MODELICA_PREASSEMBLED_MODELS
   DistanceProtectionLineFourZonesWithBlinder.xml
   DistanceProtectionLineTwoZones.xml
   DistanceProtectionLineTwoZonesWithBlinder.xml
+  DynGridFollowing.xml
   DoubleStep.xml
   DynGridFollowingConverterQ.xml
   DynGridFollowingConverterQBandWidth.xml

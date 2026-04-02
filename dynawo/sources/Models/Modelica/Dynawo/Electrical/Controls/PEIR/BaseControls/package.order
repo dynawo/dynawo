@@ -1,7 +1,10 @@
 Auxiliaries
 CurrentLoops
 DER
+GFL
 GFM
+Plant
+VirtualImpedance2
 InnerControls
 OuterLoops
 PlantController

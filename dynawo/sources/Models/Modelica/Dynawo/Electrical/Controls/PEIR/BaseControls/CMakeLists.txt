@@ -12,7 +12,9 @@
 add_subdirectory(Auxiliaries A)
 add_subdirectory(CurrentLoops C)
 add_subdirectory(DER D)
+add_subdirectory(GFL GFL)
 add_subdirectory(GFM GFM)
+add_subdirectory(Plant Pl)
 add_subdirectory(InnerControls I)
 add_subdirectory(OuterLoops O)
 add_subdirectory(PlantController P)
@@ -21,6 +23,7 @@ set(MODEL_FILES
   # Converter control elements models
   package.mo
   package.order
+  VirtualImpedance2.mo
   )
 
 #
