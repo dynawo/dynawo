@@ -872,7 +872,7 @@ SolverIDA::solveStep(double tAim, double& tNxt) {
         }
         if (alternativeStrategiesOnDivergenceStage_ == 0) {
           Trace::info() << DYNLog(SolverIDAForceReinitErrFail) << Trace::endline;
-          forceReinitOnDivergence(ALGEBRAIC_J_UPDATE_MODE);
+          forceReinitOnDivergence(ALGEBRAIC_J_J_UPDATE_MODE);
           ++alternativeStrategiesOnDivergenceStage_;
           break;
         } else if (alternativeStrategiesOnDivergenceStage_ == 1) {
