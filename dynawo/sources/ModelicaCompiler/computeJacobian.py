@@ -935,7 +935,7 @@ def print_block_code(residual_code, evalF_code, jacobian_code, jacobian_prim_cod
                 # no value on this path of the if tree (e.g. no case of a multiswitch matches): it does not depend on x
                 unassigned_tmps[tmp_var] = sp.Symbol(tmp_var)
         try:
-            sp_res_expr = sp.sympify(rhs_res_expr, locals={'x': x, 'xd': xd, 'xValue': x_value, **C_FUNCTIONS, **sym_exprs, **unassigned_tmps})
+            sp_res_expr = sp.sympify(rhs_res_expr, locals={'x': x, 'xd': xd, 'xValue': x_value, 'pow':sp.Pow, **C_FUNCTIONS, **sym_exprs, **unassigned_tmps})
         except Exception as e:
             print("residual expression not handled in the symbolic jacobian (" + type(e).__name__ + ": " + str(e) + ")")
             print("  residual " + str(residual_index) + ": " + str(residual_equation))
