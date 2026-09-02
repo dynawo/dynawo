@@ -1182,7 +1182,7 @@ def replace_getTable1DValue(match):
     ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/|SHOULD NOT BE USED - CALCULATED VAR')
     text = match.group()
     match_state_var = ptrn_vars.search(match.group('var_input'))
-    if match_state_var is not None:
+    if match_state_var is not None and "DISCRETE" not in match.group('var_input'):
         text = re.sub(TABLE_1D_VALUE_FUNC + r"\(", "ModelicaStandardTables_CombiTable1D_getDerValue(", text, count=1)
     return text
 
@@ -1191,7 +1191,8 @@ def replace_getTable2DValue(match):
     text = match.group()
     match_state_var1 = ptrn_vars.search(match.group('var_input1'))
     match_state_var2 = ptrn_vars.search(match.group('var_input2'))
-    if match_state_var1 is not None and match_state_var2 is not None:
+    if match_state_var1 is not None and match_state_var2 is not None \
+    and "DISCRETE" not in match.group('var_input1') and "DISCRETE" not in match.group('var_input2'):
         text = re.sub(TABLE_2D_VALUE_FUNC + r"\(", "ModelicaStandardTables_CombiTable2D_getDerValue(", text, count=1)
     return text
 
@@ -1200,7 +1201,7 @@ def replace_getTimeTableValue(match):
 
     text = match.group()
     match_state_var = ptrn_vars.search(match.group('var_input'))
-    if match_state_var is not None:
+    if match_state_var is not None and "DISCRETE" not in match.group('var_input'):
         text = re.sub(TIME_TABLE_VALUE_FUNC + r"\(", "ModelicaStandardTables_CombiTimeTable_getDerValue(", text, count=1)
     return text
 
@@ -1222,18 +1223,22 @@ def replace_combi_table_jacobian_adept(line):
 
     # a remaining call with a variable input means that the replacement failed
     # (the greedy patterns may also catch the input of a get*ValueNoDer call, without derivative, on the same line)
+    # a DISCRETE input has no derivative: the call is kept as is
     match1d = re.search(ptrn_1d, line)
     match2d = re.search(ptrn_2d, line)
     matcht = re.search(ptrn_t, line)
-    if match1d and ('derivativesVars' in match1d.group('var_input') or 'realVars' in match1d.group('var_input')):
+    if match1d and ('derivativesVars' in match1d.group('var_input') or 'realVars' in match1d.group('var_input')) \
+    and "DISCRETE" not in match1d.group('var_input'):
         if 'NoDer(' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTable1DValue in adept Jacobian.")
-    elif match2d and ('derivativesVars' in match2d.group('var_input1') or 'realVars' in match2d.group('var_input1') or 'derivativesVars' in match2d.group('var_input2') or 'realVars' in match2d.group('var_input2')):
+    elif match2d and ((('derivativesVars' in match2d.group('var_input1') or 'realVars' in match2d.group('var_input1')) and "DISCRETE" not in match2d.group('var_input1')) \
+    or (('derivativesVars' in match2d.group('var_input2') or 'realVars' in match2d.group('var_input2')) and "DISCRETE" not in match2d.group('var_input2'))):
         if 'NoDer(' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTable2DValue in adept Jacobian.")
-    elif matcht and ('derivativesVars' in matcht.group('var_input') or 'realVars' in matcht.group('var_input')):
+    elif matcht and ('derivativesVars' in matcht.group('var_input') or 'realVars' in matcht.group('var_input')) \
+    and "DISCRETE" not in matcht.group('var_input'):
         if 'NoDer(' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTimeTableValue in adept Jacobian.")
