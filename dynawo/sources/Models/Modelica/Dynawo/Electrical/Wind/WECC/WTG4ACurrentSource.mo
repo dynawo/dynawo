@@ -12,7 +12,6 @@ within Dynawo.Electrical.Wind.WECC;
 * This file is part of Dynawo, a hybrid C++/Modelica open source suite
 * of simulation tools for power systems.
 */
-
 model WTG4ACurrentSource "WECC Wind Turbine model with a simplified drive train model WTGTB (dual-mass model) and with a current source as interface with the grid"
   extends Dynawo.Electrical.Controls.PLL.ParamsPLL;
   extends Dynawo.Electrical.Controls.WECC.Parameters.REPC.ParamsREPC;
@@ -42,7 +41,7 @@ model WTG4ACurrentSource "WECC Wind Turbine model with a simplified drive train 
     PMinREPCPu = PMinREPCPu,
     QMaxREPCPu = QMaxREPCPu,
     QMinREPCPu = QMinREPCPu,
-    RcPu = RPu,
+    RcPu = RPu * SystemBase.SnRef / SNom,
     RefFlag = RefFlag,
     tFilterPC = tFilterPC,
     tFt = tFt,
@@ -50,8 +49,8 @@ model WTG4ACurrentSource "WECC Wind Turbine model with a simplified drive train 
     tLag = tLag,
     tpREPC = 0.05,
     VCompFlag = VCompFlag,
-    VFrz = VFrz,
-    XcPu = XPu,
+    VFrzPu = VFrzPu,
+    XcPu = XPu * SystemBase.SnRef / SNom,
     DbdPu = DbdPu,
     EMaxPu = EMaxPu,
     EMinPu = EMinPu,
@@ -111,7 +110,7 @@ equation
   annotation(
     preferredView = "diagram",
     Documentation(info = "<html>
-<p> This block contains the generic WECC WTG model according to (in case page cannot be found, copy link in browser): <br><a href=\"https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf\">https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf</a> </p>
+<p> This block contains the generic WECC WTG model.</p>
 <p> The overall model is structured as follows:
 <ul>
 <li> Main model: WECC_Wind with terminal connection and measurement inputs for P/Q/U/I. </li>

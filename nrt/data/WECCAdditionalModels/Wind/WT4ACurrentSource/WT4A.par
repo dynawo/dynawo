@@ -89,7 +89,7 @@
     <par type="DOUBLE" name="WT4A_VDipPu" value="0.9"/>
     <par type="BOOL" name="WT4A_VFlag" value="true"/>
     <par type="BOOL" name="WT4A_VCompFlag" value="false"/>
-    <par type="DOUBLE" name="WT4A_VFrz" value="0"/>
+    <par type="DOUBLE" name="WT4A_VFrzPu" value="0"/>
     <par type="DOUBLE" name="WT4A_VMaxPu" value="1.1"/>
     <par type="DOUBLE" name="WT4A_VMinPu" value="0.9"/>
     <par type="DOUBLE" name="WT4A_VRef0Pu" value="0"/>
@@ -100,7 +100,7 @@
     <par type="DOUBLE" name="WT4A_Dbd2Pu" value="0.05"/>
     <par type="DOUBLE" name="WT4A_EMaxPu" value="0.5"/>
     <par type="DOUBLE" name="WT4A_EMinPu" value="-0.5"/>
-    <par type="DOUBLE" name="WT4A_FDbd1Pu" value="0.004"/>
+    <par type="DOUBLE" name="WT4A_FDbd1Pu" value="-0.004"/>
     <par type="DOUBLE" name="WT4A_FDbd2Pu" value="1"/>
     <par type="DOUBLE" name="WT4A_FEMaxPu" value="999"/>
     <par type="DOUBLE" name="WT4A_FEMinPu" value="-999"/>
