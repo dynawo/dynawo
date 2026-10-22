@@ -420,6 +420,56 @@ job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.
 test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
 
 ##################################
+#    WECC PV Current Source 2    #
+##################################
+
+case_name = "DynaSwing - WECC - PV - Current source 2"
+case_description = "WECC - PV - Current Source - REPC-C - REEC-A - REGC-A"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "WECC", "PV", "WECCPVCurrentSource2", "WECCPV.jobs")
+
+test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
+
+###########################################
+#    WECC PV Current Source 2 (freeze)    #
+###########################################
+
+case_name = "DynaSwing - WECC - PV - Current source 2 - Freeze"
+case_description = "WECC - PV - Current Source - REPC-C - REEC-A - REGC-A - Freeze activated"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "WECC", "PV", "WECCPVCurrentSource2Freeze", "WECCPV.jobs")
+
+test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
+
+##############################################
+#    WECC PV Current Source 2 (RefFlag 0)    #
+##############################################
+
+case_name = "DynaSwing - WECC - PV - Current source 2 - RefFlag 0"
+case_description = "WECC - PV - Current Source - REPC-C - REEC-A - REGC-A - RefFlag set to 0"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "WECC", "PV", "WECCPVCurrentSource2RefFlag0", "WECCPV.jobs")
+
+test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
+
+##############################################
+#    WECC PV Current Source 2 (RefFlag 2)    #
+##############################################
+
+case_name = "DynaSwing - WECC - PV - Current source 2 - RefFlag 2"
+case_description = "WECC - PV - Current Source - REPC-C - REEC-A - REGC-A - RefFlag set to 2"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "WECC", "PV", "WECCPVCurrentSource2RefFlag2", "WECCPV.jobs")
+
+test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
+
+#############################################
+#    WECC PV Current Source 2 (SNom 200)    #
+#############################################
+
+case_name = "DynaSwing - WECC - PV - Current source 2 - SNom 200 MVA"
+case_description = "WECC - PV - Current Source - REPC-C - REEC-A - REGC-A - SNom at 200 MVA"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "WECC", "PV", "WECCPVCurrentSource2SNom200", "WECCPV.jobs")
+
+test_cases.append((case_name, case_description, job_file, 5, standardReturnCodeType, standardReturnCode))
+
+##################################
 #     WECC PV Voltage Source 1   #
 ##################################
 

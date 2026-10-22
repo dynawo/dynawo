@@ -1,5 +1,9 @@
 PVCurrentSource
 PVCurrentSource2
+PVCurrentSource2Freeze
+PVCurrentSource2RefFlag0
+PVCurrentSource2RefFlag2
+PVCurrentSource2SNom200
 PVVoltageSource2
 PVVoltageSource4
 PVVoltageSourceNoPPC

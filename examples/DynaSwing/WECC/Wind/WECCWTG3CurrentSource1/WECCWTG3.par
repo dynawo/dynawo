@@ -102,7 +102,7 @@
     <par type="DOUBLE" name="WTG3_VDipPu" value="0.9"/>
     <par type="BOOL" name="WTG3_VFlag" value="true"/>
     <par type="BOOL" name="WTG3_VCompFlag" value="false"/>
-    <par type="DOUBLE" name="WTG3_VFrz" value="0"/>
+    <par type="DOUBLE" name="WTG3_VFrzPu" value="0"/>
     <par type="DOUBLE" name="WTG3_VMaxPu" value="1.1"/>
     <par type="DOUBLE" name="WTG3_VMinPu" value="0.9"/>
     <par type="DOUBLE" name="WTG3_VRef0Pu" value="0"/>
@@ -113,7 +113,7 @@
     <par type="DOUBLE" name="WTG3_Dbd2Pu" value="0.05"/>
     <par type="DOUBLE" name="WTG3_EMaxPu" value="0.5"/>
     <par type="DOUBLE" name="WTG3_EMinPu" value="-0.5"/>
-    <par type="DOUBLE" name="WTG3_FDbd1Pu" value="0.004"/>
+    <par type="DOUBLE" name="WTG3_FDbd1Pu" value="-0.004"/>
     <par type="DOUBLE" name="WTG3_FDbd2Pu" value="1"/>
     <par type="DOUBLE" name="WTG3_FEMaxPu" value="999"/>
     <par type="DOUBLE" name="WTG3_FEMinPu" value="-999"/>
