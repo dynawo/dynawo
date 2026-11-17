@@ -1449,6 +1449,24 @@ modelica_real real_int_pow(modelica_real base, modelica_integer n) {
 }
 
 #ifdef _ADEPT_
+adept::adouble real_int_pow(adept::adouble base, modelica_integer n) {
+  adept::adouble result = 1.0;
+  const bool negativeExponent = n < 0;
+  if (negativeExponent)
+    n = -n;
+  while (n != 0) {
+    if ((n % 2) != 0) {
+      result *= base;
+      n--;
+    }
+    base *= base;
+    n /= 2;
+  }
+  return negativeExponent ? (1 / result) : result;
+}
+#endif
+
+#ifdef _ADEPT_
 adept::adouble min_real_array_adept(const real_array_t_adept a) {
     size_t nr_of_elements;
     adept::adouble min_element = a.data[0];
