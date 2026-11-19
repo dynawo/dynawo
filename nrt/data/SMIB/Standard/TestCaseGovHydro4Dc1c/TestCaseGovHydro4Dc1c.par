@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite
+    of simulation tools for power systems.
+-->
+<parametersSet xmlns="http://www.rte-france.com/dynawo">
+  <!-- InfiniteBus -->
+  <set id="InfiniteBus">
+    <par type="DOUBLE" name="infiniteBus_UPu" value="1"/>
+    <par type="DOUBLE" name="infiniteBus_UPhase" value="0.0"/>
+  </set>
+  <set id="SynchronousGenerator">
+    <par type="BOOL" name="generator_UseApproximation" value="True"/>
+    <par type="INT" name="generator_ExcitationPu" value="1"/>
+    <par type="DOUBLE" name="generator_md" value="0"/>
+    <par type="DOUBLE" name="generator_mq" value="0"/>
+    <par type="DOUBLE" name="generator_nd" value="0"/>
+    <par type="DOUBLE" name="generator_nq" value="0"/>
+    <par type="DOUBLE" name="generator_MdPuEfd" value="0.74046"/>
+    <par type="DOUBLE" name="generator_DPu" value="0"/>
+    <par type="DOUBLE" name="generator_H" value="1"/>
+    <par type="DOUBLE" name="generator_RaPu" value="0"/>
+    <par type="DOUBLE" name="generator_XlPu" value="0.15"/>
+    <par type="DOUBLE" name="generator_XdPu" value="2"/>
+    <par type="DOUBLE" name="generator_XpdPu" value="0.35"/>
+    <par type="DOUBLE" name="generator_XppdPu" value="0.25"/>
+    <par type="DOUBLE" name="generator_Tpd0" value="5.143"/>
+    <par type="DOUBLE" name="generator_Tppd0" value="0.04"/>
+    <par type="DOUBLE" name="generator_XqPu" value="1.8"/>
+    <par type="DOUBLE" name="generator_XpqPu" value="0.5"/>
+    <par type="DOUBLE" name="generator_XppqPu" value="0.3"/>
+    <par type="DOUBLE" name="generator_Tpq0" value="2.16"/>
+    <par type="DOUBLE" name="generator_Tppq0" value="0.083"/>
+    <par type="DOUBLE" name="generator_UNom" value="15"/>
+    <par type="DOUBLE" name="generator_SNom" value="50"/>
+    <par type="DOUBLE" name="generator_PNomTurb" value="40"/>
+    <par type="DOUBLE" name="generator_PNomAlt" value="40"/>
+    <par type="DOUBLE" name="generator_SnTfo" value="50"/>
+    <par type="DOUBLE" name="generator_UNomHV" value="15"/>
+    <par type="DOUBLE" name="generator_UNomLV" value="15"/>
+    <par type="DOUBLE" name="generator_UBaseHV" value="15"/>
+    <par type="DOUBLE" name="generator_UBaseLV" value="15"/>
+    <par type="DOUBLE" name="generator_RTfPu" value="0"/>
+    <par type="DOUBLE" name="generator_XTfPu" value="0"/>
+    <par type="DOUBLE" name="generator_P0Pu" value="-0.32"/>
+    <par type="DOUBLE" name="generator_Q0Pu" value="0.0883005"/>
+    <par type="DOUBLE" name="generator_U0Pu" value="1"/>
+    <par type="DOUBLE" name="generator_UPhase0" value="0.105023"/>
+    <par type="DOUBLE" name="voltageRegulator_AEx" value="0.0001"/>
+    <par type="DOUBLE" name="voltageRegulator_BEx" value="1.5"/>
+    <par type="DOUBLE" name="voltageRegulator_Ka" value="10"/>
+    <par type="DOUBLE" name="voltageRegulator_Ke" value="0.05"/>
+    <par type="DOUBLE" name="voltageRegulator_Kf" value="0.05"/>
+    <par type="INT" name="voltageRegulator_PositionUel" value="0"/>
+    <par type="DOUBLE" name="voltageRegulator_tA" value="0.05"/>
+    <par type="DOUBLE" name="voltageRegulator_tB" value="0.5"/>
+    <par type="DOUBLE" name="voltageRegulator_tC" value="0.1"/>
+    <par type="DOUBLE" name="voltageRegulator_tE" value="0.5"/>
+    <par type="DOUBLE" name="voltageRegulator_tF" value="1"/>
+    <par type="DOUBLE" name="voltageRegulator_tR" value="0.02"/>
+    <par type="DOUBLE" name="voltageRegulator_VrMaxPu" value="5"/>
+    <par type="DOUBLE" name="voltageRegulator_VrMinPu" value="-5"/>
+    <par type="DOUBLE" name="voltageRegulator_UUel0Pu" value="0"/>
+    <par type="DOUBLE" name="voltageRegulator_EfdMinPu" value="0"/>
+    <par type="INT" name="voltageRegulator_PositionOel" value="0"/>
+    <par type="INT" name="voltageRegulator_PositionScl" value="0"/>
+    <par type="DOUBLE" name="voltageRegulator_UOel0Pu" value="0"/>
+    <par type="DOUBLE" name="voltageRegulator_USclOel0Pu" value="0"/>
+    <par type="DOUBLE" name="voltageRegulator_USclUel0Pu" value="0"/>
+    <par type="DOUBLE" name="governor_ATurb" value="1.2"/>
+    <par type="DOUBLE" name="governor_DeltaOmegaDbPu" value="0"/>
+    <par type="DOUBLE" name="governor_DeltaOmegaEpsPu" value="0"/>
+    <par type="DOUBLE" name="governor_DeltaPDbPu" value="0"/>
+    <par type="DOUBLE" name="governor_DTurb" value="1.1"/>
+    <par type="DOUBLE" name="governor_GMax" value="1"/>
+    <par type="DOUBLE" name="governor_GMin" value="0"/>
+    <par type="DOUBLE" name="governor_HDam" value="1"/>
+    <par type="DOUBLE" name="governor_QNl" value="0"/>
+    <par type="DOUBLE" name="governor_RPerm" value="0.05"/>
+    <par type="DOUBLE" name="governor_RTemp" value="0.3"/>
+    <par type="DOUBLE" name="governor_tG" value="0.5"/>
+    <par type="DOUBLE" name="governor_tP" value="0.1"/>
+    <par type="DOUBLE" name="governor_tR" value="5"/>
+    <par type="DOUBLE" name="governor_tW" value="0.01"/>
+    <par type="DOUBLE" name="governor_UC" value="-0.2"/>
+    <par type="DOUBLE" name="governor_UO" value="0.2"/>
+  </set>
+
+  <!-- line 1 -->
+  <set id="line1">
+    <par type="DOUBLE" name="line_RPu" value="0.1"/>
+    <par type="DOUBLE" name="line_XPu" value="0.3"/>
+    <par type="DOUBLE" name="line_BPu" value="0.0"/>
+    <par type="DOUBLE" name="line_GPu" value="0.0"/>
+  </set>
+
+  <!-- OmegaRef -->
+  <set id="OmegaRef">
+    <par type="DOUBLE" name="setPoint_Value0" value="1"/>
+  </set>
+
+  <!-- PRefPu step -->
+  <set id="PRefPu">
+    <par type="DOUBLE" name="doubleStep_Value0" value="0.0294444"/>
+    <par type="DOUBLE" name="doubleStep_Height1" value="0.0035"/>
+    <par type="DOUBLE" name="doubleStep_tStep1" value="200"/>
+    <par type="DOUBLE" name="doubleStep_Height2" value="0"/>
+    <par type="DOUBLE" name="doubleStep_tStep2" value="600"/>
+  </set>
+<!-- another par set for PRefPu -->
+<!--  <set id="PRefPu">
+    <par type="DOUBLE" name="doubleStep_Value0" value="0.32"/>
+    <par type="DOUBLE" name="doubleStep_Height1" value="0.04"/>
+    <par type="DOUBLE" name="doubleStep_tStep1" value="200"/>
+    <par type="DOUBLE" name="doubleStep_Height2" value="0"/>
+    <par type="DOUBLE" name="doubleStep_tStep2" value="600"/>
+  </set>
+-->
+  <!-- IDA order 2 solver -->
+  <set id="IDA">
+    <par type="INT" name="order" value="2"/>
+    <par type="DOUBLE" name="initStep" value="0.000001"/>
+    <par type="DOUBLE" name="minStep" value="0.000001"/>
+    <par type="DOUBLE" name="maxStep" value="10"/>
+    <par type="DOUBLE" name="absAccuracy" value="1e-6"/>
+    <par type="DOUBLE" name="relAccuracy" value="1e-6"/>
+  </set>
+</parametersSet>
