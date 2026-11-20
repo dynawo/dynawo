@@ -64,6 +64,8 @@ get_filename_component(ddbdir ${CMAKE_INSTALL_PREFIX}/${DDBDIR_NAME} ABSOLUTE)
 get_filename_component(INSTALL_OPENMODELICA ${INSTALL_OPENMODELICA} ABSOLUTE)
 set(OMC_INCLUDE_DIR ${INSTALL_OPENMODELICA}/include/omc/c)
 set(OPENMODELICA_VERSION "1_24_5" CACHE STRING "Version of OpenModelica")
+# Must match modelicalib_version in dynawo/3rdParty/CMakeLists.txt
+set(MODELICA_LIB_VERSION "4.1.0" CACHE STRING "Version of the Modelica Standard Library")
 
 if(MSVC)
   add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_SCL_SECURE_NO_WARNINGS -D_WIN32_WINNT=0x0601)

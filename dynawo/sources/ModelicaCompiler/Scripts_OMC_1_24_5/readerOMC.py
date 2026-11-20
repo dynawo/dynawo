@@ -1036,7 +1036,7 @@ class ReaderOMC:
         # Look for functions used in initialization, not lambda0
         ptrn_initial_equations_function_name = re.compile(r'_functionInitialEquations_[0-9]+(DATA *data, threadData_t *threadData)')
         ptrn_initial_equations_function_name2 = re.compile(r'_functionInitialEquations_lambda[0-9]+(DATA *data, threadData_t *threadData)')
-        initial_equations_function_index = "_eqFunction_(?P<index>[0-9]+)\(data"
+        initial_equations_function_index = r"_eqFunction_(?P<index>[0-9]+)\(data"
         index_of_initial_equations = []
         for init_file in self._06inz_c_file:
             with open(init_file, 'r') as f:
@@ -1113,8 +1113,9 @@ class ReaderOMC:
                                 self.var_init_val_06inz[ var ] = list_body
                                 self.var_num_init_val_06inz[var] = num_function
 
+                    # omc_assert_warning( without equation indexes is used by the domain checks of functions (sqrt...)
                     for line in list_body:
-                        if 'omc_assert_warning' in line:
+                        if 'omc_assert_warning_withEquationIndexes(' in line:
                             self.warnings.append(list_body)
 
         ptrn_comments = re.compile(self.regular_expr_equation_index)
