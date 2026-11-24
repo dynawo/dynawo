@@ -34,7 +34,7 @@ partial model BaseREEC "WECC Electrical Control REEC common"
   Modelica.Blocks.Interfaces.BooleanOutput frtOn(start = false) "Boolean signal for iq ramp after fault: true if FRT detected, false otherwise " annotation(
     Placement(transformation(origin = {190, 270}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Interfaces.RealOutput idCmdPu(start = Id0Pu) "idCmdPu setpoint for generator control in pu (base SNom, UNom)" annotation(
-    Placement(visible = true, transformation(origin = {551, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+    Placement(visible = true, transformation(origin = {550, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealOutput iqCmdPu(start = Iq0Pu) "iqCmdPu setpoint for generator control in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {550, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealOutput UFilteredPu(start = UConv0Pu) "Filtered voltage module at converter terminal in pu (base UNom)" annotation(
@@ -64,14 +64,14 @@ partial model BaseREEC "WECC Electrical Control REEC common"
     Placement(visible = true, transformation(origin = {-80, 150}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Math.Division division1 annotation(
     Placement(visible = true, transformation(origin = {181, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Dynawo.NonElectrical.Blocks.Continuous.LimPIDFreeze limPIDFreeze(K = Kqp, Ti = Kqp / Kqi, Xi0 = UConv0Pu / Kqp, Y0 = UConv0Pu, YMax = VMaxPu, YMin = VMinPu) annotation(
+  Dynawo.NonElectrical.Blocks.Continuous.VarLimPIDFreeze limPIDFreeze(K = Kqp, Strict = true, Ti = Kqp / Kqi, Xi0 = UConv0Pu / Kqp, Y0 = UConv0Pu) annotation(
     Placement(visible = true, transformation(origin = {-20, 150}, extent = {{-10, 10}, {10, -10}}, rotation = 0)));
    Dynawo.Electrical.Controls.WECC.BaseControls.VoltageCheck voltageCheck(UMinPu = VDipPu, UMaxPu = VUpPu) annotation(
     Placement(visible = true, transformation(origin = {140, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Dynawo.NonElectrical.Blocks.NonLinear.VariableLimiter variableLimiter annotation(
     Placement(visible = true, transformation(origin = {510, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Dynawo.NonElectrical.Blocks.NonLinear.VariableLimiter variableLimiter1 annotation(
-    Placement(visible = true, transformation(origin = {511, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+    Placement(transformation(origin = {510, -120}, extent = {{-10, -10}, {10, 10}})));
   Dynawo.NonElectrical.Blocks.Continuous.RateLimFirstOrderFreeze rateLimFirstOrderFreeze1(T = tIq, UseFreeze = true, UseRateLim = false, Y0 = Iq0Pu) annotation(
     Placement(visible = true, transformation(origin = {130, 54}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.BooleanExpression FRTOn(y = frtOn) annotation(
@@ -79,11 +79,9 @@ partial model BaseREEC "WECC Electrical Control REEC common"
   Modelica.Blocks.Sources.BooleanExpression FRTOn1(y = frtOn) annotation(
     Placement(visible = true, transformation(origin = {163, 70}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Sources.BooleanExpression FRTOn3(y = frtOn) annotation(
-    Placement(visible = true, transformation(origin = {-80, 180}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+    Placement(visible = true, transformation(origin = {-80, 200}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.RealExpression UFilteredPu2(y = UFilteredPu) annotation(
     Placement(visible = true, transformation(origin = {-20, 46}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Modelica.Blocks.Sources.RealExpression UFilteredPu3(y = UFilteredPu) annotation(
-    Placement(visible = true, transformation(origin = {190, 70}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Sources.Constant constant2(k = 0.01) annotation(
     Placement(visible = true, transformation(origin = {-20, 20}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.Constant VRefConst(k = if VRef0Pu < 0.5 then UConv0Pu else VRef0Pu) annotation(
@@ -125,9 +123,7 @@ equation
   connect(division.y, rateLimFirstOrderFreeze1.u) annotation(
     Line(points = {{101, 54}, {118, 54}}, color = {0, 0, 127}));
   connect(variableLimiter1.y, idCmdPu) annotation(
-    Line(points = {{522, -120}, {551, -120}}, color = {0, 0, 127}));
-  connect(add1.y, variableLimiter.u) annotation(
-    Line(points = {{341, 110}, {498, 110}}, color = {0, 0, 127}));
+    Line(points = {{521, -120}, {550, -120}}, color = {0, 0, 127}));
   connect(UPu, firstOrder.u) annotation(
     Line(points = {{-270, 270}, {19.5, 270}, {19.5, 240}, {38, 240}}, color = {0, 0, 127}));
   connect(FRTOn.y, rateLimFirstOrderFreeze1.freeze) annotation(
@@ -137,7 +133,7 @@ equation
   connect(firstOrder.y, UFilteredPu) annotation(
     Line(points = {{61, 240}, {109, 240}}, color = {0, 0, 127}));
   connect(FRTOn3.y, limPIDFreeze.freeze) annotation(
-    Line(points = {{-69, 180}, {-27, 180}, {-27, 162}}, color = {255, 0, 255}));
+    Line(points = {{-69, 200}, {-27, 200}, {-27, 162}}, color = {255, 0, 255}));
   connect(limPIDFreeze.y, switch.u1) annotation(
     Line(points = {{-9, 150}, {0, 150}, {0, 120}, {15, 120}}, color = {0, 0, 127}));
   connect(switch1.y, division.u1) annotation(
@@ -172,8 +168,6 @@ equation
     Line(points = {{61, 240}, {80, 240}, {80, 226}, {113, 226}}, color = {0, 0, 127}));
   connect(VRefConst.y, add.u2) annotation(
     Line(points = {{61, 200}, {80, 200}, {80, 214}, {113, 214}}, color = {0, 0, 127}));
-  connect(UFilteredPu3.y, varLimPIDFreeze.u_m) annotation(
-    Line(points = {{190, 81}, {190, 90}, {180, 90}, {180, 100}}, color = {0, 0, 127}));
   connect(FRTOn1.y, varLimPIDFreeze.freeze) annotation(
     Line(points = {{163, 81}, {163, 90}, {173, 90}, {173, 100}}, color = {255, 0, 255}));
   connect(switch.y, limiter.u) annotation(
@@ -203,6 +197,6 @@ equation
 <li> Electrical Control PV </li>
 <li> Electrical Control WP </li>
  </p></html>"),
-    Diagram(coordinateSystem(extent = {{-260, -280}, {540, 280}}, grid = {1, 1})),
+    Diagram(coordinateSystem(extent = {{-260, -280}, {540, 280}})),
     Icon(graphics = {Rectangle(extent = {{-100, 100}, {100, -100}}), Text(origin = {137, 79}, extent = {{-23, 13}, {35, -21}}, textString = "idCmdPu"), Text(origin = {139, -41}, extent = {{-23, 13}, {35, -21}}, textString = "iqCmdPu"), Text(origin = {141, 13}, extent = {{-23, 13}, {17, -11}}, textString = "frtOn"), Text(origin = {89, -113}, extent = {{-23, 13}, {9, -3}}, textString = "UPu"), Text(origin = {-111, -116}, extent = {{-33, 21}, {9, -3}}, textString = "QConvPu"), Text(origin = {41, -117}, extent = {{-33, 21}, {9, -3}}, textString = "PConvPu"), Text(origin = {-135, 79}, extent = {{-23, 13}, {35, -21}}, textString = "PConvRefPu"), Text(origin = {-135, -41}, extent = {{-23, 13}, {35, -21}}, textString = "QConvRefPu"), Text(origin = {-135, 21}, extent = {{-23, 13}, {35, -21}}, textString = "UFilteredPu"), Text(origin = {7, 130.5}, extent = {{-16, 7}, {24, -10}}, textString = "PFaRef")}, coordinateSystem(extent = {{-100, -100}, {100, 100}}, grid = {1, 1}, initialScale = 0.1)));
 end BaseREEC;

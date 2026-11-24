@@ -14,7 +14,7 @@ within Dynawo.Electrical.Controls.WECC.REEC;
 */
 
 model REECd "WECC electrical control type D"
-  extends Dynawo.Electrical.Controls.WECC.REEC.BaseClasses.BaseREECde;
+  extends Dynawo.Electrical.Controls.WECC.REEC.BaseClasses.BaseREEC;
   extends Dynawo.Electrical.Controls.WECC.Parameters.REEC.ParamsREECd;
 
   // Input variables
@@ -39,6 +39,10 @@ model REECd "WECC electrical control type D"
   Modelica.Blocks.Interfaces.RealOutput iqMinPu(start = - IMaxPu) "q-axis minimum current in pu (base UNom, SNom)" annotation(
     Placement(transformation(origin = {550, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
+  Modelica.Blocks.Sources.Constant MaxPID(k = VMaxPu) annotation(
+    Placement(transformation(origin = {-60, 120}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.Constant MinPID(k = VMinPu) annotation(
+    Placement(transformation(origin = {-60, 180}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.RealExpression realExpression(y = QConvPu) annotation(
     Placement(transformation(origin = {-182, -260}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.RealExpression UFilteredPu5(y = UFilteredPu) annotation(
@@ -191,6 +195,10 @@ equation
     Line(points = {{403, 9}, {520, 9}, {520, -10}, {550, -10}}, color = {0, 0, 127}));
   connect(currentLimitsCalculationD.iqMinPu, iqMinPu) annotation(
     Line(points = {{403, 5}, {510, 5}, {510, -30}, {550, -30}}, color = {0, 0, 127}));
+  connect(MaxPID.y, limPIDFreeze.yMax) annotation(
+    Line(points = {{-49, 120}, {-40, 120}, {-40, 144}, {-32, 144}}, color = {0, 0, 127}));
+  connect(MinPID.y, limPIDFreeze.yMin) annotation(
+    Line(points = {{-49, 180}, {-40, 180}, {-40, 156}, {-32, 156}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

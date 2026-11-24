@@ -14,7 +14,7 @@ within Dynawo.Electrical.Controls.WECC.REEC;
 */
 
 model REECe "WECC electrical control type E"
-  extends Electrical.Controls.WECC.REEC.BaseClasses.BaseREECde(limPIDFreeze(Xi0 = if QFlag == 2 then Iq0Pu / Kqp else UInj0Pu / Kqp, Y0 = if QFlag == 2 then Iq0Pu else UInj0Pu), MaxPID(y = if QFlag == 2 then currentLimitsCalculationE.iqMaxPu else VMaxPu), MinPID(y = if QFlag == 2 then currentLimitsCalculationE.iqMinPu else VMinPu), multiSwitch(nu = 3));
+  extends Electrical.Controls.WECC.REEC.BaseClasses.BaseREEC(limPIDFreeze(Xi0 = if QFlag == 2 then Iq0Pu / Kqp else UInj0Pu / Kqp, Y0 = if QFlag == 2 then Iq0Pu else UInj0Pu), multiSwitch(nu = 3));
   extends Electrical.Controls.WECC.Parameters.REEC.ParamsREECe;
 
   // Input variables
@@ -39,6 +39,10 @@ model REECe "WECC electrical control type E"
   Modelica.Blocks.Interfaces.RealOutput iqMinPu(start = - IMaxPu) "q-axis minimum current in pu (base UNom, SNom)" annotation(
     Placement(transformation(origin = {550, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
+  Modelica.Blocks.Sources.RealExpression MaxPID(y = if QFlag == 2 then currentLimitsCalculationE.iqMaxPu else VMaxPu) annotation(
+    Placement(transformation(origin = {-60, 120}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.RealExpression MinPID(y = if QFlag == 2 then currentLimitsCalculationE.iqMinPu else VMinPu) annotation(
+    Placement(transformation(origin = {-60, 180}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.RealExpression realExpression(y = QConvPu) annotation(
     Placement(transformation(origin = {-182, -260}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.RealExpression UFilteredPu5(y = UFilteredPu) annotation(
@@ -211,6 +215,10 @@ equation
     Line(points = {{403, 5}, {510, 5}, {510, -30}, {550, -30}}, color = {0, 0, 127}));
   connect(limPIDFreeze.y, multiSwitch.u[3]) annotation(
     Line(points = {{-8, 150}, {240, 150}, {240, 106}, {264, 106}}, color = {0, 0, 127}));
+  connect(MaxPID.y, limPIDFreeze.yMax) annotation(
+    Line(points = {{-49, 120}, {-40, 120}, {-40, 144}, {-32, 144}}, color = {0, 0, 127}));
+  connect(MinPID.y, limPIDFreeze.yMin) annotation(
+    Line(points = {{-49, 180}, {-40, 180}, {-40, 156}, {-32, 156}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",
