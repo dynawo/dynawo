@@ -82,6 +82,8 @@ equation
     Line(points = {{399, 27}, {360, 27}, {360, 20}, {340, 20}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
   connect(currentLimitsCalculation1.iqMaxPu, iqMaxPu) annotation(
     Line(points = {{399, 23}, {390, 23}, {390, 0}, {340, 0}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
+  connect(UPu, voltageCheck.UPu) annotation(
+    Line(points = {{-270, 270}, {129, 270}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

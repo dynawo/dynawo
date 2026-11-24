@@ -115,6 +115,8 @@ equation
     Line(points = {{411, -3}, {480, -3}, {480, -10}, {550, -10}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
   connect(currentLimitsCalculation1.iqMinPu, iqMinPu) annotation(
     Line(points = {{411, -7}, {470, -7}, {470, -30}, {550, -30}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
+  connect(UPu, voltageCheck.UPu) annotation(
+    Line(points = {{-270, 270}, {129, 270}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

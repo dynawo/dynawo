@@ -27,11 +27,19 @@ model REECd "WECC electrical control type D"
   Modelica.ComplexBlocks.Interfaces.ComplexInput uPu(re(start = u0Pu.re), im(start = u0Pu.im)) "Complex voltage at regulated bus in pu (base UNom)" annotation(
     Placement(transformation(origin = {-270, -228}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {-69, 110}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
-  // Output variable
+  // Output variables
   Modelica.Blocks.Interfaces.BooleanOutput blocked(start = false) annotation(
-    Placement(visible = true,transformation(origin = {284, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 34}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+    Placement(transformation(origin = {284, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 34}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+  Modelica.Blocks.Interfaces.RealOutput ipMaxPu(start = IMaxPu) "p-axis maximum current in pu (base UNom, SNom)" annotation(
+    Placement(transformation(origin = {550, 30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {-80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
+  Modelica.Blocks.Interfaces.RealOutput ipMinPu(start = 0) "p-axis minimum current in pu (base UNom, SNom)" annotation(
+    Placement(transformation(origin = {550, 10}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {-40, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
+  Modelica.Blocks.Interfaces.RealOutput iqMaxPu(start = IMaxPu) "q-axis maximum current in pu (base UNom, SNom)" annotation(
+    Placement(transformation(origin = {550, -10}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {50, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
+  Modelica.Blocks.Interfaces.RealOutput iqMinPu(start = - IMaxPu) "q-axis minimum current in pu (base UNom, SNom)" annotation(
+    Placement(transformation(origin = {550, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
-  Modelica.Blocks.Sources.RealExpression realExpression(y = QInjPu) annotation(
+  Modelica.Blocks.Sources.RealExpression realExpression(y = QConvPu) annotation(
     Placement(transformation(origin = {-182, -260}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.RealExpression UFilteredPu5(y = UFilteredPu) annotation(
     Placement(transformation(origin = {213, 0}, extent = {{-10, -10}, {10, 10}})));
@@ -63,7 +71,7 @@ model REECd "WECC electrical control type D"
     Placement(transformation(origin = {307, 36}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Tables.CombiTable1Ds IqmaxFromUPu(extrapolation = Modelica.Blocks.Types.Extrapolation.HoldLastPoint, smoothness = Modelica.Blocks.Types.Smoothness.LinearSegments, table = VDLIqPoints, tableOnFile = false, verboseExtrapolation = false, verboseRead = false) annotation(
     Placement(transformation(origin = {309, -36}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.FirstOrder firstOrder2(T = tR1, k = 1, y_start = if VCompFlag == true then UInj0Pu else UInj0Pu + Kc*QInj0Pu) annotation(
+  Modelica.Blocks.Continuous.FirstOrder firstOrder2(T = tR1, k = 1, y_start = if VCompFlag == true then UInj0Pu else UInj0Pu + Kc*QConv0Pu) annotation(
     Placement(transformation(origin = {46, -220}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Nonlinear.Limiter limiter1(homotopyType = Modelica.Blocks.Types.LimiterHomotopy.NoHomotopy, uMax = Iqh1Pu, uMin = Iql1Pu) annotation(
     Placement(transformation(origin = {264, 220}, extent = {{-10, -10}, {10, 10}})));
@@ -175,10 +183,6 @@ equation
     Line(points = {{251, 270}, {260, 270}, {260, 244}, {392, 244}, {392, 24}}, color = {255, 0, 255}));
   connect(firstOrder.y, voltageCheck.UPu) annotation(
     Line(points = {{62, 240}, {80, 240}, {80, 270}, {130, 270}}, color = {0, 0, 127}));
-  connect(rateLimFirstOrderFreeze1.y, multiSwitch.u[1]) annotation(
-    Line(points = {{141, 54}, {263, 54}, {263, 105}}, color = {0, 0, 127}));
-  connect(varLimPIDFreeze.y, multiSwitch.u[2]) annotation(
-    Line(points = {{191, 112}, {226.5, 112}, {226.5, 106}, {261, 106}, {261, 108.5}, {263, 108.5}, {263, 105}}, color = {0, 0, 127}));
   connect(currentLimitsCalculationD.ipMaxPu, ipMaxPu) annotation(
     Line(points = {{403, 19}, {510, 19}, {510, 30}, {550, 30}}, color = {0, 0, 127}));
   connect(currentLimitsCalculationD.ipMinPu, ipMinPu) annotation(

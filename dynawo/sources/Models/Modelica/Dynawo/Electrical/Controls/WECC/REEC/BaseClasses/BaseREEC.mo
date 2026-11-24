@@ -31,17 +31,15 @@ partial model BaseREEC "WECC Electrical Control REEC common"
     Placement(visible = true, transformation(origin = {-270, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {60, -110}, extent = {{10, -10}, {-10, 10}}, rotation = -90)));
 
   // Output variables
+  Modelica.Blocks.Interfaces.BooleanOutput frtOn(start = false) "Boolean signal for iq ramp after fault: true if FRT detected, false otherwise " annotation(
+    Placement(transformation(origin = {190, 270}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Interfaces.RealOutput idCmdPu(start = Id0Pu) "idCmdPu setpoint for generator control in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {551, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealOutput iqCmdPu(start = Iq0Pu) "iqCmdPu setpoint for generator control in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {550, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealOutput UFilteredPu(start = UConv0Pu) "Filtered voltage module at converter terminal in pu (base UNom)" annotation(
     Placement(visible = true, transformation(origin = {109, 240}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {-110, 0}, extent = {{10, -10}, {-10, 10}}, rotation = 0)));
-  Modelica.Blocks.Interfaces.BooleanOutput frtOn(start = false) "Boolean signal for iq ramp after fault: true if FRT detected, false otherwise" annotation(
-    Placement(visible = true, transformation(origin = {110, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
-  Modelica.Blocks.Sources.BooleanConstant QFlag0(k = QFlag) annotation(
-    Placement(visible = true, transformation(origin = {220, 90}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.BooleanConstant VFlag0(k = VFlag) annotation(
     Placement(visible = true, transformation(origin = {-20, 112}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.BooleanConstant PfFlag0(k = PfFlag) annotation(
@@ -64,14 +62,12 @@ partial model BaseREEC "WECC Electrical Control REEC common"
     Placement(visible = true, transformation(origin = {-120, 150}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Nonlinear.Limiter limiter2(homotopyType = Modelica.Blocks.Types.LimiterHomotopy.NoHomotopy, uMax = QMaxREECPu, uMin = QMinREECPu) annotation(
     Placement(visible = true, transformation(origin = {-80, 150}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Modelica.Blocks.Logical.Switch switch2 annotation(
-    Placement(visible = true, transformation(origin = {280, 104}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Math.Division division1 annotation(
     Placement(visible = true, transformation(origin = {181, -120}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Dynawo.NonElectrical.Blocks.Continuous.LimPIDFreeze limPIDFreeze( K = Kqp,Ti = Kqp / Kqi, Xi0 = UConv0Pu / Kqp, Y0 = UConv0Pu, YMax = VMaxPu, YMin = VMinPu) annotation(
+  Dynawo.NonElectrical.Blocks.Continuous.LimPIDFreeze limPIDFreeze(K = Kqp, Ti = Kqp / Kqi, Xi0 = UConv0Pu / Kqp, Y0 = UConv0Pu, YMax = VMaxPu, YMin = VMinPu) annotation(
     Placement(visible = true, transformation(origin = {-20, 150}, extent = {{-10, 10}, {10, -10}}, rotation = 0)));
-  Dynawo.Electrical.Controls.WECC.BaseControls.VoltageCheck voltageCheck(UMinPu = VDipPu, UMaxPu = VUpPu) annotation(
-    Placement(visible = true, transformation(origin = {51, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+   Dynawo.Electrical.Controls.WECC.BaseControls.VoltageCheck voltageCheck(UMinPu = VDipPu, UMaxPu = VUpPu) annotation(
+    Placement(visible = true, transformation(origin = {140, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Dynawo.NonElectrical.Blocks.NonLinear.VariableLimiter variableLimiter annotation(
     Placement(visible = true, transformation(origin = {510, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Dynawo.NonElectrical.Blocks.NonLinear.VariableLimiter variableLimiter1 annotation(
@@ -112,6 +108,8 @@ partial model BaseREEC "WECC Electrical Control REEC common"
     Placement(visible = true, transformation(origin = {180, 112}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Math.Max max1 annotation(
     Placement(visible = true, transformation(origin = {50, 40}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+  Dynawo.NonElectrical.Blocks.NonLinear.MultiSwitchFixed multiSwitch(f = QFlag, nu = 2) annotation(
+    Placement(transformation(origin = {273, 104}, extent = {{-10, -10}, {10, 10}})));
 
 equation
   connect(variableLimiter.y, iqCmdPu) annotation(
@@ -124,24 +122,18 @@ equation
     Line(points = {{-109, 150}, {-92, 150}}, color = {0, 0, 127}));
   connect(PfFlag0.y, switch1.u2) annotation(
     Line(points = {{-179, 150}, {-132, 150}}, color = {255, 0, 255}));
-  connect(rateLimFirstOrderFreeze1.y, switch2.u3) annotation(
-    Line(points = {{141, 54}, {260, 54}, {260, 96}, {268, 96}}, color = {0, 0, 127}));
   connect(division.y, rateLimFirstOrderFreeze1.u) annotation(
     Line(points = {{101, 54}, {118, 54}}, color = {0, 0, 127}));
   connect(variableLimiter1.y, idCmdPu) annotation(
     Line(points = {{522, -120}, {551, -120}}, color = {0, 0, 127}));
   connect(add1.y, variableLimiter.u) annotation(
     Line(points = {{341, 110}, {498, 110}}, color = {0, 0, 127}));
-  connect(switch2.y, add1.u2) annotation(
-    Line(points = {{291, 104}, {318, 104}}, color = {0, 0, 127}));
   connect(UPu, firstOrder.u) annotation(
     Line(points = {{-270, 270}, {19.5, 270}, {19.5, 240}, {38, 240}}, color = {0, 0, 127}));
-  connect(QFlag0.y, switch2.u2) annotation(
-    Line(points = {{231, 90}, {240, 90}, {240, 104}, {268, 104}}, color = {255, 0, 255}));
   connect(FRTOn.y, rateLimFirstOrderFreeze1.freeze) annotation(
     Line(points = {{124, 31}, {124, 42}}, color = {255, 0, 255}));
   connect(voltageCheck.freeze, frtOn) annotation(
-    Line(points = {{62, 270}, {110, 270}}, color = {255, 0, 255}));
+    Line(points = {{151, 270}, {190, 270}}, color = {255, 0, 255}));
   connect(firstOrder.y, UFilteredPu) annotation(
     Line(points = {{61, 240}, {109, 240}}, color = {0, 0, 127}));
   connect(FRTOn3.y, limPIDFreeze.freeze) annotation(
@@ -154,8 +146,6 @@ equation
     Line(points = {{-179, 190}, {-170, 190}, {-170, 158}, {-132, 158}, {-132, 158}}, color = {0, 0, 127}));
   connect(QConvRefPu, switch1.u3) annotation(
     Line(points = {{-270, 110}, {-170, 110}, {-170, 142}, {-132, 142}}, color = {0, 0, 127}));
-  connect(UPu, voltageCheck.UPu) annotation(
-    Line(points = {{-270, 270}, {40, 270}}, color = {0, 0, 127}));
   connect(deadZone.y, gain.u) annotation(
     Line(points = {{175, 220}, {192, 220}}, color = {0, 0, 127}));
   connect(PConvPu, firstOrder1.u) annotation(
@@ -182,8 +172,6 @@ equation
     Line(points = {{61, 240}, {80, 240}, {80, 226}, {113, 226}}, color = {0, 0, 127}));
   connect(VRefConst.y, add.u2) annotation(
     Line(points = {{61, 200}, {80, 200}, {80, 214}, {113, 214}}, color = {0, 0, 127}));
-  connect(varLimPIDFreeze.y, switch2.u1) annotation(
-    Line(points = {{191, 112}, {268, 112}}, color = {0, 0, 127}));
   connect(UFilteredPu3.y, varLimPIDFreeze.u_m) annotation(
     Line(points = {{190, 81}, {190, 90}, {180, 90}, {180, 100}}, color = {0, 0, 127}));
   connect(FRTOn1.y, varLimPIDFreeze.freeze) annotation(
@@ -200,6 +188,12 @@ equation
     Line(points = {{61, 40}, {70, 40}, {70, 48}, {78, 48}}, color = {0, 0, 127}));
   connect(max1.y, division1.u2) annotation(
     Line(points = {{61, 40}, {100, 40}, {100, -126}, {169, -126}}, color = {0, 0, 127}));
+  connect(multiSwitch.y, add1.u2) annotation(
+    Line(points = {{284, 104}, {318, 104}}, color = {0, 0, 127}));
+  connect(rateLimFirstOrderFreeze1.y, multiSwitch.u[1]) annotation(
+    Line(points = {{141, 54}, {240, 54}, {240, 105}, {263, 105}}, color = {0, 0, 127}));
+  connect(varLimPIDFreeze.y, multiSwitch.u[2]) annotation(
+    Line(points = {{191, 112}, {220, 112}, {220, 105}, {263, 105}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",
