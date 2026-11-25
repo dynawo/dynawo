@@ -7,12 +7,12 @@ generator_omegaPu                                 : y =       1.000000 yp =     
 generator_theta                                   : y =      -0.222226 yp =       0.000000
 generator_MdSatPPu                                : y =       2.414903 yp =       0.000000
 generator_MqSatPPu                                : y =       2.224903 yp =       0.000000
-generator_cos2Eta                                 : y =       1.000000 yp =       0.000000
+generator_cos2Eta                                 : y =       0.999952 yp =       0.000000
 generator_iDPu                                    : y =       0.000000 yp =       0.000000
 generator_iQ1Pu                                   : y =       0.000000 yp =       0.000000
 generator_iQ2Pu                                   : y =       0.000000 yp =       0.000000
 generator_idPu                                    : y =      -0.015044 yp =       0.000000
-generator_ifPu                                    : y =       0.435498 yp =       0.000000
+generator_ifPu                                    : y =       0.435497 yp =       0.000000
 generator_iqPu                                    : y =      -0.000001 yp =       0.000000
 generator_lambdaADPu                              : y =       1.015355 yp =       0.000000
 generator_lambdaAQPu                              : y =      -0.000002 yp =       0.000000
@@ -20,10 +20,10 @@ generator_lambdaAirGapPu                          : y =       1.015355 yp =     
 generator_lambdadPu                               : y =       1.010000 yp =       0.000000
 generator_lambdaqPu                               : y =      -0.000002 yp =       0.000000
 generator_mdsPu                                   : y =       2.414903 yp =       0.000000
-generator_miPu                                    : y =       2.414903 yp =       0.000000
+generator_miPu                                    : y =       2.414894 yp =       0.000000
 generator_mqsPu                                   : y =       2.235251 yp =       0.000000
 generator_omegaRefPu                              : y =       1.000000 yp =       0.000000
-generator_sin2Eta                                 : y =       0.000000 yp =       0.000000
+generator_sin2Eta                                 : y =       0.000048 yp =       0.000000
 generator_terminal_V_im                           : y =      -0.222561 yp =       0.000000
 generator_terminal_V_re                           : y =       0.985173 yp =       0.000000
 generator_terminal_i_im                           : y =       0.242116 yp =       0.000000
@@ -42,7 +42,7 @@ governor_switch_u3                                : alias of governor_PmRefPu
 voltageRegulator_UsRefTotal_u1                    : alias of voltageRegulator_deltaUsRefPu
 voltageRegulator_UsRefTotal_u2                    : alias of voltageRegulator_UsRefPu
  ====== CALCULATED VARIABLES VALUES ======
-generator_IRotorPu                                : y =       1.112261
+generator_IRotorPu                                : y =       1.112260
 generator_IStatorPu                               : y =       0.248218
 generator_PGen                                    : y =       0.000000
 generator_PGenPu                                  : y =       0.000000
@@ -71,11 +71,11 @@ governor_gain_y                                   : y =       0.000000
 governor_limiter_simplifiedExpr                   : y =       0.000000
 governor_limiter_u                                : y =       0.000001
 governor_limiter_y                                : y =       0.000001
-voltageRegulator_EfdPu                            : y =       1.112261
+voltageRegulator_EfdPu                            : y =       1.112260
 voltageRegulator_UsPu                             : y =       1.011504
 voltageRegulator_UsRefTotal_y                     : y =       1.067117
 voltageRegulator_gain_u                           : y =       0.055613
-voltageRegulator_gain_y                           : y =       1.112261
+voltageRegulator_gain_y                           : y =       1.112260
 voltageRegulator_limUsRef_simplifiedExpr          : y =       0.000000
 voltageRegulator_limUsRef_y                       : y =       1.067117
 governor_feedback_u1                              : y =       1.000000
@@ -103,14 +103,15 @@ governor_switch_u2                                : alias of governor_activeFreq
  ====== PARAMETERS VALUES ======
 generator_Ce0Pu                                    =       0.000001
 generator_Cm0Pu                                    =       0.000001
-generator_Cos2Eta0                                 =       1.000000
+generator_Cos2Eta0                                 =       0.999952
 generator_DPu                                      =       0.000000
-generator_Efd0Pu                                   =       1.112261
+generator_Efd0Pu                                   =       1.112260
+generator_EpsLambda                                =       0.010000
 generator_H                                        =       5.625000
-generator_IRotor0Pu                                =       1.112261
+generator_IRotor0Pu                                =       1.112260
 generator_IStator0Pu                               =       0.248218
 generator_Id0Pu                                    =      -0.015044
-generator_If0Pu                                    =       0.435498
+generator_If0Pu                                    =       0.435497
 generator_Iq0Pu                                    =      -0.000001
 generator_Kuf                                      =       0.000352
 generator_LDPPu                                    =       0.159961
@@ -133,7 +134,7 @@ generator_MdPPuEfd                                 =       0.000000
 generator_MdPPuEfdNom                              =       0.683456
 generator_MdSat0PPu                                =       2.414903
 generator_Mds0Pu                                   =       2.414903
-generator_Mi0Pu                                    =       2.414903
+generator_Mi0Pu                                    =       2.414894
 generator_MqPPu                                    =       2.364000
 generator_MqSat0PPu                                =       2.224903
 generator_Mqs0Pu                                   =       2.235251
@@ -157,7 +158,7 @@ generator_RTfoPu                                   =       0.000000
 generator_RaPPu                                    =       0.003160
 generator_RfPPu                                    =       0.000899
 generator_SNom                                     =    1650.000000
-generator_Sin2Eta0                                 =       0.000000
+generator_Sin2Eta0                                 =       0.000048
 generator_SnTfo                                    =    1650.000000
 generator_Theta0                                   =      -0.222226
 generator_ThetaInternal0                           =      -0.000045
@@ -205,8 +206,8 @@ governor_gain_k                                    =       5.000000
 governor_limiter_uMax                              =       1.000000
 governor_limiter_uMin                              =       0.000000
 governor_omegaRefPu_k                              =       1.000000
-voltageRegulator_Efd0Pu                            =       1.112261
-voltageRegulator_Efd0PuLF                          =       1.112261
+voltageRegulator_Efd0Pu                            =       1.112260
+voltageRegulator_Efd0PuLF                          =       1.112260
 voltageRegulator_EfdMaxPu                          =       5.000000
 voltageRegulator_EfdMinPu                          =      -5.000000
 voltageRegulator_Gain                              =      20.000000
@@ -227,8 +228,8 @@ voltageRegulator_limiterWithLag_UMax               =       5.000000
 voltageRegulator_limiterWithLag_UMin               =      -5.000000
 voltageRegulator_limiterWithLag_tUMaxReached0      =   1.000000e+60
 voltageRegulator_limiterWithLag_tUMinReached0      =   1.000000e+60
-voltageRegulator_limiterWithLag_u0                 =       1.112261
-voltageRegulator_limiterWithLag_y0                 =       1.112261
+voltageRegulator_limiterWithLag_u0                 =       1.112260
+voltageRegulator_limiterWithLag_y0                 =       1.112260
 generator_Running0                                 =       1.000000
 generator_SwitchOffSignal10                        =      -1.000000
 generator_SwitchOffSignal20                        =      -1.000000

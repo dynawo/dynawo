@@ -1,35 +1,35 @@
  ====== VARIABLES VALUES ======
-generator_lambdaDPu                               : y =   0.6922035825 yp =   0.0000050711
+generator_lambdaDPu                               : y =   0.6922035825 yp =   0.0000050710
 generator_lambdaQ1Pu                              : y =  -0.5122008926 yp =  -0.0000003903
 generator_lambdaQ2Pu                              : y =  -0.5709472574 yp =   0.0000000000
 generator_lambdafPu                               : y =   0.8455882607 yp =   0.0000038500
 generator_omegaPu                                 : y =   1.2000390450 yp =  -0.0000049069
-generator_theta                                   : y =2641.8362279385 yp =  62.8441194263
+generator_theta                                   : y =2641.8362279371 yp =  62.8441194263
 voltageRegulator_integrator_y                     : y =   1.5473578537 yp =   0.0000002538
-generator_MdSatPPu                                : y =   1.8762769605 yp =  -0.0000090479
-generator_MqSatPPu                                : y =   1.8762769605 yp =  -0.0000090479
-generator_cos2Eta                                 : y =   0.6461884553 yp =  -0.0000007670
+generator_MdSatPPu                                : y =   1.8762769605 yp =  -0.0000090480
+generator_MqSatPPu                                : y =   1.8762769605 yp =  -0.0000090480
+generator_cos2Eta                                 : y =   0.6461687426 yp =  -0.0000007665
 generator_iDPu                                    : y =  -0.0000014697 yp =  -0.0000139598
-generator_iQ1Pu                                   : y =   0.0000000158 yp =   0.0000839711
+generator_iQ1Pu                                   : y =   0.0000000158 yp =   0.0000839712
 generator_iQ2Pu                                   : y =  -0.0000005875 yp =   0.0000000001
-generator_idPu                                    : y =  -0.3978384686 yp =   0.0000318071
+generator_idPu                                    : y =  -0.3978384686 yp =   0.0000318070
 generator_ifPu                                    : y =   0.7667640019 yp =  -0.0000126659
-generator_iqPu                                    : y =  -0.2729873210 yp =  -0.0000882632
+generator_iqPu                                    : y =  -0.2729873210 yp =  -0.0000882633
 generator_lambdaADPu                              : y =   0.6922037207 yp =   0.0000063837
-generator_lambdaAQPu                              : y =  -0.5122008936 yp =  -0.0000055829
+generator_lambdaAQPu                              : y =  -0.5122008936 yp =  -0.0000055830
 generator_lambdaAirGapPu                          : y =   0.8611014727 yp =   0.0000084526
 generator_lambdadPu                               : y =   0.6118403500 yp =   0.0000128088
 generator_lambdaqPu                               : y =  -0.5673443325 yp =  -0.0000234121
-generator_mdsPu                                   : y =   1.8762769605 yp =  -0.0000090479
-generator_miPu                                    : y =   1.8762769605 yp =  -0.0000090479
-generator_mqsPu                                   : y =   1.8762769605 yp =  -0.0000090479
+generator_mdsPu                                   : y =   1.8762769605 yp =  -0.0000090480
+generator_miPu                                    : y =   1.8762769605 yp =  -0.0000090480
+generator_mqsPu                                   : y =   1.8762769605 yp =  -0.0000090480
 generator_omegaRefPu                              : y =   1.0000000000 yp =   0.0000000000
-generator_sin2Eta                                 : y =   0.3538115447 yp =   0.0000007670
-generator_terminal_V_im                           : y =   0.8363433584 yp = -26.0286726710
-generator_terminal_V_re                           : y =  -0.5482061328 yp = -56.9367510774
-generator_terminal_i_im                           : y =  -0.0677801924 yp =   0.9301501599
-generator_terminal_i_re                           : y =   0.0253730135 yp =   4.4344043835
-generator_udPu                                    : y =   0.6797229946 yp =   0.0000254004
+generator_sin2Eta                                 : y =   0.3538312574 yp =   0.0000007665
+generator_terminal_V_im                           : y =   0.8363433592 yp = -26.0286717730
+generator_terminal_V_re                           : y =  -0.5482061316 yp = -56.9367514392
+generator_terminal_i_im                           : y =  -0.0677801925 yp =   0.9301500907
+generator_terminal_i_re                           : y =   0.0253730134 yp =   4.4344043947
+generator_udPu                                    : y =   0.6797229946 yp =   0.0000254005
 generator_uqPu                                    : y =   0.7334690368 yp =   0.0000121220
 governor_PmRefPu                                  : y =   0.9068915577 yp =   0.0000000000
 governor_deltaPmRefPu                             : y =   0.0000000000 yp =   0.0000000000
@@ -57,15 +57,15 @@ generator_UPu                                     : y =   1.0000000886
 generator_cePu                                    : y =   0.3927360584
 generator_cmPu                                    : y =   0.5890245952
 generator_genState                                : y =   2.0000000000
-generator_iStatorPu_im                            : y =  -0.0677801924
-generator_iStatorPu_re                            : y =   0.0253730135
+generator_iStatorPu_im                            : y =  -0.0677801925
+generator_iStatorPu_re                            : y =   0.0253730134
 generator_sStatorPu_im                            : y =  -0.0159369659
 generator_sStatorPu_re                            : y =  -0.0705971554
 generator_thetaInternal                           : y =   0.7473848216
-generator_uPu_im                                  : y =   0.8363433584
-generator_uPu_re                                  : y =  -0.5482061328
-generator_uStatorPu_im                            : y =   0.8363433584
-generator_uStatorPu_re                            : y =  -0.5482061328
+generator_uPu_im                                  : y =   0.8363433592
+generator_uPu_re                                  : y =  -0.5482061316
+generator_uStatorPu_im                            : y =   0.8363433592
+generator_uStatorPu_re                            : y =  -0.5482061316
 generator_ufPu                                    : y =   0.0006688453
 governor_PmPu                                     : y =   0.7068525127
 governor_feedback_y                               : y =  -0.2000390450
@@ -110,9 +110,10 @@ governor_switch_u2                                : alias of governor_activeFreq
  ====== PARAMETERS VALUES ======
 generator_Ce0Pu                                    =   0.6045943718
 generator_Cm0Pu                                    =   0.9068915577
-generator_Cos2Eta0                                 =   0.6986205522
+generator_Cos2Eta0                                 =   0.6986021908
 generator_DPu                                      =   0.0000000000
 generator_Efd0Pu                                   =   2.1369249548
+generator_EpsLambda                                =   0.0100000000
 generator_H                                        =   5.4000000000
 generator_IRotor0Pu                                =   2.1369249548
 generator_IStator0Pu                               =   0.0934455194
@@ -164,7 +165,7 @@ generator_RTfoPu                                   =   0.0000000000
 generator_RaPPu                                    =   0.0027960000
 generator_RfPPu                                    =   0.0008722813
 generator_SNom                                     =  15.0000000000
-generator_Sin2Eta0                                 =   0.3013794478
+generator_Sin2Eta0                                 =   0.3013978092
 generator_SnTfo                                    =  10.0000000000
 generator_Theta0                                   =   0.6982142396
 generator_ThetaInternal0                           =   0.6982142396

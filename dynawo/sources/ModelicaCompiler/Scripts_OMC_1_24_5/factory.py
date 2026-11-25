@@ -217,6 +217,8 @@ class Factory:
 
         ## Dictionary complex calculated variable name=>indexes of calculated variables required to compute it
         self.dic_calc_var_recursive_deps = {}
+        ## Dictionary calculated variable name=>sorted indexes of the system variables read by its body
+        self.calc_var_direct_indexes = {}
         ## Dictionary complex calculated variable name=>index
         self.dic_calc_var_index = {}
 
@@ -1901,7 +1903,14 @@ class Factory:
     def dump_external_calls_in_setf(self):
         if len(self.list_call_for_setf) > 0:
             self.list_for_setf.append("  // -------------- call functions ----------\n")
-            self.list_for_setf.extend(self.filter_external_function_call())
+            # the inputs of the call may be calculated variables (e.g. a record built from them)
+            ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+            calc_var_2_index = {var.get_name(): index for index, var in enumerate(self.reader.list_calculated_vars)}
+            for line in self.filter_external_function_call():
+                for name in ptrn_calc_var.findall(line):
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                self.list_for_setf.append(line)
 
 
             algebraic_eq = []
@@ -2867,14 +2876,18 @@ class Factory:
                 call_line = ""
                 func_call_line = line_split_by_equal[0]
             # Split this line at each function call ('(') and parameter (',')
-            line_split_by_parenthesis = re.split(r'(\()', func_call_line)
-            line_split_by_comma = []
-            for l in line_split_by_parenthesis:
-                line_split_by_comma.extend(l.split(','))
+            # the commas are dropped by the split, so remember which tokens start a new parameter
             line_split = []
-            for l in line_split_by_comma:
-                line_split.extend(re.split('(\))', l))
-            line_split = [i for i in line_split if i and len(i.strip()) > 0]
+            after_comma = []
+            pending_comma = False
+            for part in re.split(r'(\()', func_call_line):
+                for k, sub_part in enumerate(part.split(',')):
+                    pending_comma = pending_comma or k > 0
+                    for token in re.split(r'(\))', sub_part):
+                        if token and len(token.strip()) > 0:
+                            line_split.append(token)
+                            after_comma.append(pending_comma)
+                            pending_comma = False
 
             # stack (FILO) containing the function called sorted by call stack
             stack_func_called = []
@@ -2889,8 +2902,9 @@ class Factory:
             while idx < len(line_split):
                 l = line_split[idx]
 
-                # handle (data->... /* .. */)
-                if l =='(' and idx < len(line_split) - 1 and line_split[idx + 1].startswith("data"):
+                # handle (data->... /* .. */) and (SHOULD NOT BE USED - CALCULATED VAR /* .. */)
+                if l =='(' and idx < len(line_split) - 1 and \
+                   (line_split[idx + 1].startswith("data") or line_split[idx + 1].startswith("SHOULD NOT BE USED")):
                     idx+=1
                     l+=line_split[idx].strip()
                     idx+=1
@@ -3013,6 +3027,23 @@ class Factory:
                     if len(stack_param_idx_func_called) > 0:
                         stack_param_idx_func_called[len(stack_param_idx_func_called) - 1]+=1
 
+                    # a parameter may be an expression spanning several tokens, e.g. (x) + 2.0 or -(x):
+                    # gather the tokens up to the next comma or to the parenthesis closing the call
+                    # (unless a function is called inside, which keeps the token by token treatment)
+                    depth = 0
+                    while idx < len(line_split) - 1:
+                        next_token = line_split[idx + 1]
+                        if depth == 0 and (after_comma[idx + 1] or next_token == ')'):
+                            break
+                        if any(func_name in next_token for func_name in called_func):
+                            break
+                        if next_token == '(':
+                            depth += 1
+                        elif next_token == ')':
+                            depth -= 1
+                        idx += 1
+                        l += next_token if next_token in ('(', ')') or l.endswith('(') else " " + next_token.strip()
+
                     # if this function is either:
                     # - has no equivalent adept function
                     # - called as a parameter of a non adept function
@@ -3078,6 +3109,33 @@ class Factory:
                     idx+=1
             line_tmp = call_line + "\n"
         return line_tmp
+
+    ##
+    # Replace the calculated variables read in a line of evalFAdept by an adept evaluation:
+    # the system variables they depend on are gathered from x/xd and evalCalculatedVarIAdept is called on them
+    # @param self : object pointer
+    # @param line : line to transform
+    # @param ptrn_calc_var : regular expression matching the calculated variable markers
+    # @param calc_var_2_index : calculated variable name -> calculated variable index
+    # @return the transformed line
+    def replace_calc_vars_by_adept_call(self, line, ptrn_calc_var, calc_var_2_index):
+        for name in ptrn_calc_var.findall(line):
+            calc_var_index = str(calc_var_2_index[name])
+            calc_var_adept_call = "\n".join([
+                "[&]() {",
+                "  std::vector<int> calcVarIndexes;",
+                "  getIndexesOfVariablesUsedForCalculatedVarI(" + calc_var_index + ", calcVarIndexes);",
+                "  std::vector<adept::adouble> calcVarX(calcVarIndexes.size());",
+                "  std::vector<adept::adouble> calcVarXP(calcVarIndexes.size());",
+                "  for (size_t k = 0; k < calcVarIndexes.size(); ++k) {",
+                "    calcVarX[k] = x[calcVarIndexes[k]];",
+                "    calcVarXP[k] = xd[calcVarIndexes[k]];",
+                "  }",
+                "  return evalCalculatedVarIAdept(" + calc_var_index + ", 0, calcVarX, calcVarXP); /* " + name + " */",
+                "}()"])
+            line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                    calc_var_adept_call + " /* " + name)
+        return line
 
     ##
     # prepare the lines that constitues the body of evalFAdept
@@ -3209,23 +3267,7 @@ class Factory:
                     # replace_relation_indexes pass cannot parse a call broken across lines any more.
                     line = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
 
-                    match = ptrn_calc_var.findall(line)
-                    for name in match:
-                        calc_var_index = str(calc_var_2_index[name])
-                        calc_var_adept_call = "\n".join([
-                            "[&]() {",
-                            "  std::vector<int> calcVarIndexes;",
-                            "  getIndexesOfVariablesUsedForCalculatedVarI(" + calc_var_index + ", calcVarIndexes);",
-                            "  std::vector<adept::adouble> calcVarX(calcVarIndexes.size());",
-                            "  std::vector<adept::adouble> calcVarXP(calcVarIndexes.size());",
-                            "  for (size_t k = 0; k < calcVarIndexes.size(); ++k) {",
-                            "    calcVarX[k] = x[calcVarIndexes[k]];",
-                            "    calcVarXP[k] = xd[calcVarIndexes[k]];",
-                            "  }",
-                            "  return evalCalculatedVarIAdept(" + calc_var_index + ", 0, calcVarX, calcVarXP); /* " + name + " */",
-                            "}()"])
-                        line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                                calc_var_adept_call + " /* " + name)
+                    line = self.replace_calc_vars_by_adept_call(line, ptrn_calc_var, calc_var_2_index)
 
                     ptrn_complex_tmp = re.compile(r'\s*(?P<type>.*)\s* tmp[0-9]+;')
                     match = ptrn_complex_tmp.search(line)
@@ -3345,6 +3387,8 @@ class Factory:
                     line = line.replace(type + " ",type+ADEPT_SUFFIX)
                 line = line.replace("f[","res[")
                 line = transform_line_adept(line)
+                # the inputs of the call may be calculated variables (e.g. a record built from them)
+                line = self.replace_calc_vars_by_adept_call(line, ptrn_calc_var, calc_var_2_index)
                 transposed_function_call_body.append(line)
 
             self.list_for_evalfadept.extend(transposed_function_call_body)
@@ -4241,6 +4285,8 @@ class Factory:
                             index_if += 1
                         if "fmin" in line:
                             index_if += 1
+                        if "fmax" in line:
+                            index_if += 1
                 self.list_for_evalcalculatedvars.extend(body)
             else:
                 expr = transform_line(expr)
@@ -4411,6 +4457,8 @@ class Factory:
                         index_if += 1
                     if "fmin" in line:
                         index_if += 1
+                    if "fmax" in line:
+                        index_if += 1
             return body_translated
 
         handled_cycle_members = set()
@@ -4464,22 +4512,32 @@ class Factory:
     def get_list_for_evalcalculatedvari(self):
         return self.list_for_evalcalculatedvari
 
+    ##
+    # Sorted indexes of the system variables x[n] read by a translated calculated variable body.
+    # Only x[n] outside of /* ... */ comments are variables: a variable name in a comment may itself
+    # contain "x[n]" (e.g. "leadLag[1].x[1]").
+    # @param body_translated : translated body of the calculated variable
+    # @return sorted list of the indexes
+    @staticmethod
+    def find_direct_var_indexes(body_translated):
+        ptrn_vars = re.compile(r'x\[(?P<varId>[0-9]+)\]')
+        ptrn_comment = re.compile(r'/\*.*?\*/')
+        indexes = set()
+        for line in body_translated:
+            for val in ptrn_vars.findall(ptrn_comment.sub(' ', line)):
+                indexes.add(int(val))
+        return sorted(indexes)
+
+    ##
+    # Compute the size of the x[]/xd[] vector gathered for each calculated variable (its own direct
+    # dependencies plus those of its nested calculated variables)
+    # Requires calc_var_direct_indexes (see prepare_for_evalcalculatedvariadept)
+    # @param self : object pointer
+    # @return map [calculated var name] --> size of its gathered vector
     def compute_recursive_calc_vars_num_deps(self):
         direct_count = {}
-        map_dep = self.reader.get_map_dep_vars_for_func()
-        for var in self.reader.list_calculated_vars:
-            if var in self.reader.list_complex_calculated_vars:
-                var_name = var.get_name()
-                list_depend = map_dep[var_name]
-                list_of_indexes = []
-                for dependency in list_depend:
-                    for syst_var in self.list_vars_syst:
-                        if syst_var.get_dynawo_name() is None or  syst_var.get_dynawo_name() == "": continue
-                        if syst_var.get_name() == dependency:
-                            dependency_index = int(syst_var.get_dynawo_name().replace("]","").replace("x[",""))
-                            if dependency_index not in list_of_indexes:
-                                list_of_indexes.append(dependency_index)
-                direct_count[var_name] = len(list_of_indexes)
+        for var_name, indexes in self.calc_var_direct_indexes.items():
+            direct_count[var_name] = len(indexes)
         self.calc_var_direct_count = direct_count
 
         # The offset of a calculated var within the flattened "gathered" x[]/xd[] vector must
@@ -4510,6 +4568,37 @@ class Factory:
         for var_name in direct_count:
             recursive_calc_vars_num_deps[var_name] = total_size(var_name, [])
         return recursive_calc_vars_num_deps
+
+    ##
+    # A temporary filled by a _wrap_vars call is an adept candidate, but if it is only read by functions without
+    # adept equivalent (e.g. a function of a record returning a boolean, used as an if condition), it has to stay
+    # a standard struct: it is then filled with the values of the adept variables (see replace_adept_functions_in_line)
+    # @param self : object pointer
+    # @param lines : lines of the body
+    # @param adept_tmp : temporaries considered as adept
+    # @param functions : function name -> function
+    # @return the adept temporaries without those only read by functions without adept equivalent
+    def remove_tmp_only_used_by_non_adept_functions(self, lines, adept_tmp, functions):
+        tmp_ptrn = re.compile(r'tmp(?P<index>[0-9]+)')
+        read_by_adept_func = set()
+        read_by_non_adept_func = set()
+        for line in lines:
+            for func_name, func in functions.items():
+                index = line.find(func_name + "(")
+                if index == -1:
+                    index = line.find(func_name + " (")
+                if index == -1:
+                    continue
+                [call, _] = get_argument(line, index)
+                params = call.replace(func_name + "(", "").replace(func_name + " (", "").split(',')
+                tmps = set("tmp" + match.group('index') for match in (tmp_ptrn.search(param) for param in params) if match is not None)
+                if "_wrap_vars" in func_name:
+                    continue  # the temporary is the output of the call
+                if is_adept_func(func, self.list_adept_structs):
+                    read_by_adept_func |= tmps
+                else:
+                    read_by_non_adept_func |= tmps
+        return [tmp for tmp in adept_tmp if not (tmp in read_by_non_adept_func and tmp not in read_by_adept_func)]
 
     ##
     # prepare the lines that constitues the body for evalCalculatedVarIAdept
@@ -4550,8 +4639,8 @@ class Factory:
         ptrn_complex_tmp = re.compile(r'\s*(?P<type>.*)\s* tmp[0-9]+;')
         ptrn_complex_tmp_assign = re.compile(r'\s*(?P<type>.*)\s* (?P<tmp_assigned>tmp[0-9]+) = (?P<tmp>tmp[0-9]+);')
         ptrn_complex_tmp_assign2 = re.compile(r'\s*(?P<type>.*)\s* (?P<tmp_assigned>tmp[0-9]+).* = .*data->localData\[0\]->realVars.*;')
-        recursive_calc_vars_num_deps = self.compute_recursive_calc_vars_num_deps()
         used_functions = []
+        translated_bodies = []
 
         var_name_to_src_fct_name = {}
         for eq in self.get_list_eq_syst():
@@ -4594,6 +4683,8 @@ class Factory:
                         if match is not None and match.group('tmp_assigned') not in adept_tmp:
                             modif = True
                             adept_tmp.append(match.group('tmp_assigned'))
+                adept_tmp = self.remove_tmp_only_used_by_non_adept_functions(self.reader.dic_calculated_vars_values[var.get_name()], \
+                                                                             adept_tmp, define_methods)
 
                 for line in self.reader.dic_calculated_vars_values[var.get_name()]:
                     if "omc_assert_warning" in line and with_throw:
@@ -4669,7 +4760,21 @@ class Factory:
                         index_if += 1
                     if "fmin" in line:
                         index_if += 1
+                    if "fmax" in line:
+                        index_if += 1
 
+            translated_bodies.append((var, body_translated))
+
+        # The system variables read by each calculated variable are taken from its translated body,
+        # the very code that reads them: getIndexesOfVariablesUsedForCalculatedVarI, the offsets of the
+        # nested calls and the x[indexOffset + k] positions then all agree by construction (the
+        # *_info.json "uses" may miss some of them, e.g. for an algorithm calling a function on records)
+        self.calc_var_direct_indexes = {}
+        for var, body_translated in translated_bodies:
+            self.calc_var_direct_indexes[var.get_name()] = self.find_direct_var_indexes(body_translated)
+        recursive_calc_vars_num_deps = self.compute_recursive_calc_vars_num_deps()
+
+        for var, body_translated in translated_bodies:
             calc_var_to_offset = {}
             if var.get_name() in self.dic_calc_var_recursive_deps:
                 # The gathered x[]/xd[] vector for this var is laid out as:
@@ -4689,8 +4794,6 @@ class Factory:
             # itself contain "x[n]" (e.g. "leadLag[1].x[1]"), which must neither be counted as a
             # dependency (it would shift the position of every following one) nor be rewritten.
             ptrn_comment = re.compile(r'/\*.*?\*/')
-            def code_parts(text):
-                return ptrn_comment.sub(' ', text)
             def remap_x_outside_comments(text, position):
                 parts = []
                 last = 0
@@ -4700,14 +4803,9 @@ class Factory:
                     last = comment.end()
                 parts.append(ptrn_vars.sub(lambda m: "x[indexOffset +" + str(position[int(m.group('varId'))]) + "]", text[last:]))
                 return "".join(parts)
-            sorted_indexes = []
             for line in body_translated:
-                match_global = ptrn_vars.findall(code_parts(line))
-                for val in match_global:
-                    if int(val) not in sorted_indexes:
-                        sorted_indexes.append(int(val))
                 assert("xd[" not in line)
-            sorted_indexes.sort()
+            sorted_indexes = self.calc_var_direct_indexes[var.get_name()]
             position_of_index = {val: pos for pos, val in enumerate(sorted_indexes)}
             ptrn_adept_relation_condition = re.compile(r'(Greater|Less|GreaterEq|LessEq)<adept::adouble>\(')
             # tmps declared as adept::adouble are adept operands too: a comparison using them must keep the
@@ -4785,36 +4883,27 @@ class Factory:
     # @param self : object pointer
     # @return
     def prepare_for_getindexofvarusedforcalcvari(self):
-        map_dep = self.reader.get_map_dep_vars_for_func()
         index = 0
         for var in self.reader.list_calculated_vars:
             var_name = var.get_name()
-            if var_name in map_dep:
-                list_depend = map_dep[var_name]
-                list_of_indexes = []
-                for dependency in list_depend:
-                    for syst_var in self.list_vars_syst:
-                        if syst_var.get_dynawo_name() is None or  syst_var.get_dynawo_name() == "": continue
-                        if syst_var.get_name() == dependency:
-                            dependency_index = int(syst_var.get_dynawo_name().replace("]","").replace("x[",""))
-                            if dependency_index not in list_of_indexes:
-                                list_of_indexes.append(dependency_index)
-                if len(list_of_indexes) > 0 or var_name in self.dic_calc_var_recursive_deps:
-                    self.list_for_getindexofvarusedforcalcvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var.get_name() + " */ {\n")
-                    list_of_indexes.sort()
-                    for dependency_index in list_of_indexes:
-                        self.list_for_getindexofvarusedforcalcvari.append("    indexes.push_back(" + str(dependency_index) + ");\n")
-                    if var_name in self.dic_calc_var_recursive_deps:
-                        for name in self.dic_calc_var_recursive_deps[var_name]:
-                            if self.calc_var_ref_kind(var_name, name) == 'cache':
-                                # this dependency is the back-edge cut to break a calculated-variable
-                                # dependency cycle: it's resolved via the calculated variables cache (a
-                                # plain, non-differentiable double), not through a live adept chain, so
-                                # its own x[]/xd[] indexes are not part of this variable's gather set;
-                                # recursing into it would never terminate anyway
-                                continue
-                            self.list_for_getindexofvarusedforcalcvari.append("    getIndexesOfVariablesUsedForCalculatedVarI(" + str(self.dic_calc_var_index[name])+ ", indexes);\n")
-                    self.list_for_getindexofvarusedforcalcvari.append("  }\n")
+            # same direct indexes, in the same (sorted) order, as the x[indexOffset + k] read by
+            # evalCalculatedVarIAdept (see prepare_for_evalcalculatedvariadept)
+            list_of_indexes = self.calc_var_direct_indexes.get(var_name, [])
+            if len(list_of_indexes) > 0 or var_name in self.dic_calc_var_recursive_deps:
+                self.list_for_getindexofvarusedforcalcvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var.get_name() + " */ {\n")
+                for dependency_index in list_of_indexes:
+                    self.list_for_getindexofvarusedforcalcvari.append("    indexes.push_back(" + str(dependency_index) + ");\n")
+                if var_name in self.dic_calc_var_recursive_deps:
+                    for name in self.dic_calc_var_recursive_deps[var_name]:
+                        if self.calc_var_ref_kind(var_name, name) == 'cache':
+                            # this dependency is the back-edge cut to break a calculated-variable
+                            # dependency cycle: it's resolved via the calculated variables cache (a
+                            # plain, non-differentiable double), not through a live adept chain, so
+                            # its own x[]/xd[] indexes are not part of this variable's gather set;
+                            # recursing into it would never terminate anyway
+                            continue
+                        self.list_for_getindexofvarusedforcalcvari.append("    getIndexesOfVariablesUsedForCalculatedVarI(" + str(self.dic_calc_var_index[name])+ ", indexes);\n")
+                self.list_for_getindexofvarusedforcalcvari.append("  }\n")
             index+=1
 
 

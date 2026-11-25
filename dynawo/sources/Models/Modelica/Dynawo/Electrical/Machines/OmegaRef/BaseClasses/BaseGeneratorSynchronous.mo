@@ -51,6 +51,7 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   parameter Types.PerUnit LQ2PPu "Quadrature axis 2nd damper leakage in pu";
   parameter Types.PerUnit RQ2PPu "Quadrature axis 2nd damper resistance in pu";
   parameter Types.PerUnit MsalPu "Constant difference between direct and quadrature axis saturated mutual inductances in pu";
+  final parameter Types.PerUnit EpsLambda = 1e-2 "Air gap flux regularizing the flux angle around a zero air gap flux in pu";
   // pu factor for excitation voltage
   parameter Types.PerUnit MdPPuEfd "Direct axis mutual inductance used to determine the excitation voltage in pu";
   parameter Types.PerUnit MdPPuEfdNom "Direct axis mutual inductance used to determine the excitation voltage in nominal conditions in pu";
@@ -170,8 +171,10 @@ equation
     lambdaAirGapPu = sqrt(lambdaADPu ^ 2 + lambdaAQPu ^ 2);
     mdsPu = MdPPu / (1 + md * lambdaAirGapPu ^ nd);
     mqsPu = MqPPu / (1 + mq * lambdaAirGapPu ^ nq);
-    cos2Eta = lambdaADPu ^ 2 / lambdaAirGapPu ^ 2;
-    sin2Eta = lambdaAQPu ^ 2 / lambdaAirGapPu ^ 2;
+    // Regularized around a zero air gap flux, where the flux angle is undefined (0/0): cos2Eta + sin2Eta = 1 is kept,
+    // so that MdSatPPu -> MdPPu and MqSatPPu -> MqPPu when lambdaAirGapPu -> 0 (MsalPu = MdPPu - MqPPu)
+    cos2Eta = (lambdaADPu ^ 2 + EpsLambda ^ 2 / 2) / (lambdaAirGapPu ^ 2 + EpsLambda ^ 2);
+    sin2Eta = (lambdaAQPu ^ 2 + EpsLambda ^ 2 / 2) / (lambdaAirGapPu ^ 2 + EpsLambda ^ 2);
     miPu = mdsPu * cos2Eta + mqsPu * sin2Eta;
     MdSatPPu = miPu + MsalPu * sin2Eta;
     MqSatPPu = miPu - MsalPu * cos2Eta;

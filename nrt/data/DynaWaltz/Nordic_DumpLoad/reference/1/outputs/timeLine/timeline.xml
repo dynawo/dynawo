@@ -124,9 +124,9 @@
   <event time="172.000000" modelName="Tr4-1044" message="Tap position change (decrement) - value : 18.5174kV"/>
   <event time="172.000000" modelName="Tr42-4042" message="Tap position change (decrement) - value : 18.8857kV"/>
   <event time="172.000000" modelName="Tr43-4043" message="Tap position change (decrement) - value : 18.0753kV"/>
-  <event time="174.000000" modelName="Tr2-1042" message="Tap position change (decrement) - value : 15.6767kV"/>
+  <event time="174.000000" modelName="Tr2-1042" message="Tap position change (decrement) - value : 15.6768kV"/>
   <event time="174.000000" modelName="Tr3-1043" message="Tap position change (decrement) - value : 16.7274kV"/>
-  <event time="174.000000" modelName="Tr5-1045" message="Tap position change (decrement) - value : 17.8205kV"/>
+  <event time="174.000000" modelName="Tr5-1045" message="Tap position change (decrement) - value : 17.8206kV"/>
   <event time="174.000000" modelName="Tr46-4046" message="Tap position change (decrement) - value : 17.7757kV"/>
   <event time="174.000000" modelName="Tr47-4047" message="Tap position change (decrement) - value : 17.1919kV"/>
 </timeline>

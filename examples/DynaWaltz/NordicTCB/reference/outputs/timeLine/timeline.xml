@@ -122,7 +122,7 @@
   <event time="144.000000" modelName="Tr22-1022" message="Tap position change (decrement) - value : 19.5185kV"/>
   <event time="144.000000" modelName="Tr2-1042" message="Tap position change (decrement) - value : 18.6501kV"/>
   <event time="144.000000" modelName="Tr3-1043" message="Tap position change (decrement) - value : 18.1992kV"/>
-  <event time="144.000000" modelName="Tr5-1045" message="Tap position change (decrement) - value : 18.9296kV"/>
+  <event time="144.000000" modelName="Tr5-1045" message="Tap position change (decrement) - value : 18.9297kV"/>
   <event time="144.000000" modelName="Tr31-2031" message="Tap position change (decrement) - value : 19.1428kV"/>
   <event time="144.000000" modelName="Tr46-4046" message="Tap position change (decrement) - value : 19.2135kV"/>
   <event time="144.000000" modelName="TCB" message="TCB : tap changers blocking arming (U &lt; UMin)"/>

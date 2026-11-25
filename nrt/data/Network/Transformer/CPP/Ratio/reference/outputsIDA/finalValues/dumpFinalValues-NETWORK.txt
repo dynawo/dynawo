@@ -1,15 +1,15 @@
  ====== VARIABLES VALUES ======
-VL1_BUS1_ACPIN_V_re                               : y =   0.1165151200 yp = -60.3219483859
-VL1_BUS1_ACPIN_V_im                               : y =   0.9863086121 yp =  15.4957330219
-VL2_BUS1_ACPIN_V_re                               : y =   0.0975902726 yp = -61.0345486969
-VL2_BUS1_ACPIN_V_im                               : y =   0.9952262960 yp =  14.3942264859
-VL2_BUS1_ACPIN_i_re                               : y =   0.0227505809 yp =  -4.0794523131
-VL2_BUS1_ACPIN_i_im                               : y =   0.0687047132 yp =   1.9889013788
+VL1_BUS1_ACPIN_V_re                               : y =   0.1165151357 yp = -60.3219479119
+VL1_BUS1_ACPIN_V_im                               : y =   0.9863086102 yp =  15.4957347305
+VL2_BUS1_ACPIN_V_re                               : y =   0.0975902884 yp = -61.0345482538
+VL2_BUS1_ACPIN_V_im                               : y =   0.9952262944 yp =  14.3942282154
+VL2_BUS1_ACPIN_i_re                               : y =   0.0227505820 yp =  -4.0794522543
+VL2_BUS1_ACPIN_i_im                               : y =   0.0687047128 yp =   1.9889014938
  ====== CALCULATED VARIABLES VALUES ======
 VL1_BUS1_Upu                                      : y =   0.9931699222
-VL1_BUS1_phipu                                    : y =   1.4532087774
+VL1_BUS1_phipu                                    : y =   1.4532087615
 VL1_BUS1_U                                        : y =   1.9863398445
-VL1_BUS1_phi                                      : y =  83.2627296944
+VL1_BUS1_phi                                      : y =  83.2627287836
 Load1_P                                           : y =   0.0000000000
 Load1_Q                                           : y =   0.0000000000
 Load1_Pc                                          : y =   0.0000000000
@@ -21,9 +21,9 @@ Load2_Pc                                          : y =   0.0406968693
 Load2_Qc                                          : y =   0.0051757349
 Load2_loadState                                   : y =   2.0000000000
 VL2_BUS1_Upu                                      : y =   1.0000023230
-VL2_BUS1_phipu                                    : y =   1.4730504433
+VL2_BUS1_phipu                                    : y =   1.4730504274
 VL2_BUS1_U                                        : y =   1.0000023230
-VL2_BUS1_phi                                      : y =  84.3995734095
+VL2_BUS1_phi                                      : y =  84.3995724988
 Load3_P                                           : y =   0.0200000465
 Load3_Q                                           : y =   0.0050000232
 Load3_Pc                                          : y =   0.0200000000
@@ -42,10 +42,10 @@ Transformer_Q1                                    : y =  -0.0051052496
 Transformer_Q2                                    : y =   0.0059370683
 Transformer_iS1ToS2Side1                          : y =-1184.1518289298
 Transformer_iS2ToS1Side1                          : y =1184.1518289298
-Transformer_iS1ToS2Side2                          : y =-2368.8007744422
-Transformer_iS2ToS1Side2                          : y =2368.8007744422
+Transformer_iS1ToS2Side2                          : y =-2368.8007744423
+Transformer_iS2ToS1Side2                          : y =2368.8007744423
 Transformer_iSide1                                : y =1184.1518289298
-Transformer_iSide2                                : y =-2368.8007744422
+Transformer_iSide2                                : y =-2368.8007744423
 Transformer_twtState                              : y =   2.0000000000
  ====== DISCRETE VARIABLES VALUES ======
 VL1_BUS1_numcc                                    : z =   0.0000000000
