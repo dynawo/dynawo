@@ -102,8 +102,9 @@ algorithm
     // Saturation part
     Mds0Pu := MdPPu / (1 + md*LambdaAirGap0Pu^nd);
     Mqs0Pu := MqPPu / (1 + mq*LambdaAirGap0Pu^nq);
-    Cos2Eta0 := LambdaAD0Pu^2 / LambdaAirGap0Pu^2;
-    Sin2Eta0 := LambdaAQ0Pu^2 / LambdaAirGap0Pu^2;
+    // Regularized (1e-4 = EpsLambda^2 of BaseGeneratorSynchronous): same expressions as in the dynamic model
+    Cos2Eta0 := (LambdaAD0Pu^2 + 1e-4 / 2) / (LambdaAirGap0Pu^2 + 1e-4);
+    Sin2Eta0 := (LambdaAQ0Pu^2 + 1e-4 / 2) / (LambdaAirGap0Pu^2 + 1e-4);
     Mi0Pu := Mds0Pu*Cos2Eta0 + Mqs0Pu*Sin2Eta0;
     MdSat0PPu := Mi0Pu + MsalPu*Sin2Eta0;
     MqSat0PPu := Mi0Pu - MsalPu*Cos2Eta0;

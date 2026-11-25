@@ -32,7 +32,7 @@ GEN____6_SM;generator_omegaPu;1.000000;
 GEN____6_SM;generator_PGen;-0.000184;
 GEN____6_SM;generator_QGen;12.847151;
 GEN____6_SM;generator_UStatorPu;1.070234;
-GEN____6_SM;voltageRegulator_EfdPu;1.460068;
+GEN____6_SM;voltageRegulator_EfdPu;1.460062;
 GEN____8_SM;generator_omegaPu;1.000000;
 GEN____8_SM;generator_PGen;-0.000127;
 GEN____8_SM;generator_QGen;17.545997;

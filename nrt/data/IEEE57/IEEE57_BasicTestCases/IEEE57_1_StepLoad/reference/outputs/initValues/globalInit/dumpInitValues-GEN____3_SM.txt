@@ -7,7 +7,7 @@ generator_omegaPu                                 : y =       1.000000 yp =     
 generator_theta                                   : y =      -0.036681 yp =       0.000000
 generator_MdSatPPu                                : y =       1.691220 yp =       0.000000
 generator_MqSatPPu                                : y =       1.691220 yp =       0.000000
-generator_cos2Eta                                 : y =       0.996689 yp =       0.000000
+generator_cos2Eta                                 : y =       0.996638 yp =       0.000000
 generator_iDPu                                    : y =      -0.000052 yp =       0.000000
 generator_iQ1Pu                                   : y =      -0.000055 yp =       0.000000
 generator_iQ2Pu                                   : y =      -0.000002 yp =       0.000000
@@ -23,7 +23,7 @@ generator_mdsPu                                   : y =       1.691220 yp =     
 generator_miPu                                    : y =       1.691220 yp =       0.000000
 generator_mqsPu                                   : y =       1.691220 yp =       0.000000
 generator_omegaRefPu                              : y =       1.000000 yp =       0.000000
-generator_sin2Eta                                 : y =       0.003311 yp =       0.000000
+generator_sin2Eta                                 : y =       0.003362 yp =       0.000000
 generator_terminal_V_im                           : y =      -0.102762 yp =       0.000000
 generator_terminal_V_re                           : y =       0.979581 yp =       0.000000
 generator_terminal_i_im                           : y =       0.032171 yp =       0.000000
@@ -103,9 +103,10 @@ governor_switch_u2                                : alias of governor_activeFreq
  ====== PARAMETERS VALUES ======
 generator_Ce0Pu                                    =       0.033034
 generator_Cm0Pu                                    =       0.036701
-generator_Cos2Eta0                                 =       0.996688
+generator_Cos2Eta0                                 =       0.996637
 generator_DPu                                      =       0.000000
 generator_Efd0Pu                                   =       1.176235
+generator_EpsLambda                                =       0.010000
 generator_H                                        =       5.400000
 generator_IRotor0Pu                                =       1.176235
 generator_IStator0Pu                               =       0.406226
@@ -157,7 +158,7 @@ generator_RTfoPu                                   =       0.000000
 generator_RaPPu                                    =       0.002796
 generator_RfPPu                                    =       0.000872
 generator_SNom                                     =    1211.000000
-generator_Sin2Eta0                                 =       0.003312
+generator_Sin2Eta0                                 =       0.003363
 generator_SnTfo                                    =    1211.000000
 generator_Theta0                                   =      -0.036681
 generator_ThetaInternal0                           =       0.067864

@@ -1,10 +1,10 @@
  ====== VARIABLES VALUES ======
-bus_terminal_V_im                                 : y =   0.9963909590 yp =   0.0000000000
-bus_terminal_V_re                                 : y =   0.0855855122 yp =   0.0000000000
+bus_terminal_V_im                                 : y =   0.9963909781 yp =   0.0000000000
+bus_terminal_V_re                                 : y =   0.0855852909 yp =   0.0000000000
  ====== CALCULATED VARIABLES VALUES ======
 bus_U                                             : y =   1.0000599098
-bus_UPhase                                        : y =   1.4851111308
-bus_UPhaseDeg                                     : y =  85.0905999015
+bus_UPhase                                        : y =   1.4851113528
+bus_UPhaseDeg                                     : y =  85.0906126224
 bus_UPu                                           : y =   1.0000599098
 bus_terminal_i_im                                 : y =   0.0000000000
 bus_terminal_i_re                                 : y =   0.0000000000
