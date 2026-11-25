@@ -145,6 +145,8 @@ equation
     Line(points = {{-49, 180}, {-40, 180}, {-40, 156}, {-32, 156}}, color = {0, 0, 127}));
   connect(add1.y, variableLimiter.u) annotation(
     Line(points = {{341, 110}, {498, 110}}, color = {0, 0, 127}));
+  connect(limiter3.y, division1.u1) annotation(
+    Line(points = {{141, -70}, {160, -70}, {160, -114}, {169, -114}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

@@ -158,8 +158,6 @@ equation
     Line(points = {{76, -70}, {118, -70}}, color = {0, 0, 127}));
   connect(FRTOn2.y, rateLimFirstOrderFreeze.freeze) annotation(
     Line(points = {{59, -94}, {59, -82}}, color = {255, 0, 255}));
-  connect(limiter3.y, division1.u1) annotation(
-    Line(points = {{141, -70}, {156, -70}, {156, -114}, {169, -114}}, color = {0, 0, 127}));
   connect(limiter2.y, limPIDFreeze.u_s) annotation(
     Line(points = {{-69, 150}, {-32, 150}}, color = {0, 0, 127}));
   connect(add.y, deadZone.u) annotation(
