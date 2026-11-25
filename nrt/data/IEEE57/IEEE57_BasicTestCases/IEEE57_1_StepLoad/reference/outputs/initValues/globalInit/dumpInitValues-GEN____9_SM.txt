@@ -7,7 +7,7 @@ generator_omegaPu                                 : y =       1.000000 yp =     
 generator_theta                                   : y =      -0.167207 yp =       0.000000
 generator_MdSatPPu                                : y =       2.451888 yp =       0.000000
 generator_MqSatPPu                                : y =       2.261888 yp =       0.000000
-generator_cos2Eta                                 : y =       1.000000 yp =       0.000000
+generator_cos2Eta                                 : y =       0.999948 yp =       0.000000
 generator_iDPu                                    : y =       0.000004 yp =       0.000000
 generator_iQ1Pu                                   : y =       0.000026 yp =       0.000000
 generator_iQ2Pu                                   : y =       0.000056 yp =       0.000000
@@ -20,10 +20,10 @@ generator_lambdaAirGapPu                          : y =       0.980504 yp =     
 generator_lambdadPu                               : y =       0.979997 yp =       0.000000
 generator_lambdaqPu                               : y =      -0.000041 yp =       0.000000
 generator_mdsPu                                   : y =       2.451888 yp =       0.000000
-generator_miPu                                    : y =       2.451888 yp =       0.000000
+generator_miPu                                    : y =       2.451879 yp =       0.000000
 generator_mqsPu                                   : y =       2.269485 yp =       0.000000
 generator_omegaRefPu                              : y =       1.000000 yp =       0.000000
-generator_sin2Eta                                 : y =       0.000000 yp =       0.000000
+generator_sin2Eta                                 : y =       0.000052 yp =       0.000000
 generator_terminal_V_im                           : y =      -0.163136 yp =       0.000000
 generator_terminal_V_re                           : y =       0.966323 yp =       0.000000
 generator_terminal_i_im                           : y =       0.023373 yp =       0.000000
@@ -103,9 +103,10 @@ governor_switch_u2                                : alias of governor_activeFreq
  ====== PARAMETERS VALUES ======
 generator_Ce0Pu                                    =       0.000000
 generator_Cm0Pu                                    =       0.000000
-generator_Cos2Eta0                                 =       1.000000
+generator_Cos2Eta0                                 =       0.999948
 generator_DPu                                      =       0.000000
 generator_Efd0Pu                                   =       1.024956
+generator_EpsLambda                                =       0.010000
 generator_H                                        =       5.625000
 generator_IRotor0Pu                                =       1.024956
 generator_IStator0Pu                               =       0.023367
@@ -133,7 +134,7 @@ generator_MdPPuEfd                                 =       0.000000
 generator_MdPPuEfdNom                              =       0.683456
 generator_MdSat0PPu                                =       2.451888
 generator_Mds0Pu                                   =       2.451888
-generator_Mi0Pu                                    =       2.451888
+generator_Mi0Pu                                    =       2.451878
 generator_MqPPu                                    =       2.364000
 generator_MqSat0PPu                                =       2.261888
 generator_Mqs0Pu                                   =       2.269484
@@ -157,7 +158,7 @@ generator_RTfoPu                                   =       0.000000
 generator_RaPPu                                    =       0.003160
 generator_RfPPu                                    =       0.000899
 generator_SNom                                     =    1650.000000
-generator_Sin2Eta0                                 =       0.000000
+generator_Sin2Eta0                                 =       0.000052
 generator_SnTfo                                    =    1650.000000
 generator_Theta0                                   =      -0.167207
 generator_ThetaInternal0                           =      -0.000005

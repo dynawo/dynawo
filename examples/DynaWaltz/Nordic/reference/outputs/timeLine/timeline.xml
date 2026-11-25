@@ -114,8 +114,8 @@
   <event time="136.000000" modelName="Tr61-4061" message="Tap position change (decrement) - value : 19.5549kV"/>
   <event time="138.000000" modelName="Tr63-4063" message="Tap position change (decrement) - value : 19.6135kV"/>
   <event time="140.000000" modelName="Tr62-4062" message="Tap position change (decrement) - value : 19.593kV"/>
-  <event time="142.000000" modelName="Tr1-1041" message="Tap position change (decrement) - value : 18.7197kV"/>
-  <event time="142.000000" modelName="Tr4-1044" message="Tap position change (decrement) - value : 19.2731kV"/>
+  <event time="142.000000" modelName="Tr1-1041" message="Tap position change (decrement) - value : 18.7198kV"/>
+  <event time="142.000000" modelName="Tr4-1044" message="Tap position change (decrement) - value : 19.2732kV"/>
   <event time="142.000000" modelName="Tr42-4042" message="Tap position change (decrement) - value : 18.8892kV"/>
   <event time="142.000000" modelName="Tr43-4043" message="Tap position change (decrement) - value : 19.003kV"/>
   <event time="142.000000" modelName="Tr51-4051" message="Tap position change (decrement) - value : 19.6369kV"/>
@@ -148,7 +148,7 @@
   <event time="172.000000" modelName="Tr4-1044" message="Tap position change (decrement) - value : 18.5174kV"/>
   <event time="172.000000" modelName="Tr42-4042" message="Tap position change (decrement) - value : 18.8857kV"/>
   <event time="172.000000" modelName="Tr43-4043" message="Tap position change (decrement) - value : 18.0753kV"/>
-  <event time="174.000000" modelName="Tr2-1042" message="Tap position change (decrement) - value : 15.6768kV"/>
+  <event time="174.000000" modelName="Tr2-1042" message="Tap position change (decrement) - value : 15.6769kV"/>
   <event time="174.000000" modelName="Tr3-1043" message="Tap position change (decrement) - value : 16.7274kV"/>
   <event time="174.000000" modelName="Tr5-1045" message="Tap position change (decrement) - value : 17.8206kV"/>
   <event time="174.000000" modelName="Tr46-4046" message="Tap position change (decrement) - value : 17.7757kV"/>

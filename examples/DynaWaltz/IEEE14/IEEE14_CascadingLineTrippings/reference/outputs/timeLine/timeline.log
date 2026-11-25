@@ -6,11 +6,11 @@
 51.000000 | CLA_2_3 | CLA : arming by over-current constraint
 51.000000 | GEN____3_SM | Voltage regulator : upper limit reached (Efd)
 51.000000 | _LOAD___4_EC | Tap-changer : below minimum allowed value
-80.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.298894kV
+80.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.298895kV
 110.000000 | _LOAD___9_EC | Tap position change (increment) - value : 13.838769kV
 111.000000 | _BUS____2-BUS____3-1_AC | LINE : opening both sides
 111.000000 | CLA_2_3 | CLA : order to change topology
-111.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.240834kV
+111.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.240835kV
 112.000000 | CLA_2_4 | CLA : arming by over-current constraint
 112.000000 | CLA_2_5 | CLA : arming by over-current constraint
 112.000000 | _LOAD__10_EC | Tap-changer : below minimum allowed value
@@ -23,12 +23,12 @@
 113.000000 | _LOAD___4_EC | Tap-changer : below minimum allowed value
 113.000000 | _LOAD___9_EC | Tap-changer : below minimum allowed value
 117.000000 | _LOAD___9_EC | Tap-changer : below minimum allowed value
-142.000000 | _LOAD___3_EC | Tap position change (increment) - value : 68.072990kV
-142.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.822364kV
-142.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.002993kV
-152.000000 | _LOAD___3_EC | Tap position change (increment) - value : 68.821682kV
-152.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.615964kV
-162.000000 | _LOAD___3_EC | Tap position change (increment) - value : 69.581137kV
+142.000000 | _LOAD___3_EC | Tap position change (increment) - value : 68.072995kV
+142.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.822365kV
+142.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.002994kV
+152.000000 | _LOAD___3_EC | Tap position change (increment) - value : 68.821687kV
+152.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.615966kV
+162.000000 | _LOAD___3_EC | Tap position change (increment) - value : 69.581143kV
 162.000000 | _LOAD__12_EC | Tap-changer : below minimum allowed value
 172.000000 | _BUS____2-BUS____4-1_AC | LINE : opening both sides
 172.000000 | _BUS____2-BUS____5-1_AC | LINE : opening both sides
@@ -36,8 +36,8 @@
 172.000000 | CLA_2_5 | CLA : order to change topology
 172.000000 | GEN____1_SM | GENERATOR : disconnecting
 172.000000 | GEN____2_SM | GENERATOR : disconnecting
-172.000000 | _LOAD__10_EC | Tap position change (increment) - value : 13.789041kV
-172.000000 | _LOAD__11_EC | Tap position change (increment) - value : 13.829479kV
+172.000000 | _LOAD__10_EC | Tap position change (increment) - value : 13.789042kV
+172.000000 | _LOAD__11_EC | Tap position change (increment) - value : 13.829480kV
 172.000000 | _LOAD__14_EC | Tap position change (increment) - value : 13.761504kV
 172.000000 | _LOAD___2_EC | Tap-changer : switched off
 172.000000 | _LOAD___2_EC | Transformer : switched off
@@ -56,23 +56,23 @@
 173.000000 | _LOAD___4_EC | Tap-changer : below minimum allowed value
 173.000000 | _LOAD___5_EC | Tap-changer : below minimum allowed value
 173.000000 | _LOAD___6_EC | Tap-changer : below minimum allowed value
-177.000000 | _LOAD___9_EC | Tap position change (increment) - value : 13.674708kV
+177.000000 | _LOAD___9_EC | Tap position change (increment) - value : 13.674709kV
 179.000000 | _LOAD___6_EC | Tap-changer : below minimum allowed value
 187.000000 | _LOAD___9_EC | Tap position change (increment) - value : 13.784426kV
-203.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.229761kV
-203.000000 | _LOAD___5_EC | Tap position change (increment) - value : 67.558850kV
-213.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.993617kV
-213.000000 | _LOAD___5_EC | Tap position change (increment) - value : 68.310319kV
-223.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.065538kV
-233.000000 | _LOAD__10_EC | Tap position change (increment) - value : 13.732203kV
-233.000000 | _LOAD__11_EC | Tap position change (increment) - value : 13.805552kV
-233.000000 | _LOAD__12_EC | Tap position change (increment) - value : 13.704862kV
-233.000000 | _LOAD__13_EC | Tap position change (increment) - value : 13.721347kV
-233.000000 | _LOAD__14_EC | Tap position change (increment) - value : 13.711366kV
-239.000000 | _LOAD___6_EC | Tap position change (increment) - value : 13.835911kV
+203.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.229766kV
+203.000000 | _LOAD___5_EC | Tap position change (increment) - value : 67.558856kV
+213.000000 | _LOAD___4_EC | Tap position change (increment) - value : 68.993623kV
+213.000000 | _LOAD___5_EC | Tap position change (increment) - value : 68.310324kV
+223.000000 | _LOAD___5_EC | Tap position change (increment) - value : 69.065543kV
+233.000000 | _LOAD__10_EC | Tap position change (increment) - value : 13.732204kV
+233.000000 | _LOAD__11_EC | Tap position change (increment) - value : 13.805553kV
+233.000000 | _LOAD__12_EC | Tap position change (increment) - value : 13.704863kV
+233.000000 | _LOAD__13_EC | Tap position change (increment) - value : 13.721348kV
+233.000000 | _LOAD__14_EC | Tap position change (increment) - value : 13.711367kV
+239.000000 | _LOAD___6_EC | Tap position change (increment) - value : 13.835912kV
 239.000000 | _LOAD__13_EC | Tap-changer : below minimum allowed value
-243.000000 | _LOAD__12_EC | Tap position change (increment) - value : 13.840470kV
-243.000000 | _LOAD__14_EC | Tap position change (increment) - value : 13.838643kV
-299.000000 | _LOAD__13_EC | Tap position change (increment) - value : 13.852096kV
+243.000000 | _LOAD__12_EC | Tap position change (increment) - value : 13.840471kV
+243.000000 | _LOAD__14_EC | Tap position change (increment) - value : 13.838644kV
+299.000000 | _LOAD__13_EC | Tap position change (increment) - value : 13.852097kV
 299.000000 | _LOAD___4_EC | Tap-changer : below minimum allowed value
-329.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.681039kV
+329.000000 | _LOAD___4_EC | Tap position change (increment) - value : 69.681045kV

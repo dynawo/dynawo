@@ -22,6 +22,7 @@
 
 #include <iostream>
 #include <iomanip>
+#include <cstdlib>
 #include <algorithm>
 
 #include "PARParametersSet.h"
@@ -41,6 +42,13 @@ using boost::shared_ptr;
 using parameters::ParametersSet;
 
 namespace DYN {
+
+// BUBU TEMP(#3874): time window of the debug traces, DYN_CHECK_REL_TMIN / DYN_CHECK_REL_TMAX (default [0.99, 1.01])
+static bool bubuInWindow(const double t) {
+  static const double bubuTMin = std::getenv("DYN_CHECK_REL_TMIN") ? std::atof(std::getenv("DYN_CHECK_REL_TMIN")) : 0.99;
+  static const double bubuTMax = std::getenv("DYN_CHECK_REL_TMAX") ? std::atof(std::getenv("DYN_CHECK_REL_TMAX")) : 1.01;
+  return t >= bubuTMin && t <= bubuTMax;
+}
 
 ConnectorCalculatedVariable::ConnectorCalculatedVariable() :
 indexCalculatedVariable_(0) {
@@ -75,6 +83,11 @@ ConnectorCalculatedVariable::evalF(const double t, const propertyF_t type) {
   model_->setCurrentTime(t);
   // only one equation 0 = calculated var - yLocal
   fLocal_[0] = sign() * model_->evalCalculatedVarI(indexCalculatedVariable_) - yLocal_[0];
+  // BUBU TEMP(#3874): value seen by the connector around t=1
+  static const char* bubuCheckRel = std::getenv("DYN_CHECK_REL");
+  if (bubuCheckRel != nullptr && name().find(bubuCheckRel) != std::string::npos && bubuInWindow(t))
+    std::cerr << "BUBUCONN " << name() << " t=" << std::setprecision(12) << t << " calcVar=" << sign() * model_->evalCalculatedVarI(indexCalculatedVariable_)
+              << " y=" << yLocal_[0] << std::endl;
 }
 
 void
