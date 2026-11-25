@@ -12,44 +12,30 @@
     of simulation tools for power systems.
 -->
 <mandatoryParameters>
-  <mandatoryParameter name="SNom" type="DOUBLE"/>
-  <mandatoryParameter name="RPu" type="DOUBLE"/>
-  <mandatoryParameter name="XPu" type="DOUBLE"/>
-  <mandatoryParameter name="P0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="Q0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="U0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="iInj0Pu.re" type="DOUBLE"/>
-  <mandatoryParameter name="iInj0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.SNom" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.s0Pu.re" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.s0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.UConv0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.uConv0Pu.re" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.uConv0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.PEFlag" type="BOOL"/>
+  <mandatoryParameter name="reecE.PQFlagFRT" type="BOOL"/>
+  <mandatoryParameter name="reecE.Kpp" type="DOUBLE"/>
+  <mandatoryParameter name="reecE.Kpi" type="DOUBLE"/>
   <mandatoryParameter name="i0Pu.re" type="DOUBLE"/>
   <mandatoryParameter name="i0Pu.im" type="DOUBLE"/>
-  <mandatoryParameter name="s0Pu.re" type="DOUBLE"/>
-  <mandatoryParameter name="s0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="iConv0Pu.re" type="DOUBLE"/>
+  <mandatoryParameter name="iConv0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="PConv0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="PInj0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="QConv0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="QInj0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="SOC0Pu" type="DOUBLE"/>
   <mandatoryParameter name="u0Pu.re" type="DOUBLE"/>
   <mandatoryParameter name="u0Pu.im" type="DOUBLE"/>
   <mandatoryParameter name="uInj0Pu.re" type="DOUBLE"/>
   <mandatoryParameter name="uInj0Pu.im" type="DOUBLE"/>
-  <mandatoryParameter name="UPhaseInj0" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.iControl0Pu.re" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.iControl0Pu.im" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.PControl0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.PConv0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.QControl0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.QConv0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.uControl0Pu.re" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.uControl0Pu.im" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.PMaxREPCPu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.PMinREPCPu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.QMaxREPCPu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.QMinREPCPu" type="DOUBLE"/>
-  <mandatoryParameter name="repcA.tpREPC" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.PMaxREECPu" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.PMinREECPu" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.QMaxREECPu" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.QMinREECPu" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.tpREEC" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.UConv0Pu" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.uConv0Pu.re" type="DOUBLE"/>
-  <mandatoryParameter name="reecE.uConv0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="UPhaseConv0" type="DOUBLE"/>
   <mandatoryParameter name="KiPLL" type="DOUBLE"/>
   <mandatoryParameter name="KpPLL" type="DOUBLE"/>
   <mandatoryParameter name="OmegaMaxPu" type="DOUBLE"/>
@@ -70,8 +56,13 @@
   <mandatoryParameter name="Kqv" type="DOUBLE"/>
   <mandatoryParameter name="Kvi" type="DOUBLE"/>
   <mandatoryParameter name="Kvp" type="DOUBLE"/>
+  <mandatoryParameter name="PMaxREECPu" type="DOUBLE"/>
+  <mandatoryParameter name="PMinREECPu" type="DOUBLE"/>
+  <mandatoryParameter name="QMaxREECPu" type="DOUBLE"/>
+  <mandatoryParameter name="QMinREECPu" type="DOUBLE"/>
   <mandatoryParameter name="tIq" type="DOUBLE"/>
   <mandatoryParameter name="tRv" type="DOUBLE"/>
+  <mandatoryParameter name="tpREEC" type="DOUBLE"/>
   <mandatoryParameter name="tPord" type="DOUBLE"/>
   <mandatoryParameter name="VDipPu" type="DOUBLE"/>
   <mandatoryParameter name="VMaxPu" type="DOUBLE"/>
@@ -91,35 +82,11 @@
   <mandatoryParameter name="lvpl1" type="DOUBLE"/>
   <mandatoryParameter name="Lvplsw" type="BOOL"/>
   <mandatoryParameter name="zerox" type="DOUBLE"/>
-  <mandatoryParameter name="FreqFlag" type="BOOL"/>
-  <mandatoryParameter name="RefFlag" type="BOOL"/>
   <mandatoryParameter name="VCompFlag" type="BOOL"/>
-  <mandatoryParameter name="DbdPu" type="DOUBLE"/>
-  <mandatoryParameter name="DDn" type="DOUBLE"/>
-  <mandatoryParameter name="DUp" type="DOUBLE"/>
-  <mandatoryParameter name="EMaxPu" type="DOUBLE"/>
-  <mandatoryParameter name="EMinPu" type="DOUBLE"/>
-  <mandatoryParameter name="FDbd1Pu" type="DOUBLE"/>
-  <mandatoryParameter name="FDbd2Pu" type="DOUBLE"/>
-  <mandatoryParameter name="FEMaxPu" type="DOUBLE"/>
-  <mandatoryParameter name="FEMinPu" type="DOUBLE"/>
-  <mandatoryParameter name="Kc" type="DOUBLE"/>
-  <mandatoryParameter name="Ki" type="DOUBLE"/>
-  <mandatoryParameter name="Kig" type="DOUBLE"/>
-  <mandatoryParameter name="Kp" type="DOUBLE"/>
-  <mandatoryParameter name="Kpg" type="DOUBLE"/>
-  <mandatoryParameter name="tFilterPC" type="DOUBLE"/>
-  <mandatoryParameter name="tFt" type="DOUBLE"/>
-  <mandatoryParameter name="tFv" type="DOUBLE"/>
-  <mandatoryParameter name="tLag" type="DOUBLE"/>
-  <mandatoryParameter name="VFrz" type="DOUBLE"/>
-  <mandatoryParameter name="PEFlag" type="BOOL"/>
-  <mandatoryParameter name="PQFlagFRT" type="BOOL"/>
   <mandatoryParameter name="PFlag" type="BOOL"/>
   <mandatoryParameter name="IqFrzPu" type="DOUBLE"/>
+  <mandatoryParameter name="Kc" type="DOUBLE"/>
   <mandatoryParameter name="Ke" type="DOUBLE"/>
-  <mandatoryParameter name="Kpp" type="DOUBLE"/>
-  <mandatoryParameter name="Kpi" type="DOUBLE"/>
   <mandatoryParameter name="RcPu" type="DOUBLE"/>
   <mandatoryParameter name="tBlkDelay" type="DOUBLE"/>
   <mandatoryParameter name="tHoldIpMax" type="DOUBLE"/>
@@ -169,4 +136,40 @@
   <mandatoryParameter name="VDLIq102" type="DOUBLE"/>
   <mandatoryParameter name="VRef1Pu" type="DOUBLE"/>
   <mandatoryParameter name="XcPu" type="DOUBLE"/>
+  <mandatoryParameter name="FreqFlag" type="BOOL"/>
+  <mandatoryParameter name="RefFlag" type="BOOL"/>
+  <mandatoryParameter name="DbdPu" type="DOUBLE"/>
+  <mandatoryParameter name="DDn" type="DOUBLE"/>
+  <mandatoryParameter name="DUp" type="DOUBLE"/>
+  <mandatoryParameter name="EMaxPu" type="DOUBLE"/>
+  <mandatoryParameter name="EMinPu" type="DOUBLE"/>
+  <mandatoryParameter name="FDbd1Pu" type="DOUBLE"/>
+  <mandatoryParameter name="FDbd2Pu" type="DOUBLE"/>
+  <mandatoryParameter name="FEMaxPu" type="DOUBLE"/>
+  <mandatoryParameter name="FEMinPu" type="DOUBLE"/>
+  <mandatoryParameter name="Ki" type="DOUBLE"/>
+  <mandatoryParameter name="Kig" type="DOUBLE"/>
+  <mandatoryParameter name="Kp" type="DOUBLE"/>
+  <mandatoryParameter name="Kpg" type="DOUBLE"/>
+  <mandatoryParameter name="PMaxREPCPu" type="DOUBLE"/>
+  <mandatoryParameter name="PMinREPCPu" type="DOUBLE"/>
+  <mandatoryParameter name="QMaxREPCPu" type="DOUBLE"/>
+  <mandatoryParameter name="QMinREPCPu" type="DOUBLE"/>
+  <mandatoryParameter name="tFilterPC" type="DOUBLE"/>
+  <mandatoryParameter name="tFt" type="DOUBLE"/>
+  <mandatoryParameter name="tFv" type="DOUBLE"/>
+  <mandatoryParameter name="tLag" type="DOUBLE"/>
+  <mandatoryParameter name="tpREPC" type="DOUBLE"/>
+  <mandatoryParameter name="VFrz" type="DOUBLE"/>
+  <mandatoryParameter name="UControl0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="uPcc0Pu.re" type="DOUBLE"/>
+  <mandatoryParameter name="uPcc0Pu.im" type="DOUBLE"/>
+  <mandatoryParameter name="P0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="Q0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="U0Pu" type="DOUBLE"/>
+  <mandatoryParameter name="UPhase0" type="DOUBLE"/>
+  <mandatoryParameter name="PPCLocal" type="BOOL"/>
+  <mandatoryParameter name="RLvTrPu" type="DOUBLE"/>
+  <mandatoryParameter name="XLvTrPu" type="DOUBLE"/>
+  <mandatoryParameter name="ConverterLVControl" type="BOOL"/>
 </mandatoryParameters>
