@@ -1,33 +1,33 @@
 0.027009 | GEN____3_SM | PMIN : activation
 1.084915 | GEN____3_SM | PMIN : deactivation
-2.834541 | GEN____3_SM | PMIN : activation
+2.834544 | GEN____3_SM | PMIN : activation
 19.999996 | _BUS____9-BUS___10-1_AC | LINE : opening on side 2
 19.999996 | PhaseShifter | Phase-shifter : above maximum allowed value
 20.005442 | GEN____8_SM | PMIN : activation
-20.408851 | GEN____6_SM | PMIN : activation
+20.408852 | GEN____6_SM | PMIN : activation
 20.451325 | GEN____8_SM | PMIN : deactivation
-20.740118 | GEN____6_SM | PMIN : deactivation
-20.781361 | GEN____3_SM | PMIN : deactivation
+20.740120 | GEN____6_SM | PMIN : deactivation
+20.781359 | GEN____3_SM | PMIN : deactivation
 20.980515 | GEN____8_SM | PMIN : activation
-21.203570 | GEN____6_SM | PMIN : activation
-21.427173 | GEN____8_SM | PMIN : deactivation
-21.528803 | GEN____6_SM | PMIN : deactivation
-29.999994 | PhaseShifter | Tap position change (decrement) - value : 46.965245MW
-30.485334 | GEN____6_SM | PMIN : activation
-30.766878 | GEN____6_SM | PMIN : deactivation
-30.865738 | GEN____8_SM | PMIN : activation
-30.927942 | GEN____8_SM | PMIN : deactivation
+21.203574 | GEN____6_SM | PMIN : activation
+21.427171 | GEN____8_SM | PMIN : deactivation
+21.528806 | GEN____6_SM | PMIN : deactivation
+29.999994 | PhaseShifter | Tap position change (decrement) - value : 46.965246MW
+30.485335 | GEN____6_SM | PMIN : activation
+30.766879 | GEN____6_SM | PMIN : deactivation
+30.865743 | GEN____8_SM | PMIN : activation
+30.927939 | GEN____8_SM | PMIN : deactivation
 34.999993 | PhaseShifter | Tap position change (decrement) - value : 46.242007MW
 35.029421 | PhaseShifter | Phase-shifter : above maximum allowed value
-35.489412 | GEN____6_SM | PMIN : activation
-35.762167 | GEN____6_SM | PMIN : deactivation
+35.489413 | GEN____6_SM | PMIN : activation
+35.762168 | GEN____6_SM | PMIN : deactivation
 45.029419 | PhaseShifter | Tap position change (decrement) - value : 45.520119MW
 45.029419 | PhaseShifter | Phase-shifter : below minimum allowed value
-45.171804 | PhaseShifter | Phase-shifter : above maximum allowed value
-45.541969 | GEN____6_SM | PMIN : activation
+45.171803 | PhaseShifter | Phase-shifter : above maximum allowed value
+45.541970 | GEN____6_SM | PMIN : activation
 45.776151 | GEN____6_SM | PMIN : deactivation
-55.171802 | PhaseShifter | Tap position change (decrement) - value : 44.799756MW
-55.171802 | PhaseShifter | Phase-shifter : below minimum allowed value
-55.492284 | PhaseShifter | Phase-shifter : above maximum allowed value
-55.690571 | GEN____6_SM | PMIN : activation
+55.171801 | PhaseShifter | Tap position change (decrement) - value : 44.799756MW
+55.171801 | PhaseShifter | Phase-shifter : below minimum allowed value
+55.492286 | PhaseShifter | Phase-shifter : above maximum allowed value
+55.690572 | GEN____6_SM | PMIN : activation
 55.912140 | GEN____6_SM | PMIN : deactivation

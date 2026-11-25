@@ -16,12 +16,12 @@
   <finalStateValue model="NETWORK" variable="_BUS___14_TN_Upu" value="1.031224"/>
   <finalStateValue model="GEN____1_SM" variable="generator_omegaPu" value="0.999746"/>
   <finalStateValue model="GEN____1_SM" variable="generator_PGen" value="233.769207"/>
-  <finalStateValue model="GEN____1_SM" variable="generator_QGen" value="-27.429862"/>
+  <finalStateValue model="GEN____1_SM" variable="generator_QGen" value="-27.429863"/>
   <finalStateValue model="GEN____1_SM" variable="generator_UStatorPu" value="1.059741"/>
   <finalStateValue model="GEN____1_SM" variable="voltageRegulator_EfdPu" value="1.418428"/>
   <finalStateValue model="GEN____2_SM" variable="generator_omegaPu" value="0.999746"/>
   <finalStateValue model="GEN____2_SM" variable="generator_PGen" value="41.270893"/>
-  <finalStateValue model="GEN____2_SM" variable="generator_QGen" value="62.090551"/>
+  <finalStateValue model="GEN____2_SM" variable="generator_QGen" value="62.090550"/>
   <finalStateValue model="GEN____2_SM" variable="generator_UStatorPu" value="1.046758"/>
   <finalStateValue model="GEN____2_SM" variable="voltageRegulator_EfdPu" value="1.309745"/>
   <finalStateValue model="GEN____3_SM" variable="generator_omegaPu" value="0.999746"/>
@@ -31,9 +31,9 @@
   <finalStateValue model="GEN____3_SM" variable="voltageRegulator_EfdPu" value="1.123190"/>
   <finalStateValue model="GEN____6_SM" variable="generator_omegaPu" value="0.999746"/>
   <finalStateValue model="GEN____6_SM" variable="generator_PGen" value="0.084106"/>
-  <finalStateValue model="GEN____6_SM" variable="generator_QGen" value="19.815733"/>
+  <finalStateValue model="GEN____6_SM" variable="generator_QGen" value="19.815737"/>
   <finalStateValue model="GEN____6_SM" variable="generator_UStatorPu" value="1.066852"/>
-  <finalStateValue model="GEN____6_SM" variable="voltageRegulator_EfdPu" value="1.527700"/>
+  <finalStateValue model="GEN____6_SM" variable="voltageRegulator_EfdPu" value="1.527693"/>
   <finalStateValue model="GEN____8_SM" variable="generator_omegaPu" value="0.999746"/>
   <finalStateValue model="GEN____8_SM" variable="generator_PGen" value="0.287764"/>
   <finalStateValue model="GEN____8_SM" variable="generator_QGen" value="20.108205"/>

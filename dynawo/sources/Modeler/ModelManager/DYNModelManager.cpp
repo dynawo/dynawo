@@ -21,7 +21,42 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <map>
 #include <vector>
+
+// BUBU TEMP(#3874): values of watched variables (DYN_BUBU_WATCH=<substring1>,<substring2>,... matched on y and calculated
+// variable names, '.' and '_' equivalent), for the model selected by DYN_CHECK_REL, in the DYN_CHECK_REL_TMIN/TMAX window
+#define bubuWatch(where, t) { \
+  static const char* bubuWatchVars = std::getenv("DYN_BUBU_WATCH"); \
+  static const char* bubuWatchModel = std::getenv("DYN_CHECK_REL"); \
+  if (bubuWatchVars != nullptr && bubuWatchModel != nullptr && name().find(bubuWatchModel) != std::string::npos && bubuInWindow(t) \
+      && !modelInitUsed_) { \
+    std::vector<std::string> bubuKeys; \
+    std::string bubuList(bubuWatchVars); \
+    std::replace(bubuList.begin(), bubuList.end(), '.', '_'); \
+    for (std::size_t bubuPos = 0; bubuPos <= bubuList.size();) { \
+      const std::size_t bubuComma = std::min(bubuList.find(',', bubuPos), bubuList.size()); \
+      if (bubuComma > bubuPos) bubuKeys.push_back(bubuList.substr(bubuPos, bubuComma - bubuPos)); \
+      bubuPos = bubuComma + 1; \
+    } \
+    for (unsigned bubuI = 0; bubuI < sizeY() && bubuI < xNames().size(); ++bubuI) { \
+      std::string bubuName(xNames()[bubuI]); \
+      std::replace(bubuName.begin(), bubuName.end(), '.', '_'); \
+      for (const auto& bubuKey : bubuKeys) \
+        if (bubuName.find(bubuKey) != std::string::npos) \
+          std::cerr << "BUBUWATCH " << (where) << " t=" << std::setprecision(15) << (t) << " y[" << bubuI << "] " << xNames()[bubuI] \
+                    << " = " << yLocal_[bubuI] << " yp = " << ypLocal_[bubuI] << std::endl; \
+    } \
+    for (unsigned bubuI = 0; bubuI < getCalculatedVarNames().size(); ++bubuI) { \
+      std::string bubuName(getCalculatedVarNames()[bubuI]); \
+      std::replace(bubuName.begin(), bubuName.end(), '.', '_'); \
+      for (const auto& bubuKey : bubuKeys) \
+        if (bubuName.find(bubuKey) != std::string::npos) \
+          std::cerr << "BUBUWATCH " << (where) << " t=" << std::setprecision(15) << (t) << " calc[" << bubuI << "] " \
+                    << getCalculatedVarNames()[bubuI] << " = " << modelModelica()->evalCalculatedVarI(bubuI) << std::endl; \
+    } \
+  } \
+}
 
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
@@ -57,7 +92,29 @@ using boost::shared_ptr;
 using parameters::ParametersSet;
 using parameters::ParametersSetFactory;
 
+// BUBU TEMP(#3874): dump y and calculated variables of small models (DYN_CHECK_REL=<substring of the model id>, t in [DYN_CHECK_REL_TMIN, DYN_CHECK_REL_TMAX])
+#define bubuDumpValues(where, t) { \
+  static const char* bubuDumpRel = std::getenv("DYN_CHECK_REL"); \
+  if (bubuDumpRel != nullptr && name().find(bubuDumpRel) != std::string::npos && bubuInWindow(t) && !modelInitUsed_ \
+      && sizeY() + calculatedVars_.size() <= 10) { \
+    for (unsigned bubuI = 0; bubuI < sizeY(); ++bubuI) \
+      std::cerr << "BUBUVAL " << (where) << " " << name() << " t=" << std::setprecision(12) << (t) << " y[" << bubuI << "] " \
+                << (bubuI < xNames().size() ? xNames()[bubuI] : std::string("?")) << " = " << yLocal_[bubuI] << std::endl; \
+    for (unsigned bubuI = 0; bubuI < calculatedVars_.size(); ++bubuI) \
+      std::cerr << "BUBUVAL " << (where) << " " << name() << " t=" << std::setprecision(12) << (t) << " calc[" << bubuI << "] " \
+                << (bubuI < getCalculatedVarNames().size() ? getCalculatedVarNames()[bubuI] : std::string("?")) \
+                << " cache=" << calculatedVars_[bubuI] << " fresh=" << modelModelica()->evalCalculatedVarI(bubuI) << std::endl; \
+  } \
+}
+
 namespace DYN {
+
+// BUBU TEMP(#3874): time window of the debug traces, DYN_CHECK_REL_TMIN / DYN_CHECK_REL_TMAX (default [0.99, 1.01])
+static bool bubuInWindow(const double t) {
+  static const double bubuTMin = std::getenv("DYN_CHECK_REL_TMIN") ? std::atof(std::getenv("DYN_CHECK_REL_TMIN")) : 0.99;
+  static const double bubuTMax = std::getenv("DYN_CHECK_REL_TMAX") ? std::atof(std::getenv("DYN_CHECK_REL_TMAX")) : 1.01;
+  return t >= bubuTMin && t <= bubuTMax;
+}
 
 ModelManager::ModelManager() :
 SubModel(),
@@ -353,6 +410,53 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
 #endif
 
     const int offsetJPrim = sizeY() * sizeY();
+
+    // BUBU TEMP(#3874) BUBUJAC: compare the Adept Jacobian with finite differences of evalF, in the BUBU time window.
+    // Enabled with DYN_CHECK_JT=all or DYN_CHECK_JT=<substring of the model name>.
+    static const char* bubuCheckJt = std::getenv("DYN_CHECK_JT");
+    if (bubuCheckJt != nullptr && complete && bubuInWindow(t)
+        && (std::string(bubuCheckJt) == "all" || name().find(bubuCheckJt) != std::string::npos)) {
+      const unsigned nF = sizeF();
+      const unsigned nY = sizeY();
+      std::vector<double> fSave(fLocal_, fLocal_ + nF);
+      invalidateCalculatedVarsBuffer();
+      evalF(t, UNDEFINED_EQ);
+      const std::vector<double> f0(fLocal_, fLocal_ + nF);
+      std::vector<double> dFdy(nF);
+      std::vector<double> dFdyp(nF);
+      unsigned bubuNbMismatches = 0;
+      for (unsigned j = 0; j < nY; ++j) {
+        for (int pass = 0; pass < 2; ++pass) {
+          double* v = (pass == 0) ? &yLocal_[j] : &ypLocal_[j];
+          std::vector<double>& d = (pass == 0) ? dFdy : dFdyp;
+          const double save = *v;
+          const double h = 1e-7 * std::max(1., std::fabs(save));
+          *v = save + h;
+          invalidateCalculatedVarsBuffer();
+          evalF(t, UNDEFINED_EQ);
+          for (unsigned i = 0; i < nF; ++i)
+            d[i] = (fLocal_[i] - f0[i]) / h;
+          *v = save;
+        }
+        for (unsigned i = 0; i < nF; ++i) {
+          const double ad = jac[i + j * sizeY()] + cj * jac[i + j * sizeY() + offsetJPrim];
+          const double fd = dFdy[i] + cj * dFdyp[i];
+          if (std::fabs(ad - fd) > 1e-3 * std::max(1., std::max(std::fabs(ad), std::fabs(fd)))) {
+            ++bubuNbMismatches;
+            std::string eqName = "?";
+            try { eqName = getFequationByLocalIndex(static_cast<int>(i)); } catch (...) {}
+            std::cerr << "BUBUJAC " << name() << " t=" << std::setprecision(12) << t << " cj=" << cj << " F[" << i << "] " << eqName
+                      << " | y[" << j << "] " << (j < xNames().size() ? xNames()[j] : std::string("?"))
+                      << " adept=" << ad << " fd=" << fd << std::endl;
+          }
+        }
+      }
+      invalidateCalculatedVarsBuffer();
+      std::copy(fSave.begin(), fSave.end(), fLocal_);
+      std::cerr << "BUBUJAC checked " << name() << " t=" << std::setprecision(12) << t << " cj=" << cj << " sizeY=" << nY
+                << " mismatches=" << bubuNbMismatches << std::endl;
+    }
+
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
     Timer* timer3 = new Timer("ModelManager::evalJtAdept filling");
 #endif
@@ -408,12 +512,47 @@ ModelManager::evalG(const double t) {
 #endif
   setManagerTime(t);
 
+  // BUBU TEMP(#3874): check that the cached calculated variables are fresh
+  static const char* bubuCheckRel = std::getenv("DYN_CHECK_REL");
+  const bool bubuActive = bubuCheckRel != nullptr && name().find(bubuCheckRel) != std::string::npos && bubuInWindow(t);
+  if (bubuActive && calculatedVarsUpToDate_ && !modelInitUsed_) {
+    const std::vector<double> cached(calculatedVars_);
+    for (unsigned i = 0; i < cached.size(); ++i) {
+      const double fresh = modelModelica()->evalCalculatedVarI(i);
+      if (std::fabs(fresh - cached[i]) > 1e-12 * std::max(1., std::fabs(fresh)))
+        std::cerr << "BUBUCACHE(evalG) " << name() << " t=" << std::setprecision(10) << t << " calcVar[" << i << "] "
+                  << (i < getCalculatedVarNames().size() ? getCalculatedVarNames()[i] : std::string("?"))
+                  << " cached=" << cached[i] << " fresh=" << fresh << std::endl;
+    }
+    calculatedVars_ = cached;
+  }
+
   if (!calculatedVarsUpToDate_) {
     evalCalculatedVars();
     calculatedVarsUpToDate_ = true;
   }
   modelModelica()->setGomc(gLocal_);
   delayManager_.setGomc(gLocal_, modelData()->nZeroCrossings, t);
+
+  bubuDumpValues("evalG", t);
+  bubuWatch("evalG", t);
+  // BUBU TEMP(#3874): root functions whose sign changed since the previous evalG of this model
+  if (bubuActive && !modelInitUsed_) {
+    static std::map<std::string, std::vector<int> > bubuPreviousG;
+    std::vector<int>& previous = bubuPreviousG[name()];
+    if (previous.size() != sizeG())
+      previous.assign(sizeG(), 0);
+    for (unsigned i = 0; i < sizeG(); ++i) {
+      const int current = static_cast<int>(gLocal_[i]);
+      if (previous[i] != 0 && previous[i] != current) {
+        std::string gName = "?";
+        try { gName = getGequationByLocalIndex(static_cast<int>(i)); } catch (...) {}
+        std::cerr << "BUBUG " << name() << " t=" << std::setprecision(10) << t << " g[" << i << "] " << previous[i] << " -> " << current
+                  << " : " << gName << std::endl;
+      }
+      previous[i] = current;
+    }
+  }
 
   for (auto it : cstrMins_) {
     double currValue = data()->localData[0]->realVars[it.first];
@@ -489,7 +628,25 @@ ModelManager::evalMode(const double t) {
     calculatedVarsUpToDate_ = true;
   }
 
-  return std::max(delay_mode, modelModelica()->evalMode(t));
+  // BUBU TEMP(#3874): relations and discrete variables that changed, with the returned mode
+  const modeChangeType_t bubuMode = modelModelica()->evalMode(t);
+  static const char* bubuCheckRel = std::getenv("DYN_CHECK_REL");
+  if (bubuCheckRel != nullptr && name().find(bubuCheckRel) != std::string::npos && bubuInWindow(t) && !modelInitUsed_) {
+    std::cerr << "BUBUMODE " << name() << " t=" << std::setprecision(10) << t << " mode=" << static_cast<int>(bubuMode)
+              << " delayMode=" << static_cast<int>(delay_mode) << std::endl;
+    for (long i = 0; i < static_cast<long>(modelData()->nRelations); ++i)
+      if (simulationInfo()->relations[i] != simulationInfo()->relationsPre[i])
+        std::cerr << "BUBUREL " << name() << " t=" << t << " relation " << i << " : " << static_cast<int>(simulationInfo()->relationsPre[i])
+                  << " -> " << static_cast<int>(simulationInfo()->relations[i]) << std::endl;
+    for (int i = 0; i < data()->nbZ; ++i)
+      if (doubleNotEquals(data()->localData[0]->discreteVars[i], simulationInfo()->discreteVarsPre[i]))
+        std::cerr << "BUBUZ " << name() << " t=" << t << " z[" << i << "] "
+                  << (static_cast<unsigned>(i) < zNames().size() ? zNames()[i] : std::string("?"))
+                  << " : " << simulationInfo()->discreteVarsPre[i] << " -> " << data()->localData[0]->discreteVars[i] << std::endl;
+  }
+  bubuDumpValues("evalMode", t);
+  bubuWatch("evalMode", t);
+  return std::max(delay_mode, bubuMode);
 }
 
 void
