@@ -8,7 +8,7 @@
 #
 # This file is part of Dynawo, an hybrid C++/Modelica open source time domain simulation tool for power systems.
 
-# Build of the external C sources of the Modelica Standard Library 3.2.3 (Modelica/Resources/C-Sources)
+# Build of the external C sources of the Modelica Standard Library 4.1.0 (Modelica/Resources/C-Sources)
 # This file is copied into the extracted sources during the patch step (see 3rdParty/CMakeLists.txt)
 #
 # The library is static: it is embedded into the Dynawo library Modelica_externalC,
@@ -50,6 +50,7 @@ target_compile_options(ModelicaExternalC PRIVATE -w)
 target_compile_definitions(ModelicaExternalC PRIVATE DUMMY_FUNCTION_USERTAB)
 
 if(MSVC)
+  target_sources(ModelicaExternalC PRIVATE win32_dirent.c)
   # The functions are exported by the Dynawo dll that embeds this static library
   target_compile_definitions(ModelicaExternalC PRIVATE "MODELICA_EXPORT=__declspec(dllexport)")
 endif()
