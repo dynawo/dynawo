@@ -93,7 +93,8 @@ TEST(SimulationCommonTest, testSolverCommon) {
   ASSERT_EQ(row, 2);
   ASSERT_EQ(col, 1);
 
-  ASSERT_EQ(SolverCommon::copySparseToKINSOL(smj, JJ, std::vector<sunindextype>()), true);
+  MatrixStructure structure;
+  ASSERT_EQ(SolverCommon::copySparseToKINSOL(smj, JJ, structure), true);
   ASSERT_EQ(SM_NNZ_S(JJ), 4);
   ASSERT_EQ(SM_INDEXPTRS_S(JJ)[0], 0);
   ASSERT_EQ(SM_INDEXPTRS_S(JJ)[1], 1);
@@ -112,6 +113,61 @@ TEST(SimulationCommonTest, testSolverCommon) {
   ASSERT_EQ(SM_NNZ_S(JJ), 4);
   SUNMatDestroy_Sparse(JJ);
   SUNContext_Free(&sundialsContext);
+}
+
+TEST(SimulationCommonTest, testMatrixStructureChange) {
+  // reference structure: col 0 -> row 1, col 1 -> rows 0 and 2, col 2 -> row 1
+  SparseMatrix smj;
+  smj.init(3, 3);
+  smj.changeCol();
+  smj.addTerm(1, 1.);
+  smj.changeCol();
+  smj.addTerm(0, 2.);
+  smj.addTerm(2, 3.);
+  smj.changeCol();
+  smj.addTerm(1, 4.);
+
+  MatrixStructure structure;
+  ASSERT_FALSE(SolverCommon::hasSameStructure(smj, structure));
+  SolverCommon::saveStructure(smj, structure);
+  ASSERT_EQ(structure.colPtrs.size(), 4u);
+  ASSERT_EQ(structure.rowVals.size(), 4u);
+  ASSERT_TRUE(SolverCommon::hasSameStructure(smj, structure));
+
+  // same structure with different values: no structure change
+  SparseMatrix smjValues;
+  smjValues.init(3, 3);
+  smjValues.changeCol();
+  smjValues.addTerm(1, 10.);
+  smjValues.changeCol();
+  smjValues.addTerm(0, 20.);
+  smjValues.addTerm(2, 30.);
+  smjValues.changeCol();
+  smjValues.addTerm(1, 40.);
+  ASSERT_TRUE(SolverCommon::hasSameStructure(smjValues, structure));
+
+  // last term removed, the first terms being identical: structure change
+  SparseMatrix smjLess;
+  smjLess.init(3, 3);
+  smjLess.changeCol();
+  smjLess.addTerm(1, 1.);
+  smjLess.changeCol();
+  smjLess.addTerm(0, 2.);
+  smjLess.addTerm(2, 3.);
+  smjLess.changeCol();
+  ASSERT_FALSE(SolverCommon::hasSameStructure(smjLess, structure));
+
+  // same number of terms and same row indices but different column pointers: structure change
+  SparseMatrix smjCols;
+  smjCols.init(3, 3);
+  smjCols.changeCol();
+  smjCols.addTerm(1, 1.);
+  smjCols.addTerm(0, 2.);
+  smjCols.changeCol();
+  smjCols.addTerm(2, 3.);
+  smjCols.changeCol();
+  smjCols.addTerm(1, 4.);
+  ASSERT_FALSE(SolverCommon::hasSameStructure(smjCols, structure));
 }
 
 TEST(SimulationCommonTest, testNormVectors) {

@@ -24,10 +24,19 @@
 #include <sunmatrix/sunmatrix_band.h>
 #include <sunmatrix/sunmatrix_sparse.h>
 #include <cmath>
+#include <vector>
 
 namespace DYN {
 class SparseMatrix;
 class Model;
+
+/**
+ * @brief Saved structure of a sparse matrix, used to detect a structure change and force a new symbolic factorization
+ */
+struct MatrixStructure {
+  std::vector<sunindextype> colPtrs;  ///< for each column, first non-null element index (Ap)
+  std::vector<sunindextype> rowVals;  ///< row index for each non-null element (Ai)
+};
 
 /**
  * @brief SolverCommon static class
@@ -39,11 +48,29 @@ class SolverCommon {
   *
   * @param smj Sparse matrix to copy to the KINSOL structure
   * @param sundialsMatrix KINSOL structure where to copy the matrix
-  * @param lastRowVals pointer to the latest value of the previous matrix
+  * @param lastStructure structure of the previous matrix
   *
   * @return @b true if the matrix structure has changed, @b false else
   */
-  static bool copySparseToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix, const std::vector<sunindextype>& lastRowVals);
+  static bool copySparseToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix, const MatrixStructure& lastStructure);
+
+  /**
+  * @brief Check if a sparse matrix has the same structure (number of non-null elements, Ap and Ai) as a saved one
+  *
+  * @param smj Sparse matrix to check
+  * @param structure saved structure to compare with
+  *
+  * @return @b true if the structures are identical, @b false else
+  */
+  static bool hasSameStructure(const SparseMatrix& smj, const MatrixStructure& structure);
+
+  /**
+  * @brief Save the structure (Ap and Ai) of a sparse matrix
+  *
+  * @param smj Sparse matrix whose structure is saved
+  * @param structure where to save the structure
+  */
+  static void saveStructure(const SparseMatrix& smj, MatrixStructure& structure);
 
   /**
   * @brief Copy underlying vectors of SparseMatrix to SUNMatrix
@@ -57,6 +84,7 @@ class SolverCommon {
   /**
   * @brief Allocate SUNMatrix underlying structure
   *
+  * @param smj Sparse matrix giving the number of columns and of non-null elements to allocate
   * @param sundialsMatrix KINSOL matrix
   *
   */
@@ -76,12 +104,12 @@ class SolverCommon {
    *
    * @param smj Sparse matrix to copy to the KINSOL structure
    * @param sundialsMatrix KINSOL structure where to copy the matrix
-   * @param lastRowVals pointer to the latest value of the previous matrix
+   * @param lastStructure structure of the previous matrix, updated if the structure changed
    * @param LS linear solver pointer
    * @param log @b true if a log should be added if a complete re-initialization is done
    */
   static void propagateMatrixStructureChangeToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix,
-      std::vector<sunindextype>& lastRowVals, SUNLinearSolver& LS, bool log);
+      MatrixStructure& lastStructure, SUNLinearSolver& LS, bool log);
 
   /**
    * @brief Print the largest residuals errors
