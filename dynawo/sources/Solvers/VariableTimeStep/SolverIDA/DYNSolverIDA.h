@@ -27,6 +27,7 @@
 #include <sundials/sundials_matrix.h>
 #include <sundials/sundials_nvector.h>
 
+#include "DYNSolverCommon.h"
 #include "DYNSolverFactory.h"
 #include "DYNSolverImpl.h"
 
@@ -358,7 +359,7 @@ class SolverIDA : public Solver::Impl {
   bool flagInit_;  ///< @b true if the solver is in initialization mode
   int nbLastTimeSimulated_;  ///< nb times of simulation of the latest time (to see if the solver succeed to pass through event at one point)
 
-  std::vector<sunindextype> lastRowVals_;  ///< save of last Jacobian structure, to force symbolic factorization if structure change
+  MatrixStructure lastStructure_;  ///< save of last Jacobian structure, to force symbolic factorization if structure change
 
   SparseMatrix smj_;  ///< Jacobian matrix
 };

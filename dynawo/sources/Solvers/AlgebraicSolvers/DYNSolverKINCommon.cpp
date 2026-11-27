@@ -129,7 +129,9 @@ SolverKINCommon::initCommon(const double fnormtol, const double initialaddtol, c
   // -------------------
   // Passing CSR_MAT indicates that we solve A'x = B - linear system using the matrix transpose -
   // and not Ax = B (see sunlinsol_klu.c:149)
-  const int nnz = 0;  // This value will be adjusted later on in the process
+  // The matrix is reallocated to its exact size at the first Jacobian evaluation (see SolverCommon::copySparseToKINSOL).
+  // 1 and not 0: calloc(0) may return NULL, which SUNSparseMatrix would consider as an allocation failure.
+  const int nnz = 1;
   sundialsMatrix_ = SUNSparseMatrix(numF_, numF_, nnz, CSR_MAT, sundialsContext_);
   if (sundialsMatrix_ == NULL)
     throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorKINSOL, "SUNSparseMatrix");

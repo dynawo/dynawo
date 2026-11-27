@@ -299,7 +299,10 @@ SolverIDA::init(const std::shared_ptr<Model>& model, const double t0, const doub
 
   // (8) Solver choice
   // -------------------
-  sundialsMatrix_ = SUNSparseMatrix(model->sizeY(), model->sizeY(), 0, CSR_MAT, sundialsContext_);
+  // The matrix is reallocated to its exact size at the first Jacobian evaluation (see SolverCommon::copySparseToKINSOL).
+  // 1 and not 0: calloc(0) may return NULL, which SUNSparseMatrix would consider as an allocation failure.
+  const int nnz = 1;
+  sundialsMatrix_ = SUNSparseMatrix(model->sizeY(), model->sizeY(), nnz, CSR_MAT, sundialsContext_);
   if (sundialsMatrix_ == NULL)
     throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "SUNSparseMatrix");
   smj_.init(model->sizeY(), model->sizeY());
@@ -728,7 +731,7 @@ SolverIDA::evalJ(realtype tt, realtype cj,
   smj.init(size, size);
   model.copyContinuousVariables(iyy, iyp);
   model.evalJt(tt, cj, smj);
-  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, solver->lastRowVals_, solver->linearSolver_, true);
+  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, solver->lastStructure_, solver->linearSolver_, true);
 
   return 0;
 }
