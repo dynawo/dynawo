@@ -291,13 +291,13 @@ jobs:
 
       - name: Fetch OpenModelica
         shell: bash
-        run: curl -LOs https://github.com/${{ github.repository_owner }}/dynawo/releases/download/openmodelica-$OPENMODELICA_VERSION/OpenModelica-$OPENMODELICA_VERSION-windows.zip
+        run: curl -LOs https://github.com/${{ github.repository_owner }}/dynawo/releases/download/openmodelica-$OPENMODELICA_VERSION/OpenModelica-$OPENMODELICA_VERSION-msl-4.1.0-windows.zip
 
       - name: Unzip OpenModelica
         shell: cmd
         run: |
-          7z x OpenModelica-%OPENMODELICA_VERSION%-windows.zip -o\OpenModelica\dynawo
-          move OpenModelica-%OPENMODELICA_VERSION%-windows.zip ${{ github.workspace }}\OpenModelica-windows.zip
+          7z x OpenModelica-%OPENMODELICA_VERSION%-msl-4.1.0-windows.zip -o\OpenModelica\dynawo
+          move OpenModelica-%OPENMODELICA_VERSION%-msl-4.1.0-windows.zip ${{ github.workspace }}\OpenModelica-windows.zip
 
       # We are forced to change the path to avoid too long commands when compiling
       - name: Build Dynawo Third Parties
