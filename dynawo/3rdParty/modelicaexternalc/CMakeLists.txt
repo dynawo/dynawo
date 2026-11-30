@@ -50,6 +50,7 @@ target_compile_options(ModelicaExternalC PRIVATE -w)
 target_compile_definitions(ModelicaExternalC PRIVATE DUMMY_FUNCTION_USERTAB)
 
 if(MSVC)
+  target_sources(ModelicaExternalC PRIVATE win32_dirent.c)
   # The functions are exported by the Dynawo dll that embeds this static library
   target_compile_definitions(ModelicaExternalC PRIVATE "MODELICA_EXPORT=__declspec(dllexport)")
 endif()
