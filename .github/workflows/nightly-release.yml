@@ -247,7 +247,9 @@ jobs:
         shell: bash
         run: |
           export DYNAWO_HOME=$(pwd)
+          util/envDynawo.sh distrib
           util/envDynawo.sh distrib-omc
+          for file in distributions/Dynawo_v*.zip ; do mv $file ${file//_/_DynaStream_} ; done
           for file in distributions/Dynawo_omc_v*.zip ; do mv $file ${file//_omc_/_omc_DynaStream_} ; done
 
       - name: INFO. Files created in distributions folder
