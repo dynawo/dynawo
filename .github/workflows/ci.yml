@@ -195,8 +195,8 @@ jobs:
         shell: cmd
         run: |
           cd \
-          wget -nv https://github.com/dynawo/dynawo/releases/download/nightly/OpenModelica-windows.zip
-          7z x OpenModelica-windows.zip
+          wget -nv https://github.com/dynawo/dynawo/releases/download/openmodelica-1.13.2/OpenModelica-1.13.2-windows.zip
+          7z x OpenModelica-1.13.2-windows.zip
 
       - name: Build Dynawo
         shell: cmd
