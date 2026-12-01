@@ -214,7 +214,7 @@ modeChangeType_t ModelTestSilentZ_Dyn::evalMode(const double t)
   modeChangeType_t modeChangeType = NO_MODE;
  
 
-  // ----- Mode for TestSilentZ.TestSilentZ_eqFunction_10 ---------
+  // ----- Mode for TestSilentZ.TestSilentZ_eqFunction_10 --------- 
   // b != pre(b)
   if (doubleNotEquals(data->localData[0]->discreteVars[0], data->simulationInfo->discreteVarsPre[0])) {
     return ALGEBRAIC_J_UPDATE_MODE;
