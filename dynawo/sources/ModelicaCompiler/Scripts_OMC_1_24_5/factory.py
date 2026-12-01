@@ -243,6 +243,8 @@ class Factory:
         self.list_warnings = []
         ## Number of equations of the system
         self.nb_eq_dyn = 0
+        ## Number of residuals of OpenModelica that only exist for the external variables (dummy1, dummy2, ...)
+        self.nb_fictitious_residuals = 0
 
         ## List of root function identified in the model
         self.list_root_objects = []
@@ -775,6 +777,38 @@ class Factory:
             body_tmp = self.handle_body_for_discrete(body, name_func_to_search, global_pattern_index)
             self.list_call_for_setz.extend(body_tmp)
 
+        self.check_classification_with_omc()
+
+    ##
+    # Check that the continuous variables and the residuals are the ones of OpenModelica: its symbolic Jacobian relies on
+    # its own classification, it would be wrong, without any other symptom, if Dynawo used another one
+    # @param self : object pointer
+    # @return
+    def check_classification_with_omc(self):
+        # generateCalculatedVariables="false": the calculated variables are continuous variables on purpose
+        if self.reader.disable_generate_calc_vars:
+            return
+        errors = []
+
+        # rows of the Jacobian
+        ptrn_var_name = re.compile(r'/\*\s*(?P<name>.*?)\s*(?:variable\s*)?\*/')
+        for eq in self.list_additional_equations_from_call_for_setf:
+            match = ptrn_var_name.search(" ".join(eq.get_body()))
+            name = match.group('name') if match is not None else eq.get_evaluated_var()
+            errors.append("variable " + name + ", computed by a function call, is a continuous variable for Dynawo "
+                          "but a calculated variable for OpenModelica")
+        nb_equations = self.nb_eq_dyn - len(self.list_additional_equations_from_call_for_setf)
+        nb_residuals_omc = len(self.reader.residual_vars_to_address_map) - self.nb_fictitious_residuals
+        if nb_equations != nb_residuals_omc:
+            errors.append("Dynawo has " + str(nb_equations) + " equations, OpenModelica " + str(nb_residuals_omc) + " residuals")
+
+        # columns of the Jacobian
+        continuous_vars = set(var.get_name() for var in self.list_vars_syst)
+        for name in sorted(self.reader.jacobian_seed_names - continuous_vars):
+            errors.append("variable " + name + " is a continuous variable for OpenModelica but not for Dynawo")
+
+        for error in errors:
+            print_warning("Classification different from OpenModelica: " + error + ". The symbolic Jacobian is not valid.")
 
     def handle_body_for_discrete(self, body, name_func_to_search, global_pattern_index):
         list_bool_var_names = [item.get_name() for item in self.list_all_bool_items]
@@ -957,6 +991,7 @@ class Factory:
                 # This equation only exists to keep OMC from treating an external variable as
                 # trivially constant/removable (see scriptVarExt.py's dummy1/dummy2/... calls);
                 # it carries no real physics and must not appear in the generated dynamic model.
+                self.nb_fictitious_residuals += 1
                 continue
             eq_mak.prepare_body_for_equation()
             self.list_all_equations.append( eq_mak.create_equation() )
@@ -4690,6 +4725,12 @@ class Factory:
                     if "throwStreamPrint" in line:
                         with_throw = True
                         break
+                ptrn_tmp_result = re.compile(r'\s*(?P<tmp>tmp[0-9]+)\s*=\s*\w+\s*\(')
+                record_tmps = set()
+                for line in self.reader.dic_calculated_vars_values[var.get_name()]:
+                    match = ptrn_complex_tmp.search(line)
+                    if match is not None and match.group('type').strip() in self.list_adept_structs:
+                        record_tmps.update("tmp" + index for index in tmp_ptrn.findall(line))
                 for line in self.reader.dic_calculated_vars_values[var.get_name()]:
                     for func_name in define_methods:
                         if (func_name + "(" in line or func_name + " (" in line):
@@ -4705,6 +4746,10 @@ class Factory:
                                     match = tmp_ptrn.search(param)
                                     if match is not None and "tmp" + match.group('index') not in adept_tmp:
                                         adept_tmp.append("tmp" + match.group('index'))
+                                # record returned by the function
+                                match = ptrn_tmp_result.match(line)
+                                if match is not None and match.group('tmp') in record_tmps and match.group('tmp') not in adept_tmp:
+                                    adept_tmp.append(match.group('tmp'))
                 modif = True
                 while modif:
                     modif = False
@@ -4846,6 +4891,12 @@ class Factory:
             # explicit adept template (an adept expression compared to a double cannot be deduced)
             adept_tmps = set(re.findall(r'\badept::adouble\s+(tmp[0-9]+)\s*;', "".join(body_translated)))
             ptrn_tmp = re.compile(r'\b(tmp[0-9]+)\b')
+            ptrn_record_filled = re.compile(r'\s*(?:\w+_wrap_vars\s*\(\s*(?P<tmp1>tmp[0-9]+)\s*,|(?P<tmp2>tmp[0-9]+)\._\w+\s*=)')
+            non_adept_records = set()
+            for line in body_translated:
+                match = ptrn_complex_tmp.match(line)
+                if match is not None and match.group('type').strip() in self.list_adept_structs:
+                    non_adept_records.update("tmp" + index for index in tmp_ptrn.findall(line))
             for line in body_translated:
                 line = remap_x_outside_comments(line, position_of_index)
                 uses_adept_operand = "x[indexOffset" in line or "evalCalculatedVarIAdept(" in line \
@@ -4860,6 +4911,10 @@ class Factory:
                 is_non_adept_func_call = any(
                     (func_name + "(" in line or func_name + " (" in line) and not is_adept_func(define_methods[func_name], self.list_adept_structs)
                     for func_name in define_methods)
+                # a record that is not an adept one is filled with values
+                match = ptrn_record_filled.match(line)
+                if match is not None and (match.group('tmp1') or match.group('tmp2')) in non_adept_records:
+                    is_non_adept_func_call = True
                 if var.get_name() in self.dic_calc_var_recursive_deps:
                     for name in self.dic_calc_var_recursive_deps[var.get_name()]:
                         offset = 0
