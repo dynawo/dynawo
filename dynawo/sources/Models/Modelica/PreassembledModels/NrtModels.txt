@@ -27,6 +27,8 @@ EventConnectedStatus
 EventQuadripoleDisconnection
 EventSetPointBoolean
 EventSetPointReal
+Example1
+Example1Event
 GeneratorPQ
 GeneratorPQPropDiagramPQSignalN
 GeneratorPQPropSignalN
@@ -152,6 +154,7 @@ StaticVarCompensatorPVRemoteModeHandling
 Step
 TapChangerAutomaton
 TapChangerBlockingAutomaton1
+TestIndex
 TransformerFixedRatio
 TransformerPhaseTapChanger
 TransformerRatioTapChanger

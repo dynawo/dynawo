@@ -16,4 +16,5 @@
   <curve model="example1event" variable="example1event_x2"/>
   <curve model="example1event" variable="example1event_x3"/>
   <curve model="example1event" variable="example1event_x4"/>
+  <curve model="example1event" variable="example1event_v2"/>
 </curvesInput>

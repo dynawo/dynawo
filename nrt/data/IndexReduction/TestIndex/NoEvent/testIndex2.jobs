@@ -23,10 +23,9 @@
         </modeler>
         <simulation startTime="0" stopTime="0.5" precision="1e-4"/>
         <outputs directory="outputs">
-            <dumpInitValues local="true" global="true"/>
             <curves inputFile="testIndex2.crv" exportMode="CSV"/>
             <logs>
-              <appender tag="" file="dynawo.log" lvlFilter="DEBUG"/>
+              <appender tag="" file="dynawo.log" lvlFilter="INFO"/>
             </logs>
         </outputs>
     </job>

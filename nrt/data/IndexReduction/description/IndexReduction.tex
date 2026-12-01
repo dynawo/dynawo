@@ -1,0 +1,274 @@
+%% Copyright (c) 2026, RTE (http://www.rte-france.com)
+%% See AUTHORS.txt
+%% All rights reserved.
+%% This Source Code Form is subject to the terms of the Mozilla Public
+%% License, v. 2.0. If a copy of the MPL was not distributed with this
+%% file, you can obtain one at http://mozilla.org/MPL/2.0/.
+%% SPDX-License-Identifier: MPL-2.0
+%%
+%% This file is part of Dynawo, an hybrid C++/Modelica open source suite of simulation tools for power systems.
+\documentclass[a4paper, 12pt]{report}
+\input{../../../documentation/latex_setup.tex}
+\begin{document}
+\chapter*{Index reduction}
+
+\section*{Context}
+\subsection*{Index reduction of DAE systems}
+Consider a differential-algebraic equation (DAE) system written in the generic form, assumed solvable:
+\begin{equation}
+\Gamma(y(t), \dot{y}(t), z(t), t) = 0
+\label{DAE}
+\end{equation}
+where $y$ is the vector of the continuous variables, $z$ the vector of the discrete variables and $t$ the time. The discrete variables only change at events, and are constant between two events.
+
+\medskip
+\textit{Definition}. The index of \eqref{DAE} is the minimum number of times that all or part of \eqref{DAE} must be differentiated with respect to $t$ in order to determine $\dot{y}$ as a continuous function of $y$, $z$ and $t$, i.e. to obtain an ordinary differential equation $\dot{y}(t) = \Phi(y(t), z(t), t)$.
+
+\medskip
+The index matters for the simulation, since the solvers of \Dynawo (IDA and the fixed time step solvers) are designed for DAEs of index $\leq 1$. A DAE of index $> 1$ can lead to singular Newton matrices, to failures of the initialization and of the algebraic restorations, and to an unreliable error control. Most power system models have index 1 so this topic is very \textbf{exploratory}.
+
+\medskip
+Mattsson and Söderlind \cite{MattssonSoderlind1993} propose a method to transform a DAE of index $> 1$ into an equivalent DAE of index 1. Some equations are differentiated, to make the hidden constraints appear. To keep as many unknowns as equations, some derivatives are then replaced by new algebraic variables, called \textbf{dummy derivatives}. The choice of the dummy derivatives is structural: the resulting system may become numerically singular for some values of the variables. The paper then changes this choice during the simulation (dummy pivoting), which \Dynawo does not do: the choice made by OpenModelica at compilation is kept.
+
+\subsection*{\Dynawo framework}
+\Dynawo splits the continuous variables and the equations into a differential part and an algebraic part, and assumes that \eqref{DAE} can be written as:
+\begin{equation}
+\begin{cases}
+f_d(y_d(t), \dot{y}_d(t), y_a(t), z(t), t) = 0 \\
+f_a(y_d(t), y_a(t), z(t), t) = 0
+\end{cases}
+\label{SplitDAE}
+\end{equation}
+where $f_d$ is the vector of the differential equations, $f_a$ the vector of the algebraic equations, $y_d$ the vector of the differential variables and $y_a$ the vector of the algebraic variables. The algebraic equations $f_a$ do not contain any derivative.
+
+\medskip
+\Dynawo gives a type to each variable (DIFFERENTIAL for $y_d$, ALGEBRAIC for $y_a$) and to each equation (DIFFERENTIAL for $f_d$, ALGEBRAIC for $f_a$). These types are used after a mode change, when the solver restores a consistent point in two steps, with the differential variables fixed:
+\begin{itemize}
+\item the algebraic restoration solves the ALGEBRAIC equations for the ALGEBRAIC variables, the derivatives being those of the previous point;
+\item the derivative restoration solves the DIFFERENTIAL equations for the derivatives of the DIFFERENTIAL variables.
+\end{itemize}
+Each restoration solves a square system: there must be as many ALGEBRAIC equations as ALGEBRAIC variables, and as many DIFFERENTIAL equations as DIFFERENTIAL variables. Moreover, it must be possible to assign each equation to a different unknown of its system.
+
+\medskip
+Usually, an equation is typed DIFFERENTIAL when it contains a derivative. With dummy derivatives, this rule no longer works: since some constraints have been differentiated, some equations contain derivatives but are assigned to a dummy derivative, which is ALGEBRAIC by construction. They must then be typed ALGEBRAIC, although they contain derivatives. The form \eqref{SplitDAE} then no longer holds strictly: some algebraic equations contain derivatives.
+
+\medskip
+When it generates the C++ code of a model with dummy derivatives, \Dynawo types the dummy derivatives as ALGEBRAIC variables. It then assigns each equation to a different unknown: either the derivative of a DIFFERENTIAL variable, or an ALGEBRAIC variable. An equation assigned to the derivative of a DIFFERENTIAL variable is typed DIFFERENTIAL, an equation assigned to an ALGEBRAIC variable is typed ALGEBRAIC. The equations that contain derivatives but are typed ALGEBRAIC are listed in the compilation log.
+
+\medskip
+Since some ALGEBRAIC equations contain derivatives, a single algebraic restoration may leave them unsatisfied: it uses the derivatives of the previous point, which the derivative restoration then changes. Two experimental IDA parameters repeat both restorations until the residual of the algebraic equations is below \textit{fnormtolAlg} ($10^{-4}$ by default):
+\begin{itemize}
+\item \textit{activateIteratedAlgebraicRestorations} (false by default) activates the repetition;
+\item \textit{maxNumberRestorationPasses} (20 by default) is the maximum number of passes.
+\end{itemize}
+Depending on the model, the residual may decrease or increase from one pass to the next: the repetition does not always converge. It is deactivated in all the test cases. Each restoration is then solved once, and IDA corrects the remaining residual during its first time step after the event.
+
+\medskip
+The test cases are built on two examples: Example 1 of \cite{MattssonSoderlind1993}, and TestIndex, an index 2 system with two constraints. Each one is simulated without and with an event.
+
+\section*{Example 1 of Mattsson and Söderlind}
+\subsection*{Model}
+Modelica does not allow second order derivatives, so the auxiliary variables $v_i = \dot{x}_i$ are introduced. The model \textit{Dynawo.Examples.IndexReduction.Example1} reads:
+\begin{align}
+x_1 + x_2 + \sin t &= 0 & (f_1)\nonumber\\
+x_3 + \cos t - \sin t &= 0 & (f_2 - f_1)\nonumber\\
+x_1 + \dot{x}_3 + x_4 + \sin 2t &= 0 & (f_3)\nonumber\\
+v_1 = \dot{x}_1, \quad v_2 = \dot{x}_2, \quad v_3 &= \dot{x}_3 \nonumber\\
+2\,\dot{v}_1 + \dot{v}_2 + \dot{v}_3 + \dot{x}_4 + \cos 2t &= 0 & (f_4)\nonumber
+\end{align}
+The second equation of the paper, $x_1 + x_2 + x_3 + u_2(t) = 0$, is replaced by its difference with $f_1$, which gives an equivalent system. With the original formulation, the states chosen by OpenModelica make the system singular, and the simulation also fails in OpenModelica.
+
+\medskip
+Among other equations, OpenModelica differentiates $f_1$ and $f_2 - f_1$ twice and $f_3$ once. The system has two degrees of freedom: the states are $x_2$ and $v_2$, and the dummy derivatives are those of $x_1$, $v_1$, $x_3$, $v_3$ and $x_4$. The second derivative of $f_1$, $\dot{v}_1 + \dot{v}_2 - \sin t = 0$, and $f_4$ both contain $\dot{v}_1$ and $\dot{v}_2$: the first one is assigned to $\dot{v}_2$ and typed DIFFERENTIAL, $f_4$ is assigned to the dummy derivative of $v_1$ and typed ALGEBRAIC.
+
+\subsection*{Without event}
+The system is simulated from 0 to 2~s. The variables $x_1$ to $x_4$ are presented in Fig.~\ref{ex1NoEvent}.
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=2]
+        \addplot[color=blue!200]
+        table[x=time,y=example1_example1_x1]
+        {../Example1/NoEvent/reference/outputs/curves/curves.csv};
+        \addplot[color=red!200]
+        table[x=time,y=example1_example1_x2]
+        {../Example1/NoEvent/reference/outputs/curves/curves.csv};
+        \addplot[color=green!50!black]
+        table[x=time,y=example1_example1_x3]
+        {../Example1/NoEvent/reference/outputs/curves/curves.csv};
+        \addplot[color=orange]
+        table[x=time,y=example1_example1_x4]
+        {../Example1/NoEvent/reference/outputs/curves/curves.csv};
+        \legend{$x_1$, $x_2$, $x_3$, $x_4$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{Example 1 without event\label{ex1NoEvent}}
+\end{figure}
+
+\subsection*{With an event}
+In the model \textit{Dynawo.Examples.IndexReduction.Example1Event}, the coefficient 2 of $\dot{v}_1$ in $f_4$ is replaced by a parameter $k$, and a step of amplitude $u_{step}$ is applied at $t_{event}$ on the input $u_4$ of $f_4$:
+\begin{align}
+u_4 &= \begin{cases} \cos 2t & \text{if } t < t_{event} \\ \cos 2t + u_{step} & \text{otherwise} \end{cases} \nonumber\\
+k\,\dot{v}_1 + \dot{v}_2 + \dot{v}_3 + \dot{x}_4 + u_4 &= 0 \nonumber
+\end{align}
+The step is a mode change, which triggers an algebraic restoration. During this restoration, $f_4$ is solved with the value of $\dot{v}_2$ before the event. A residual therefore remains on $f_4$, and IDA corrects it during its first time step.
+
+\medskip
+The jump of $\dot{v}_2$ comes from the two equations that contain $\dot{v}_1$ and $\dot{v}_2$: the second derivative of $f_1$, noted $f_1''$, and $f_4$. Let $g = \dot{v}_3 + \dot{x}_4 + u_4$. The terms $\dot{v}_3$ and $\dot{x}_4$ only depend on the states and on $t$, so $g$ is constant during a restoration. The two equations read:
+\begin{align}
+\dot{v}_1 + \dot{v}_2 - \sin t &= 0 & (f_1'')\nonumber\\
+k\,\dot{v}_1 + \dot{v}_2 + g &= 0 & (f_4)\nonumber
+\end{align}
+Replacing $\dot{v}_1 = \sin t - \dot{v}_2$ in $f_4$ gives $\dot{v}_2 = (g + k \sin t)/(k-1)$. At $t_{event}$, $g$ jumps by $u_{step}$, so $\dot{v}_2$ jumps by $u_{step}/(k-1)$.
+
+\medskip
+This test case also shows why the repetition of the restorations is deactivated. During a pass, the algebraic restoration solves $f_4$ for $\dot{v}_1$, with $\dot{v}_2$ fixed. The derivative restoration then solves $f_1''$ for $\dot{v}_2$, with $\dot{v}_1$ fixed. The value of $\dot{v}_2$ after $n$ passes is therefore:
+\begin{equation}
+\dot{v}_2^{(n)} = \sin t + \frac{\dot{v}_2^{(n-1)} + g}{k} \nonumber
+\end{equation}
+The exact value of $\dot{v}_2$ satisfies the same relation, so each pass divides the error on $\dot{v}_2$ by $k$. Before the first pass, the error is the opposite of the jump, $-u_{step}/(k-1)$. After a pass, $f_1''$ is satisfied and only $f_4$ has a residual, equal to $\dot{v}_2^{(n)} - \dot{v}_2^{(n-1)}$. After $n$ passes, this residual is $u_{step}/k^n$. The repetition would converge for $|k| > 1$, stagnate for $k = -1$ and diverge for $|k| < 1$.
+
+\medskip
+The parameters of the test case are given in Table~\ref{ex1EventParameters}. With $k = 2$ and $u_{step} = 5$, the repetition would need 16 passes to bring the residual below $10^{-4}$. The variables $x_1$ to $x_4$ are presented in Fig.~\ref{ex1Event}, and $v_2$ in Fig.~\ref{ex1EventV2}.
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|c}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+$k$ & 2 \\
+$t_{event}$ & 0.5~s \\
+$u_{step}$ & 5 \\
+\hline
+\end{tabular}
+\caption{Parameters of the test case Example 1 with an event\label{ex1EventParameters}}
+\end{center}
+\end{table}
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=2]
+        \addplot[color=blue!200]
+        table[x=time,y=example1event_example1event_x1]
+        {../Example1/Event/reference/outputs/curves/curves.csv};
+        \addplot[color=red!200]
+        table[x=time,y=example1event_example1event_x2]
+        {../Example1/Event/reference/outputs/curves/curves.csv};
+        \addplot[color=green!50!black]
+        table[x=time,y=example1event_example1event_x3]
+        {../Example1/Event/reference/outputs/curves/curves.csv};
+        \addplot[color=orange]
+        table[x=time,y=example1event_example1event_x4]
+        {../Example1/Event/reference/outputs/curves/curves.csv};
+        \legend{$x_1$, $x_2$, $x_3$, $x_4$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{Example 1 with a step on $u_4$ at $t = 0.5$~s\label{ex1Event}}
+\end{figure}
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=2]
+        \addplot[color=red!200]
+        table[x=time,y=example1event_example1event_v2]
+        {../Example1/Event/reference/outputs/curves/curves.csv};
+        \legend{$v_2$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{State $v_2$: its derivative jumps at $t = 0.5$~s\label{ex1EventV2}}
+\end{figure}
+
+\newpage
+\section*{TestIndex}
+\subsection*{Model}
+The model \textit{Dynawo.Examples.IndexReduction.TestIndex} has 22 unknowns. Its equations read:
+\begin{align}
+x_1 + x_3 + x_4 + x_5 &= 0 & (C_1)\nonumber\\
+x_2 + x_6 + x_7 + x_8 &= 0 & (C_2)\nonumber\\
+0.01\,\dot{x}_1 = y_1, \quad 0.01\,\dot{x}_2 &= y_2 \nonumber\\
+\dot{x}_9 = y_4 - y_1, \quad \dot{x}_{10} = y_{10} - y_1, \quad \dot{x}_{11} &= y_{16} - y_1 \nonumber\\
+(y_4 - y_1) + 0.01\,x_6 + 0.1\,\dot{x}_6 &= u_4 - y_2 \quad \text{(same for } x_7, x_8\text{)}\nonumber\\
+0.01\,x_3 + 0.1\,\dot{x}_3 &= u_1 - y_4 \quad \text{(same for } x_4, x_5\text{)}\nonumber\\
+x_3 - \frac{y_4}{68135} + \frac{y_1}{68135} - 0.1\,x_9 + x_6 &= 0 \quad \text{(same for } x_4, x_5\text{)}\nonumber
+\end{align}
+The inputs are $u_1 = \cos \omega t$, $u_2 = \cos(\omega t - 2 \cdot 3.14)$ and $u_3 = \cos(\omega t + 2 \cdot 3.14)$, with $\omega = 2 \cdot 3.14 \cdot 50$~rad/s. The inputs $u_4$ to $u_6$ are the same with an additional phase shift of 0.04~rad. Since $2 \cdot 3.14$ is close to $2 \pi$, the inputs $u_1$, $u_2$ and $u_3$ are almost in phase, and so are the variables $x_3$, $x_4$ and $x_5$.
+
+\medskip
+The constraint $C_1$ gives $x_1$ directly from $x_3$, $x_4$ and $x_5$, while $\dot{x}_1$ appears in the equation of $y_1$. OpenModelica therefore differentiates $C_1$ and $C_2$: $x_1$ and $x_2$ become algebraic variables, and their derivatives are replaced by the dummy derivatives \textit{x1\_dummy\_der} and \textit{x2\_dummy\_der}. The 9 states are $x_3$ to $x_{11}$. Each differentiated constraint, e.g. $\dot{x}_1 + \dot{x}_3 + \dot{x}_4 + \dot{x}_5 = 0$, is assigned to a dummy derivative and typed ALGEBRAIC.
+
+\medskip
+The simulation precision of the test case is $10^{-4}$. Jacobian entries smaller than a fifth of the precision ($2 \cdot 10^{-5}$ here) used to be discarded, which would remove the coefficients $1/68135 \approx 1.5 \cdot 10^{-5}$ and make the restoration Jacobians singular. These entries are now always kept.
+
+\subsection*{Without event}
+The system is simulated from 0 to 0.5~s. Fig.~\ref{tiConstraint} shows that the constraint $C_1$ holds: $x_1$ and $-(x_3 + x_4 + x_5)$ coincide. Fig.~\ref{tiDummyDer} shows that the dummy derivative of $x_1$ satisfies the equation of $y_1$.
+
+\medskip
+Since the simulation precision is $10^{-4}$, the curves are written with 4 decimals. The variables $x_1$ and $x_3$ to $x_5$, of the order of $10^{-3}$, therefore appear as steps in Fig.~\ref{tiConstraint}.
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=0.5]
+        \addplot[color=blue!200]
+        table[x=time,y=testindex_testindex_x1]
+        {../TestIndex/NoEvent/reference/outputs/curves/curves.csv};
+        \addplot[color=red!200, dashed]
+        table[x=time,y expr=-\thisrow{testindex_testindex_x3}-\thisrow{testindex_testindex_x4}-\thisrow{testindex_testindex_x5}]
+        {../TestIndex/NoEvent/reference/outputs/curves/curves.csv};
+        \legend{$x_1$, $-(x_3 + x_4 + x_5)$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{Constraint $C_1$\label{tiConstraint}}
+\end{figure}
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=0.5, ymin=-2, ymax=2]
+        \addplot[color=blue!200]
+        table[x=time,y=testindex_testindex_x1_dummy_der]
+        {../TestIndex/NoEvent/reference/outputs/curves/curves.csv};
+        \addplot[color=red!200, dashed]
+        table[x=time,y expr=100*\thisrow{testindex_testindex_y1}]
+        {../TestIndex/NoEvent/reference/outputs/curves/curves.csv};
+        \legend{\textit{x1\_dummy\_der}, $100\,y_1$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{Dummy derivative of $x_1$ and equation $0.01\,\dot{x}_1 = y_1$\label{tiDummyDer}}
+\end{figure}
+
+\subsection*{With an event}
+In the model \textit{TestIndexEvent}, compiled during the simulation from the file \textit{TestIndexEvent.mo} of the test case, the inputs differ from those of TestIndex. The model uses $\omega = 2 \pi \cdot 50$~rad/s and phase shifts of $\pm 2 \pi / 3$ between $u_1$, $u_2$ and $u_3$, and between $u_4$, $u_5$ and $u_6$: the inputs are balanced three-phase signals. Moreover, the amplitude of $u_1$ drops to 0.5 at $t = 0.2$~s:
+\begin{equation}
+u_1 = \begin{cases} \cos \omega t & \text{if } t < 0.2~\text{s} \\ 0.5 \cos \omega t & \text{otherwise} \end{cases} \nonumber
+\end{equation}
+The drop of $u_1$ is a mode change, which triggers an algebraic restoration. The simulation goes through the event without failure, with a single pass of each restoration. The input $u_1$ and the algebraic variables $y_1$ and $y_4$ are presented in Fig.~\ref{tiEvent}.
+\begin{figure}[H]
+\begin{center}
+  \begin{tikzpicture}[scale = 0.8]
+    \begin{axis}[grid=major, xmin=0, xmax=0.5]
+        \addplot[color=blue!200]
+        table[x=time,y=Model_TIE_u1]
+        {../TestIndex/Event/reference/outputs/curves/curves.csv};
+        \addplot[color=red!200]
+        table[x=time,y=Model_TIE_y4]
+        {../TestIndex/Event/reference/outputs/curves/curves.csv};
+        \addplot[color=green!50!black]
+        table[x=time,y=Model_TIE_y1]
+        {../TestIndex/Event/reference/outputs/curves/curves.csv};
+        \legend{$u_1$, $y_4$, $y_1$}
+    \end{axis}
+  \end{tikzpicture}
+\end{center}
+\caption{TestIndex with a drop of $u_1$ at $t = 0.2$~s\label{tiEvent}}
+\end{figure}
+
+\begin{thebibliography}{1}
+\bibitem{MattssonSoderlind1993}
+S.~E. Mattsson and G.~Söderlind, \textit{Index reduction in differential-algebraic equations using dummy derivatives}, SIAM Journal on Scientific Computing, 14(3):677--692, 1993.
+\end{thebibliography}
+
+\end{document}

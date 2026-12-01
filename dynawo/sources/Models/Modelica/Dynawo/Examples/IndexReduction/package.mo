@@ -1,7 +1,7 @@
 within Dynawo.Examples;
 
 /*
-* Copyright (c) 2024, RTE (http://www.rte-france.com)
+* Copyright (c) 2026, RTE (http://www.rte-france.com)
 * See AUTHORS.txt
 * All rights reserved.
 * This Source Code Form is subject to the terms of the Mozilla Public
@@ -12,8 +12,8 @@ within Dynawo.Examples;
 * This file is part of Dynawo, an hybrid C++/Modelica open source time domain simulation tool for power systems.
 */
 
-package IndexReduction "Test cases based on the use of one or several inertial grids"
+package IndexReduction "Test cases with an index reduction by the dummy derivative method"
   extends Icons.Package;
   annotation(
-    Documentation(info = "<html><head></head><body><br></body></html>"));
+    Documentation(info = "<html><head></head><body>This package contains test cases of high index systems, reduced by OpenModelica with the dummy derivative method of Mattsson and Soderlind (1993): Example 1 of the paper, with and without an event, and TestIndex, an index 2 system with two constraints.</body></html>"));
 end IndexReduction;
