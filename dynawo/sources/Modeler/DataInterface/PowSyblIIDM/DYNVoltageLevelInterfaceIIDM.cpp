@@ -456,8 +456,8 @@ VoltageLevelInterfaceIIDM::selectClosedEdges(bool filterRetainedSwitches) const 
 void
 VoltageLevelInterfaceIIDM::sanityCheckDephasor(powsybl::iidm::TwoWindingsTransformer & twoWTfoIIDM) {
   if (isNodeBreakerTopology_) {
-    int nodeId1 = twoWTfoIIDM.getTerminal1().getNodeBreakerView().getNode();
-    int nodeId2 = twoWTfoIIDM.getTerminal2().getNodeBreakerView().getNode();
+    const int nodeId1 = static_cast<int>(twoWTfoIIDM.getTerminal1().getNodeBreakerView().getNode());
+    const int nodeId2 = static_cast<int>(twoWTfoIIDM.getTerminal2().getNodeBreakerView().getNode());
     if (graph_.pathExist(nodeId1, nodeId2, selectClosedEdges(false)))
       Trace::warn() << DYNLog(DephasingTfoLocalLoop, twoWTfoIIDM.getId()) << Trace::endline;
   } else {
