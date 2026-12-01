@@ -297,6 +297,11 @@ class ReaderOMC:
         ## List of functions read in file
         self.list_func_12jac_c = []
 
+        ## Comparisons of each function of the 16dae c file (see get_comparisons_by_function)
+        self.comparisons_dae = {}
+        ## Comparisons of each function of the 12jac c file (see get_comparisons_by_function)
+        self.comparisons_jac = {}
+
         # -----------------------------------------
         # Attribute for reading *_07dly.c file
         # -----------------------------------------
@@ -1088,6 +1093,11 @@ class ReaderOMC:
         for f in self.list_func_12jac_c:
             (body, depend) = replace_dynamic_indexing(f.body)
             f.body = body
+
+        use_exact_comparisons_in_min_max_derivatives(self.list_func_16dae_c, self.list_func_12jac_c)
+
+        self.comparisons_dae = get_comparisons_by_function(self.list_func_16dae_c)
+        self.comparisons_jac = get_comparisons_by_function(self.list_func_12jac_c)
 
 
     ##

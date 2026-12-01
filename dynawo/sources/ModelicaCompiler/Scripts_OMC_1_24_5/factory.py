@@ -1985,6 +1985,23 @@ class Factory:
         return line
 
     ##
+    # Associate the comparisons of the equations and calculated variables with the relations created for them
+    # @param self : object pointer
+    # @return (operator, first canonical operand, second canonical operand) -> relation index, None if it is ambiguous
+    def get_relation_index_by_comparison(self):
+        index_by_comparison = {}
+        for fct_name, comparisons in self.reader.comparisons_dae.items():
+            index_relations = self.modes.find_index_relation(fct_name)
+            # some comparisons have no relation (noEvent): the association by position would be wrong
+            if len(index_relations) != len(comparisons):
+                continue
+            for comparison, index_relation in zip(comparisons, index_relations):
+                if None in comparison:
+                    continue
+                index_by_comparison[comparison] = None if comparison in index_by_comparison else index_relation
+        return index_by_comparison
+
+    ##
     # returns the lines that constitues the body of setF
     # @param self : object pointer
     # @return list of lines
@@ -2006,6 +2023,8 @@ class Factory:
             var_name_to_src_fct_name[eq.get_evaluated_var()] = eq.get_src_fct_name()
         for calc_var, f_calc in self.reader.list_complex_calculated_vars.items():
             var_name_to_src_fct_name[calc_var.get_name()] = f_calc.get_name()
+        ptrn_comparison_line = re.compile(r'\s*tmp[0-9]+ = (?:Less|Greater)(?:Eq)?\(')
+        relation_index_by_comparison = self.get_relation_index_by_comparison()
         for f in self.reader.list_func_12jac_c:
             body = f.get_body()
             assign_match = None
@@ -2044,15 +2063,27 @@ class Factory:
 
             # The jacobian's branch layout doesn't line up 1:1 with the value equation's, so
             # no_event is not re-checked here; relations already reflect it (see build_relations).
-            if self.create_additional_relations() and var_name in var_name_to_src_fct_name:
-                index_relation = 0
-                src_fct_name = var_name_to_src_fct_name[var_name]
-                index_relations = self.modes.find_index_relation(src_fct_name)
-                for i, line in enumerate(cleaned_lines):
-                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line):
-                        if index_relation < len(index_relations):
-                            cleaned_lines[i] = self.transform_in_relation(line, index_relations[index_relation])
-                            index_relation += 1
+            if self.create_additional_relations():
+                index_relations = []
+                if var_name in var_name_to_src_fct_name:
+                    index_relations = self.modes.find_index_relation(var_name_to_src_fct_name[var_name])
+                if len(index_relations) > 0:
+                    index_relation = 0
+                    for i, line in enumerate(cleaned_lines):
+                        if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line):
+                            if index_relation < len(index_relations):
+                                cleaned_lines[i] = self.transform_in_relation(line, index_relations[index_relation])
+                                index_relation += 1
+                else:
+                    # OpenModelica merges the derivatives of variables that only differ by a constant or a sign: the
+                    # condition of a variable may be in the derivative of another one, which has no relation. The
+                    # relation is then found with the compared operands.
+                    comparisons = self.reader.comparisons_jac.get(f.get_name(), [])
+                    comparison_lines = [i for i, line in enumerate(cleaned_lines) if ptrn_comparison_line.match(line) is not None]
+                    if len(comparisons) == len(comparison_lines):
+                        for i, comparison in zip(comparison_lines, comparisons):
+                            if relation_index_by_comparison.get(comparison) is not None:
+                                cleaned_lines[i] = self.transform_in_relation(cleaned_lines[i], relation_index_by_comparison[comparison])
 
             text_to_return.append("  {\n")
             text_to_return.extend([ "  " + line for line in cleaned_lines ])
@@ -2077,11 +2108,14 @@ class Factory:
         self.list_for_evaljt.append("  jacobian->dae_cj = cj;\n\n")
         self.list_for_evaljt.append("  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);\n")
         self.list_for_evaljt.append("  jacobian->seedVars[varIndex] = 1.;\n\n")
+        # The calculated variables are read from the cache filled by the residual evaluation: evalCalculatedVarI
+        # recomputes all its calculated dependencies recursively without cache, which explodes on deep chains
+        # (evalJtTerm is called for every (equation, variable) pair)
         for line in self.get_body_for_shared_tmp_vars():
             match = ptrn_calc_var.findall(line)
             for name in match:
                 line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                        "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                                        "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
             self.list_for_evaljt.append(line)
         self.list_for_evaljt.append("\n")
         for eq in self.get_list_eq_syst():
@@ -2092,7 +2126,7 @@ class Factory:
                 match = ptrn_calc_var.findall(line)
                 for name in match:
                     line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
                 eq_body.append(line)
             # This per-equation jacobian body re-evaluates its branch conditions from a raw
             # Greater/Less call instead of reusing the persisted/hysteresis-aware relation used
