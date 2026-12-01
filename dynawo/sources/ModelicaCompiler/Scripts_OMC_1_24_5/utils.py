@@ -565,6 +565,39 @@ class OperandResolver:
         return calls
 
 ##
+# Pattern of the assignment of a variable with a field of a record: (... /* u.re variable */) = tmp3._re;
+ptrn_var_set_from_record = re.compile(r'^\s*\(?\s*data->localData\[0\]->realVars\[[0-9]+\]\s*/\*\s*(?P<name>[\w\$\.\[\],]+)\s[^*]*\*/\s*\)?\s*=\s*tmp[0-9]+\._\w+\s*;')
+
+##
+# Get the variables set by a function whose outputs are records: OpenModelica stores the records in temporaries, the
+# variables are then set with their fields
+# @param body : lines of the OpenModelica function
+# @param function_names : names of the Modelica functions
+# @return names of the variables, empty if no temporary is set by a call to a Modelica function
+def get_vars_set_from_records(body, function_names):
+    ptrn_call = re.compile(r'^\s*tmp[0-9]+\s*=\s*(?P<function>\w+)\s*\(')
+    matches_call = [ptrn_call.match(line) for line in body]
+    if not any(match is not None and match.group('function') in function_names for match in matches_call):
+        return []
+    matches_var = [ptrn_var_set_from_record.match(line) for line in body]
+    return [match.group('name') for match in matches_var if match is not None]
+
+##
+# Get the variables read by the body of an OpenModelica function
+# @param body : lines of the OpenModelica function
+# @return names of the variables, without the ones that are set with the fields of a record
+def get_vars_read(body):
+    ptrn_var = re.compile(r'data->localData\[0\]->realVars\[[0-9]+\]\s*/\*\s*(?P<name>[\w\$\.\[\],]+)\s[^*]*\*/')
+    names = []
+    for line in body:
+        if ptrn_var_set_from_record.match(line) is not None:
+            continue
+        for match in ptrn_var.finditer(line):
+            if match.group('name') not in names:
+                names.append(match.group('name'))
+    return names
+
+##
 # Get the comparisons of each function, in their order of appearance
 # @param functions : functions of the file (RawFunc)
 # @return function name -> list of (operator, first canonical operand, second canonical operand)

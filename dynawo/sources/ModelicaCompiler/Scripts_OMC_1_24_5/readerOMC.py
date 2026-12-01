@@ -301,6 +301,8 @@ class ReaderOMC:
         self.comparisons_dae = {}
         ## Comparisons of each function of the 12jac c file (see get_comparisons_by_function)
         self.comparisons_jac = {}
+        ## Names of the continuous variables of the symbolic Jacobian, according to OpenModelica
+        self.jacobian_seed_names = set()
 
         # -----------------------------------------
         # Attribute for reading *_07dly.c file
@@ -1064,6 +1066,10 @@ class ReaderOMC:
                                 if (output not in self.map_vars_depend_vars):
                                     self.map_vars_depend_vars[output] = []
                                 self.map_vars_depend_vars[output].extend(inputs)
+                # the outputs of the call are records
+                for output in get_vars_set_from_records(f.get_body(), name_func_to_search):
+                    if output not in self.map_vars_depend_vars:
+                        self.map_vars_depend_vars[output] = get_vars_read(f.get_body())
 
          ##
     # Read the 12jac c file
@@ -1098,6 +1104,13 @@ class ReaderOMC:
 
         self.comparisons_dae = get_comparisons_by_function(self.list_func_16dae_c)
         self.comparisons_jac = get_comparisons_by_function(self.list_func_12jac_c)
+
+        # x[1] is written x.SeedA[1]
+        ptrn_seed = re.compile(r'seedVars\[[0-9]+\] /\* (?P<name>[^*]+?)\.SeedA(?P<index>\[[0-9,]+\])? SEED_VAR \*/')
+        for f in self.list_func_12jac_c:
+            for line in f.body:
+                for match in ptrn_seed.finditer(line):
+                    self.jacobian_seed_names.add(match.group('name') + (match.group('index') or ''))
 
 
     ##
@@ -2076,6 +2089,10 @@ class ReaderOMC:
                             outputs = func.find_outputs_from_call(line)
                             if(len(outputs) >= 1):
                                 name_var_eval = outputs
+            set_from_records = False
+            if len(name_var_eval) == 0:
+                name_var_eval = get_vars_set_from_records(f.get_body(), name_func_to_search)
+                set_from_records = True
             if len(name_var_eval) == 0:
                 continue
             for name in name_var_eval:
@@ -2096,7 +2113,18 @@ class ReaderOMC:
                     print_warning("Flow variable " + name + " is being set as a calculated variable: "
                                    "this can break the joint Newton solve of connector equations relying on it.")
 
-                self.list_complex_calculated_vars[var] = f
+                if set_from_records:
+                    # one body per variable, with its own assignment only
+                    f_var = RawFunc()
+                    f_var.set_name(f.get_name())
+                    f_var.set_num_omc(f.get_num_omc())
+                    for line in f.get_body():
+                        match = ptrn_var_set_from_record.match(line)
+                        if match is None or match.group('name') == name:
+                            f_var.body.append(line)
+                    self.list_complex_calculated_vars[var] = f_var
+                else:
+                    self.list_complex_calculated_vars[var] = f
                 if f not in function_to_remove:
                     function_to_remove.append(f)
                 set_param_address(name, "SHOULD NOT BE USED - CALCULATED VAR")
