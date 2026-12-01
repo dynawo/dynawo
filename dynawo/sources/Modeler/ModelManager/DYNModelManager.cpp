@@ -467,6 +467,11 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
     static const char* checkSymbolicJt = std::getenv("DYN_CHECK_SYMBOLIC_JT");
     const bool compareWithSymbolicJt = checkSymbolicJt != nullptr
         && (std::string(checkSymbolicJt).empty() || std::string(checkSymbolicJt) == "all" || name().find(checkSymbolicJt) != std::string::npos);
+    // the generated evalJtTerm reads the calculated variables through the cache (getCalculatedVar)
+    if (compareWithSymbolicJt && !calculatedVarsUpToDate_) {
+      evalCalculatedVars();
+      calculatedVarsUpToDate_ = true;
+    }
 
     for (unsigned int i = 0; i < sizeF(); ++i) {
       Jt.changeCol();
@@ -779,6 +784,10 @@ ModelManager::initParams() {
 
   modelInitUsed_ = false;
   invalidateCalculatedVarsBuffer();
+#ifdef _ADEPT_
+  // the (equation, variable) pairs of the init model have nothing to do with those of the dynamic model
+  symbolicJtMismatchesReported_.clear();
+#endif
 }
 
 void

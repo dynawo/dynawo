@@ -44,3 +44,5 @@ Bug fix report from master to avoid simplifying variables into parameters
 
 Backport of OpenModelica PR #17963 (issue #17950): differentiation of crefs with variable indexes,
 avoids a stack overflow in DAEMode.getEqSystemDAEmode when computing the symbolic Jacobian
+Backport of OpenModelica PR #16199 (issues #16192 and #16198, Differentiate.mo only): differentiation of function calls
+with record inputs, the derivatives of all the record arguments but the last one were lost in the symbolic Jacobian
