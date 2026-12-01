@@ -41,6 +41,7 @@ SubModelGeqFormulaNotExist    =             failed to retrieve root equation %2%
 IIDMExtensionNoCreate         =             iidm extension %1% from library %2% has no create function %3%
 IIDMExtensionNoDestroy        =             iidm extension %1% from library %2% has no destroy function %3%
 IIDMExtensionLibraryNotLoaded =             library %1% containing IIDM extension %2% cannot be loaded : %3%
+DephasingTfoLocalLoop       =               2-windings dephasing transformer %1% connected to same electrical bus on both sides
 //---------------------- PARAMETER -------------------------------------
 ParamNoValueFound             =             no value found for parameter %1%
 InternalParam                 =             parameter %1% was computed internally
@@ -168,7 +169,8 @@ NotInstancedModel             =             one of the two models has not been i
 ModeChange                    =             %1% for model %2% at t = %3%
 ModeChangeGeneric             =             %1% at t = %2%
 SubModelExtVar                =             subModel : %1%  Var -%2%- is external and not connected
-KeepSubNetwork                =             keep SubNetworks num : %1%
+KeepSubNetworkLargest         =             keep largest SubNetwork, num : %1%
+KeepSubNetworkRequested       =             keep SubNetwork containing bus %1%, num : %2%
 CurveInit                     =             starting curve initialization
 CurveInitEnd                  =             end of curve initialization, added %1% curves
 AddingCurve                   =             adding curve : Id: %1%; curve: %2% found. (exact name)

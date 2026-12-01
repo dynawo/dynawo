@@ -165,6 +165,7 @@ AttemptToPropagateBeforeMerge        =    discrete variables connectors should b
 ZValueIsNaN                 =             discrete variable with index %1% has a NaN value
 UnmappedNetworkBridge       =             network component %1% topology-forwarding-bridge missing its dynamic part
 UnhandledBridgedBusCall     =             unhandled call to %1% on bridged bus %2%
+DephasingTfoLocalLoop       =             2-windings dephasing transformer %1% connected to same electrical bus on both sides
 //---Parameter---------------
 ParameterDeclaredTwice      =             model (%1%): parameter %2% is declared twice: once in par file and once in init model
 ParameterWrongTypeReference =             wrong type for reference parameter: %1%
@@ -197,6 +198,7 @@ VoltageLevelGraphUndefined  =             VOLTAGE LEVEL %1% : graph is undefined
 FrequencyCollapse           =             frequency collapse (%1% Hz < %2% Hz)
 FrequencyIncrease           =             high frequency (%1% Hz > %2% Hz)
 CalculatedBusNoSwitchStateChange =        calculated bus %1% cannot change state as there is no retained switch in the node
+BusSubnetworkMultiplicityError =          requested bus or busbar section %1% should be found in exactly 1 subnetwork, found in %2% instead
 //--------------- GENERAL -----------------------------------------
 GZReadErrorOnFile           =             unexpected error while reading compressed file %1%
 HDF5NotEnabled              =             HDF5 curves export was requested but Dynawo was not compiled with HDF5 support (install libhdf5-dev and rebuild, or use CSV/XML export)
