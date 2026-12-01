@@ -18,17 +18,19 @@ model IpCommandBlLogic "Active current command logic"
   parameter Types.Time tHoldIp "Absolute value of tHoldIp defines seconds to hold current command after voltage dip ended. tHoldIp > 0 to hold  command value after voltage dip, 0 for continuous command";
 
   // Input variables
-  Modelica.Blocks.Interfaces.RealInput IpCmdBlPu(start = 0) "Input for active current command in pu (base SNom, UNom)" annotation(
+  Modelica.Blocks.Interfaces.RealInput IpCmdBlPu(start = Id0Pu) "Input for active current command in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}}, rotation = 0), iconTransformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
   Modelica.Blocks.Interfaces.BooleanInput vDip(start = false) "Ongoing voltage dip" annotation(
     Placement(visible = true, transformation(origin = {-120, 40}, extent = {{-20, -20}, {20, 20}}, rotation = 0), iconTransformation(origin = {-120, 80}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
 
   // Output variable
-  Modelica.Blocks.Interfaces.RealOutput IpCmdPu(start = 0) "Active current command in pu (base SNom, UNom)" annotation(
+  Modelica.Blocks.Interfaces.RealOutput IpCmdPu(start = Id0Pu) "Active current command in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   Types.PerUnit IpCmdFrzPu "Value held after end of the dip";
   Types.Time vDipFrzEndTime(start = -1) "Ending time of the voltage dip start, in s";
+
+  parameter Types.CurrentModulePu Id0Pu "Start value of d-component current at injector terminal in pu (base SNom, UNom) (generator convention)";
 
 equation
   when (vDip == false and pre(vDip) == true) or (time < pre(vDipFrzEndTime) and pre(vDipFrzEndTime) >= 0) then

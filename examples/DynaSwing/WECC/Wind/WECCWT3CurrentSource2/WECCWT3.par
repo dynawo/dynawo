@@ -54,7 +54,7 @@
     <par type="DOUBLE" name="WT3_PMinREECPu" value="0"/>
     <par type="DOUBLE" name="WT3_tpREEC" value="0.03"/>
     <par type="DOUBLE" name="WT3_tpWTGQa" value="0.03"/>
-    <par type="BOOL" name="WT3_QFlag" value="false"/>
+    <par type="INT" name="WT3_QFlag" value="0"/>
     <par type="BOOL" name="WT3_VFlag" value="true"/>
     <par type="BOOL" name="WT3_PfFlag" value="false"/>
     <par type="BOOL" name="WT3_PQFlag" value="false"/>

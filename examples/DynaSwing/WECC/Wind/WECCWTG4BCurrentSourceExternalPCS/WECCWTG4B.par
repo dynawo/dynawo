@@ -45,7 +45,7 @@
     <par type="DOUBLE" name="WTG4B_PMinREECPu" value="0"/>
     <par type="DOUBLE" name="WTG4B_QMaxREECPu" value="0.4"/>
     <par type="DOUBLE" name="WTG4B_QMinREECPu" value="-0.4"/>
-    <par type="BOOL" name="WTG4B_QFlag" value="false"/>
+    <par type="INT" name="WTG4B_QFlag" value="0"/>
     <par type="BOOL" name="WTG4B_VFlag" value="true"/>
     <par type="BOOL" name="WTG4B_PfFlag" value="false"/>
     <par type="BOOL" name="WTG4B_PQFlag" value="false"/>

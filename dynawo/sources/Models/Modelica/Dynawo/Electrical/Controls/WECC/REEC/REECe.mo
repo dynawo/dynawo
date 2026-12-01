@@ -14,7 +14,7 @@ within Dynawo.Electrical.Controls.WECC.REEC;
 */
 
 model REECe "WECC electrical control type E"
-  extends Electrical.Controls.WECC.REEC.BaseClasses.BaseREEC(limPIDFreeze(Xi0 = if QFlag == 2 then Iq0Pu / Kqp else UInj0Pu / Kqp, Y0 = if QFlag == 2 then Iq0Pu else UInj0Pu), multiSwitch(nu = 3));
+  extends Electrical.Controls.WECC.REEC.BaseClasses.BaseREEC(limPIDFreeze(Xi0 = if QFlag == 2 then Iq0Pu / Kqp else (if VCompFlag then ComplexMath.'abs'(u0Pu + i0Pu * Complex(RcPu, XcPu)) else ComplexMath.'abs'(u0Pu) + Kc * QConv0Pu) / Kqp, Y0 = if QFlag == 2 then Iq0Pu elseif VCompFlag then ComplexMath.'abs'(u0Pu + i0Pu * Complex(RcPu, XcPu)) else ComplexMath.'abs'(u0Pu) + Kc * QConv0Pu), multiSwitch(nu = 3));
   extends Electrical.Controls.WECC.Parameters.REEC.ParamsREECe;
 
   // Input variables
@@ -75,17 +75,17 @@ model REECe "WECC electrical control type E"
     Placement(transformation(origin = {307, 36}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Tables.CombiTable1Ds IqmaxFromUPu(extrapolation = Modelica.Blocks.Types.Extrapolation.HoldLastPoint, smoothness = Modelica.Blocks.Types.Smoothness.LinearSegments, table = VDLIqPoints, tableOnFile = false, verboseExtrapolation = false, verboseRead = false) annotation(
     Placement(transformation(origin = {309, -36}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.FirstOrder firstOrder2(T = tR1, k = 1, y_start = if VCompFlag == true then UInj0Pu else UInj0Pu + Kc*QConv0Pu) annotation(
+  Modelica.Blocks.Continuous.FirstOrder firstOrder2(T = tR1, y_start = if VCompFlag then ComplexMath.'abs'(u0Pu + i0Pu * Complex(RcPu, XcPu)) else ComplexMath.'abs'(u0Pu) + Kc * QConv0Pu) annotation(
     Placement(transformation(origin = {46, -220}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Nonlinear.Limiter limiter1(homotopyType = Modelica.Blocks.Types.LimiterHomotopy.NoHomotopy, uMax = Iqh1Pu, uMin = Iql1Pu) annotation(
     Placement(transformation(origin = {264, 220}, extent = {{-10, -10}, {10, 10}})));
   BaseControls.LineDropCompensation lineDropCompensation(RcPu = RcPu, XcPu = XcPu) annotation(
     Placement(transformation(origin = {-185, -215}, extent = {{-21, -21}, {21, 21}})));
-  BaseControls.CurrentLimitsCalculationE currentLimitsCalculationE(IMaxPu = IMaxPu, PQFlag = PQFlag,PQFlagFRT=PQFlagFRT, Ke = Ke, tHoldIpMax = tHoldIpMax, tBlkDelay = tBlkDelay) annotation(
+  BaseControls.CurrentLimitsCalculationE currentLimitsCalculationE(IMaxPu = IMaxPu, PQFlag = PQFlag, PQFlagFRT=PQFlagFRT, Ke = Ke, tHoldIpMax = tHoldIpMax, tBlkDelay = tBlkDelay) annotation(
     Placement(transformation(origin = {392, 12}, extent = {{-10, -10}, {10, 10}})));
-  BaseControls.IqCommandBlLogic iqCommandBlLogic(IqFrzPu = IqFrzPu, tHoldIq = tHoldIq, iqCmdBlPu(start = Iq0Pu), iqCmdPu(start = Iq0Pu)) annotation(
+  BaseControls.IqCommandBlLogic iqCommandBlLogic(IqFrzPu = IqFrzPu, tHoldIq = tHoldIq, Iq0Pu = Iq0Pu) annotation(
     Placement(transformation(origin = {378, 110}, extent = {{-10, -10}, {10, 10}})));
-  BaseControls.IpCommandBlLogic ipCommandBlLogic(tHoldIp = tHoldIpMax, IpCmdBlPu(start = Id0Pu), IpCmdPu(start = Id0Pu)) annotation(
+  BaseControls.IpCommandBlLogic ipCommandBlLogic(tHoldIp = tHoldIpMax, Id0Pu = Id0Pu) annotation(
     Placement(transformation(origin = {378, -120}, extent = {{-10, -10}, {10, 10}})));
   Dynawo.Electrical.Controls.WECC.BaseControls.VoltageCheck voltageCheck1(UMaxPu = UBlkHPu, UMinPu = UBlkLPu) annotation(
     Placement(visible = true, transformation(origin = {240, 270}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));

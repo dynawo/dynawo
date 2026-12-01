@@ -19,17 +19,19 @@ model IqCommandBlLogic "Reactive current command logic"
   parameter Types.Time tHoldIq "Absolute value of tHoldIq defines seconds to hold current injection after voltage dip ended. tHoldIq > 0 to hold command value after voltage dip, 0 for continuous command, tHoldIq < 0 for constant command";
 
   // Input variables
-  Modelica.Blocks.Interfaces.RealInput iqCmdBlPu(start = 0) "Input for reactive current command in pu (base SNom, UNom)" annotation(
+  Modelica.Blocks.Interfaces.RealInput iqCmdBlPu(start = Iq0Pu) "Input for reactive current command in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}}, rotation = 0), iconTransformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
   Modelica.Blocks.Interfaces.BooleanInput vDip(start = false) "Ongoing voltage dip" annotation(
     Placement(visible = true, transformation(origin = {-120, 40}, extent = {{-20, -20}, {20, 20}}, rotation = 0), iconTransformation(origin = {-120, 80}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
 
   // Output variable
-  Modelica.Blocks.Interfaces.RealOutput iqCmdPu(start = 0) "Reactive current command in pu (base SNom, UNom)" annotation(
+  Modelica.Blocks.Interfaces.RealOutput iqCmdPu(start = Iq0Pu) "Reactive current command in pu (base SNom, UNom)" annotation(
     Placement(visible = true, transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   Types.PerUnit IqCmdFrzPu(start = 0);
-  Types.Time vDipFrzEndTime(start = -1) "ending time of the voltage dip start, in s";
+  Types.Time vDipFrzEndTime(start = -1) "Ending time of the voltage dip start, in s";
+
+  parameter Types.CurrentModulePu Iq0Pu "Start value of q-component current at injector terminal in pu (base SNom, UNom) (generator convention)";
 
 equation
   when (vDip == false and pre(vDip) == true) or (time < pre(vDipFrzEndTime) and pre(vDipFrzEndTime) >= 0) then

@@ -70,7 +70,7 @@
     <par type="DOUBLE" name="WT4A_PMinREECPu" value="0"/>
     <par type="BOOL" name="WT4A_PQFlag" value="false"/>
     <par type="BOOL" name="WT4A_PfFlag" value="false"/>
-    <par type="BOOL" name="WT4A_QFlag" value="true"/>
+    <par type="INT" name="WT4A_QFlag" value="1"/>
     <par type="DOUBLE" name="WT4A_QMaxREECPu" value="0.4"/>
     <par type="DOUBLE" name="WT4A_QMinREECPu" value="-0.4"/>
     <par type="BOOL" name="WT4A_RefFlag" value="true"/>

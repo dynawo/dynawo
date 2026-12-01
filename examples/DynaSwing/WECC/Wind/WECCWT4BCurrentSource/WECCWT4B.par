@@ -52,7 +52,7 @@
     <par type="DOUBLE" name="WT4B_PMaxREECPu" value="0.9"/>
     <par type="DOUBLE" name="WT4B_PMinREECPu" value="0"/>
     <par type="DOUBLE" name="WT4B_tpREEC" value="0.03"/>
-    <par type="BOOL" name="WT4B_QFlag" value="false"/>
+    <par type="INT" name="WT4B_QFlag" value="0"/>
     <par type="BOOL" name="WT4B_VFlag" value="true"/>
     <par type="BOOL" name="WT4B_PfFlag" value="false"/>
     <par type="BOOL" name="WT4B_PQFlag" value="false"/>
