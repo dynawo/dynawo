@@ -473,6 +473,140 @@ def get_argument(line, start_pos):
 
 
 ##
+# Canonical form of the operands compared in an OpenModelica function body: addresses are replaced by the variable names
+# (they differ between the *_16dae.c and *_12jac.c files) and the temporaries by their definition
+class OperandResolver:
+    ptrn_named = re.compile(r'(?:data->localData\[\d+\]|data->simulationInfo|jacobian)->\w+(?:->\w+)*\[\d+\]\s*/\*\s*(?P<name>[^*]*?)\s+(?:variable|PARAM|DISCRETE|STATE\([^*]*\)|STATE_DER|DUMMY_STATE|DUMMY_DER|JACOBIAN_TMP_VAR)\s*\*/')
+    ptrn_tmp_def = re.compile(r'(?:^|[;{}])\s*(?P<tmp>tmp\d+)\s*=\s*(?P<rhs>[^;]*);')
+    ptrn_cse_def = re.compile(r'^\s*\(?\s*V<(?P<cse>\$cse\d+)>\s*\)?\s*=\s*(?P<rhs>[^;]*);')
+    ptrn_tmp = re.compile(r'\btmp\d+\b')
+    ptrn_cse = re.compile(r'V<(\$cse\d+)>')
+
+    ##
+    # default constructor
+    # @param self : object pointer
+    # @param functions : functions of the file (RawFunc), which may define common subexpressions ($cse)
+    def __init__(self, functions):
+        self.cse = {}
+        for func in functions:
+            tmps = self.get_tmp_definitions(func.body)
+            for line in func.body:
+                match = self.ptrn_cse_def.search(self.name_operands(line))
+                if match is not None:
+                    self.cse[match.group('cse')] = self.canonical(match.group('rhs'), tmps)
+
+    ##
+    # Replace the addresses by the variable names
+    # @param line : line to analyze
+    # @return the line with the variable names
+    def name_operands(self, line):
+        line = self.ptrn_named.sub(lambda m: "V<" + m.group('name').replace('(', '[').replace(')', ']').replace(',', ';') + ">", line)
+        return re.sub(r'/\*.*?\*/', '', line)
+
+    ##
+    # Get the definition of the temporaries of a body
+    # @param body : lines of the function
+    # @return temporary name -> definition (None if it is assigned several times, e.g. in the branches of an if)
+    def get_tmp_definitions(self, body):
+        definitions = {}
+        for line in body:
+            for match in self.ptrn_tmp_def.finditer(self.name_operands(line)):
+                tmp = match.group('tmp')
+                definitions[tmp] = None if tmp in definitions else match.group('rhs')
+        return definitions
+
+    ##
+    # Canonical form of an expression
+    # @param expression : expression to transform
+    # @param tmps : definition of the temporaries
+    # @return the canonical form, None if it cannot be resolved
+    def canonical(self, expression, tmps):
+        expression = self.name_operands(expression)
+        for _ in range(20):
+            for tmp in set(self.ptrn_tmp.findall(expression)):
+                if tmps.get(tmp) is None:
+                    return None
+            for cse in set(self.ptrn_cse.findall(expression)):
+                if self.cse.get(cse) is None:
+                    return None
+            expanded = self.ptrn_tmp.sub(lambda m: "(" + tmps[m.group(0)] + ")", expression)
+            expanded = self.ptrn_cse.sub(lambda m: "(" + self.cse[m.group(1)] + ")", expanded)
+            if expanded == expression or len(expanded) > 20000:
+                break
+            expression = expanded
+        if self.ptrn_tmp.search(expression) is not None or self.ptrn_cse.search(expression) is not None:
+            return None
+        expression = re.sub(r'\s', '', expression)
+        while True:
+            simplified = re.sub(r'(?<!\w)\((V<[^<>]*>|[\w.]+)\)', r'\1', expression)
+            simplified = re.sub(r'(?<!\w)\((\([^()]*\))\)', r'\1', simplified)
+            # parentheses around the whole expression
+            if simplified.startswith('(') and get_argument(simplified, 1) == (simplified[1:-1], len(simplified) - 1):
+                simplified = simplified[1:-1]
+            if simplified == expression:
+                return expression
+            expression = simplified
+
+    ##
+    # Get the operator calls of a body
+    # @param body : lines of the function
+    # @param ptrn : regular expression of the operator names
+    # @return list of (line index, start, end, operator, first operand, second operand, first canonical, second canonical)
+    def get_calls(self, body, ptrn):
+        tmps = self.get_tmp_definitions(body)
+        calls = []
+        for index, line in enumerate(body):
+            for match in ptrn.finditer(line):
+                arg1, end1 = get_argument(line, match.end())
+                arg2, end2 = get_argument(line, end1 + 1)
+                if end1 >= len(line) or end2 >= len(line) or line[end1] != ',' or line[end2] != ')':
+                    continue
+                calls.append((index, match.start(), end2 + 1, match.group(1), arg1, arg2, self.canonical(arg1, tmps), self.canonical(arg2, tmps)))
+        return calls
+
+##
+# Get the comparisons of each function, in their order of appearance
+# @param functions : functions of the file (RawFunc)
+# @return function name -> list of (operator, first canonical operand, second canonical operand)
+def get_comparisons_by_function(functions):
+    ptrn_comparison = re.compile(r'\b((?:Less|Greater)(?:Eq)?)\(')
+    resolver = OperandResolver(functions)
+    return {func.get_name() : [(call[3], call[6], call[7]) for call in resolver.get_calls(func.body, ptrn_comparison)]
+            for func in functions}
+
+##
+# The derivative of min(a, b) (resp. max) is generated by OpenModelica as Less(a, b) ? da : db (resp. Greater), whereas
+# the residuals (fmin/fmax) and adept compare a and b exactly: within the Dynawo precision, Less/Greater select another
+# branch than the one evaluated. These comparisons are made exact, with the convention of adept at a tie (a <= b for min,
+# a > b for max). Comparisons that are not recognized, or that also exist as such in the residuals, are left unchanged.
+# @param functions_dae : functions of the *_16dae.c file
+# @param functions_jac : functions of the *_12jac.c file, modified
+def use_exact_comparisons_in_min_max_derivatives(functions_dae, functions_jac):
+    if not any("fmin(" in line or "fmax(" in line for func in functions_dae for line in func.body):
+        return
+    ptrn_min_max = re.compile(r'\b(fmin|fmax)\(')
+    ptrn_comparison = re.compile(r'\b(Less|Greater)\(')
+    operators = {"fmin" : "Less", "fmax" : "Greater"}
+    resolver = OperandResolver(functions_dae)
+    min_max = set()
+    residual_comparisons = set()
+    for func in functions_dae:
+        for (_, _, _, operator, _, _, operand1, operand2) in resolver.get_calls(func.body, ptrn_min_max):
+            if operand1 is not None and operand2 is not None:
+                min_max.add((operators[operator], operand1, operand2))
+        for (_, _, _, operator, _, _, operand1, operand2) in resolver.get_calls(func.body, ptrn_comparison):
+            residual_comparisons.add((operator, operand1, operand2))
+    min_max -= residual_comparisons
+
+    resolver = OperandResolver(functions_jac)
+    for func in functions_jac:
+        for (index, start, end, operator, arg1, arg2, operand1, operand2) in reversed(resolver.get_calls(func.body, ptrn_comparison)):
+            if (operator, operand1, operand2) in min_max:
+                symbol = " <= " if operator == "Less" else " > "
+                line = func.body[index]
+                func.body[index] = line[:start] + "((" + arg1 + ")" + symbol + "(" + arg2 + "))" + line[end:]
+
+##
 # Replace pow by pow_dynawo in line
 # @param line line to analyze
 # @returns : the line with the new expression
