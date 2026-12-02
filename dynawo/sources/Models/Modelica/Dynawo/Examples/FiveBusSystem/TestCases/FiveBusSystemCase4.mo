@@ -22,8 +22,10 @@ model FiveBusSystemCase4 "Test case 4 : solid fault on line 1-3"
     Placement(visible = true, transformation(origin = {-80, 20}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
 
 equation
-  line1_3.switchOffSignal1.value = if time < 61.12 then false else true;
-  line1_3.switchOffSignal2.value = false;
+  line1_3.switchOffSignal1 = if time < 61.12 then false else true;
+  line1_3.switchOffSignal2 = false;
+  nodeFault.switchOffSignal1 = false;
+  nodeFault.switchOffSignal2 = false;
 
   connect(UsRefPu.y, voltageRegulatorPssOel.UsRefPu) annotation(
     Line(points = {{2, -50}, {18, -50}, {18, -52}, {38, -52}}, color = {0, 0, 127}));
@@ -32,9 +34,9 @@ equation
 
   annotation(
     preferredView = "diagram",
-    experiment(StartTime = 0, StopTime = 120, Tolerance = 1e-06),
-    __OpenModelica_commandLineOptions = "--matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian --daeMode",
-    __OpenModelica_simulationFlags(initialStepSize = "0.001", lv = "LOG_NLS", nls = "kinsol", s = "ida", nlsLS = "klu", maxIntegrationOrder = "2", maxStepSize = "10", emit_protected = "()"),
+    experiment(StartTime = 0, StopTime = 120, Tolerance = 1e-06, Interval = 0.01),
+    __OpenModelica_commandLineOptions = "--matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian --allowNonStandardModelica --daeMode",
+    __OpenModelica_simulationFlags(initialStepSize = "0.001", lv = "LOG_STDOUT,LOG_ASSERT,LOG_NLS,LOG_STATS", nls = "kinsol", s = "dassl", nlsLS = "klu", maxIntegrationOrder = "2", maxStepSize = "10", emit_protected = "()", variableFilter = ".*"),
     Diagram(coordinateSystem(extent = {{-200, -100}, {200, 100}})),
     Documentation(info = "<html><head></head><body><div>Test Case 4 :</div><div><div>Solid fault on line 1-3, cleared after 4 cycles (0.08 s) by opening the faulted</div><div>circuit.</div></div></body></html>"));
 end FiveBusSystemCase4;

@@ -64,24 +64,28 @@ partial model FiveBusSystemBase "Five-bus system base class"
     Placement(visible = true, transformation(origin = {10, 40}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // Tap Changer Transformer
-  Dynawo.Electrical.Transformers.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false))) annotation(
+  /*Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false))) annotation(
     Placement(visible = true, transformation(origin = {-40, 10}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
-  Dynawo.Electrical.Controls.Transformers.TapChanger tap_changer(regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, tap0 = 14, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true);
+  Dynawo.Electrical.Controls.Transformers.TapChanger tap_changer(regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, tap0 = 14, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true);*/
+  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapControlled tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false)), regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true) annotation(
+    Placement(visible = true, transformation(origin = {-40, 10}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Load
   Dynawo.Electrical.Loads.LoadAlphaBetaTwoMotorSimplified load(ActiveMotorShare = ActiveMotorShare, Alpha = Alpha, Beta = Beta, H = H, PLoad0Pu(fixed = false), QLoad0Pu(fixed = false), RrPu = RrPu, RsPu = RsPu, XmPu = XmPu, XrPu = XrPu, XsPu = XsPu, ce0Pu(each fixed = false), i0Pu(re(fixed = false), im(fixed = false)), im0Pu(each re(fixed = false), each im(fixed = false)), ir0Pu(each re(fixed = false), each im(fixed = false)), is0Pu(each re(fixed = false), each im(fixed = false)), motori0Pu(each re(fixed = false), each im(fixed = false)), motors0Pu(each re(fixed = false), each im(fixed = false)), omegaR0Pu(each fixed = false), s0(each fixed = false), s0Pu(re(fixed = false), im(fixed = false)), torqueExponent = torqueExponent, u0Pu(re(fixed = false), im(fixed = false))) annotation(
     Placement(visible = true, transformation(origin = {-40, -70}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // Generator transformer
-  Dynawo.Electrical.Transformers.TransformerFixedRatio generatorTransformer(BPu = 0, GPu = 0, RPu = 0, XPu = XPuTfo * SystemBase.SnRef / SNomTfo, rTfoPu = U2NomTfo / U2BaseTfo / (U1NomTfo / U1BaseTfo)) annotation(
+  Dynawo.Electrical.Transformers.TransformersFixedTap.TransformerFixedRatio generatorTransformer(BPu = 0, GPu = 0, RPu = 0, XPu = XPuTfo * SystemBase.SnRef / SNomTfo, rTfoPu = U2NomTfo / U2BaseTfo / (U1NomTfo / U1BaseTfo)) annotation(
     Placement(visible = true, transformation(origin = {80, 50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Generator
-  Dynawo.Examples.BaseClasses.InitializedGeneratorSynchronousFourWindings gen(DPu = 0, ExcitationPu = Dynawo.Electrical.Machines.OmegaRef.BaseClasses.GeneratorSynchronousParameters.ExcitationPuType.NoLoad, H = 4, PNomAlt = 460, PNomTurb = 460, RTfPu = 0, RaPu = 0, SNom = 500, SnTfo = 500, Tpd0 = 7, Tppd0 = 0.05, Tppq0 = 0.05, Tpq0 = 1.5, UBaseHV = 225, UBaseLV = 15, UNom = 15, UNomHV = 231.75, UNomLV = 15, XTfPu = 0, XdPu = 2.2, XlPu = 0.15, XpdPu = 0.3, XppdPu = 0.2, XppqPu = 0.2, XpqPu = 0.4, XqPu = 2, md = 0.1, mq = 0.1, nd = 6.0257, nq = 6.0257) annotation(
+  Dynawo.Examples.BaseClasses.InitializedGeneratorSynchronousFourWindings gen(DPu = 0, ExcitationPu = Dynawo.Electrical.Machines.OmegaRef.BaseClasses.GeneratorSynchronousParameters.ExcitationPuType.NoLoad, H = 4, PNomAlt = 460, PNomTurb = 460, RTfPu = 0, RaPu = 0, SNom = 500, SnTfo = 500, Tpd0 = 7, Tppd0 = 0.05, Tppq0 = 0.05, Tpq0 = 1.5, UBaseHV = 225, UBaseLV = 15, UNom = 15, UNomHV = 231.75, UNomLV = 15, XTfPu = 0, XdPu = 2.2, XlPu = 0.15, XpdPu = 0.3, XppdPu = 0.2, XppqPu = 0.2, XpqPu = 0.4, XqPu = 2, md = 0.1, mq = 0.1, nd = 6.0257, nq = 6.0257, MdPuEfd = 0, UseApproximation = false) annotation(
     Placement(visible = true, transformation(origin = {80, -20}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // SetPoints
-  Dynawo.Electrical.Controls.Basics.SetPoint Omega0Pu(Value0 = 1);
+  Dynawo.Electrical.Controls.Basics.SetPoint Omega0Pu(Value0 = 1) annotation(
+    Placement(transformation(origin = {-170, -62}, extent = {{-10, -10}, {10, 10}})));
+
   Modelica.Blocks.Sources.Constant PRef(k = gen.Pm0Pu) annotation(
     Placement(visible = true, transformation(origin = {170, -70}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
   Modelica.Blocks.Sources.Constant omegaRef0Pu(k = SystemBase.omegaRef0Pu) annotation(
@@ -94,37 +98,36 @@ partial model FiveBusSystemBase "Five-bus system base class"
   // Voltage Regulator
   Dynawo.Electrical.Controls.Machines.VoltageRegulators.Simplified.VoltageRegulatorPssOel voltageRegulatorPssOel(VPssMaxPu = 0.06, Efd0Pu = gen.Efd0Pu, EfdMaxPu = 5, EfdMinPu = 0, G = 70, If0Pu = gen.IRotor0Pu, KOel = 2, KPss = 50, VOel1MinPu = -1.1, VOel1MaxPu = 0.1, VOel2MaxPu = 0.2, Us0Pu = gen.UStator0Pu, ifLim1Pu = 2.9, ifLim2Pu = 1, t1 = 0.323, t2 = 0.0138, t3 = 0.323, t4 = 0.0138, tA = 1, tB = 1, tE = 0.4, tOel = 8, tOmega = 5) annotation(
     Placement(visible = true, transformation(origin = {50, -50}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-
   // Plot
   /*Dynawo.Types.VoltageModulePu uBus1;
-      Dynawo.Types.VoltageModulePu uBus2;
-      Dynawo.Types.VoltageModulePu uBus3;
-      Dynawo.Types.VoltageModulePu uBus4;
-      Dynawo.Types.VoltageModulePu uBus5;
-      Real phaseBus1;
-      Real phaseBus2;
-      Real phaseBus3;
-      Real phaseBus4;
-      Real phaseBus5;
-      Dynawo.Types.ActivePower PBus13;
-      Dynawo.Types.ActivePower PBus31;
-      Dynawo.Types.ActivePower PBus43;
-      Dynawo.Types.ActivePower PBusLoad;
-      Dynawo.Types.ActivePower PBusGen;
-      Dynawo.Types.ReactivePower QBus13;
-      Dynawo.Types.ReactivePower QBus31;
-      Dynawo.Types.ReactivePower QBus43;
-      Dynawo.Types.ReactivePower QBusLoad;
-      Dynawo.Types.ReactivePower QBusGen;*/
+                  Dynawo.Types.VoltageModulePu uBus2;
+                  Dynawo.Types.VoltageModulePu uBus3;
+                  Dynawo.Types.VoltageModulePu uBus4;
+                  Dynawo.Types.VoltageModulePu uBus5;
+                  Real phaseBus1;
+                  Real phaseBus2;
+                  Real phaseBus3;
+                  Real phaseBus4;
+                  Real phaseBus5;
+                  Dynawo.Types.ActivePower PBus13;
+                  Dynawo.Types.ActivePower PBus31;
+                  Dynawo.Types.ActivePower PBus43;
+                  Dynawo.Types.ActivePower PBusLoad;
+                  Dynawo.Types.ActivePower PBusGen;
+                  Dynawo.Types.ReactivePower QBus13;
+                  Dynawo.Types.ReactivePower QBus31;
+                  Dynawo.Types.ReactivePower QBus43;
+                  Dynawo.Types.ReactivePower QBusLoad;
+                  Dynawo.Types.ReactivePower QBusGen;*/
 
 equation
   // Tap Changer Automaton
-  connect(tap_changer.UMonitored, load.UPu);
+  //connect(tap_changer.UMonitored, load.UPu);
 
   // Tap Changer Transformer
-  when tap_changer.tap.value <> pre(tap_changer.tap.value) then
-    tfo.tap.value = tap_changer.tap.value;
-  end when;
+  /*when tap_changer.tap <> pre(tap_changer.tap) then
+    tfo.tap = tap_changer.tap;
+  end when;*/
 
   // Plot
 /*uBus1 = bus_1.UPu;
@@ -156,21 +159,21 @@ equation
     Line(points = {{80, 60}, {60, 60}}, color = {0, 0, 255}));
   connect(gen.terminal, bus_5.terminal) annotation(
     Line(points = {{80, -20}, {80, 20}}, color = {0, 0, 255}));
-  connect(voltageRegulatorPssOel.EfdPu, gen.efdPu_in) annotation(
+  connect(voltageRegulatorPssOel.EfdPu, gen.efdPu) annotation(
     Line(points = {{61, -50}, {73, -50}, {73, -28}}, color = {0, 0, 127}));
   connect(PRef.y, govSteam.PRefPu) annotation(
     Line(points = {{159, -70}, {139.5, -70}, {139.5, -56}, {122, -56}}, color = {0, 0, 127}));
   connect(omegaRef0Pu.y, govSteam.omegaRefPu) annotation(
     Line(points = {{159, -30}, {140.5, -30}, {140.5, -50}, {122, -50}}, color = {0, 0, 127}));
-  connect(govSteam.PmPu, gen.PmPu_in) annotation(
+  connect(govSteam.PmPu, gen.PmPu) annotation(
     Line(points = {{99, -50}, {86, -50}, {86, -28}}, color = {0, 0, 127}));
-  connect(gen.UsPu_out, voltageRegulatorPssOel.UsPu) annotation(
+  connect(gen.UStatorPu, voltageRegulatorPssOel.UsPu) annotation(
     Line(points = {{89, -11}, {21, -11}, {21, -49}, {37, -49}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.IRotorPu_out, voltageRegulatorPssOel.ifPu) annotation(
+  connect(gen.IRotorPu, voltageRegulatorPssOel.ifPu) annotation(
     Line(points = {{84, -11}, {84, -9}, {14, -9}, {14, -57}, {38, -57}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.omegaPu_out, voltageRegulatorPssOel.omegaPu) annotation(
-    Line(points = {{89, -23}, {27, -23}, {27, -45}, {37, -45}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.omegaPu_out, govSteam.omegaPu) annotation(
+  connect(gen.omegaPu, voltageRegulatorPssOel.omegaPu) annotation(
+    Line(points = {{89, -23}, {98, -23}, {98, -27}, {27, -27}, {27, -45}, {37, -45}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
+  connect(gen.omegaPu, govSteam.omegaPu) annotation(
     Line(points = {{89, -23}, {133, -23}, {133, -45}, {121, -45}}, color = {0, 0, 127}));
   connect(line3_4.terminal2, bus_4.terminal) annotation(
     Line(points = {{20, 80}, {40, 80}, {40, 60}, {60, 60}}, color = {0, 0, 255}));
@@ -194,6 +197,10 @@ equation
     Line(points = {{-40, 0}, {-40, -40}}, color = {0, 0, 255}));
   connect(infiniteBusWithVariations.terminal, bus_1.terminal) annotation(
     Line(points = {{-196, 60}, {-140, 60}}, color = {0, 0, 255}));
+  connect(Omega0Pu.setPoint, gen.omegaRefPu) annotation(
+    Line(points = {{-159, -62}, {-65.75, -62}, {-65.75, -50}, {1.5, -50}, {1.5, -16}, {70, -16}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
+  connect(Omega0Pu.setPoint, load.omegaRefPu) annotation(
+    Line(points = {{-159, -62}, {-50, -62}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

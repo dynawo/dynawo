@@ -16,10 +16,10 @@ within Dynawo.Electrical.Machines.Motors.BaseClasses_INIT;
 partial model BaseMotor_INIT "Base initialisation model of motors"
   extends AdditionalIcons.Init;
 
-  parameter Types.ApparentPowerModule SNom "Nominal apparent power of the motor in MVA";
-  parameter Types.ActivePowerPu P0Pu "Start value of active power in pu (base SnRef) (receptor convention)";
-  parameter Types.VoltageModulePu U0Pu "Start value of voltage amplitude at load terminal in pu (base UNom)";
-  parameter Types.Angle UPhase0 "Start value of voltage angle at load terminal (in rad)";
+  Types.ApparentPowerModule SNom "Nominal apparent power of the motor in MVA";
+  Types.ActivePowerPu P0Pu "Start value of active power in pu (base SnRef) (receptor convention)";
+  Types.VoltageModulePu U0Pu "Start value of voltage amplitude at load terminal in pu (base UNom)";
+  Types.Angle UPhase0 "Start value of voltage angle at load terminal (in rad)";
 
   Types.ComplexCurrentPu i0Pu "Start value of complex current at load terminal in pu (base UNom, SnRef) (receptor convention)";
   Types.ReactivePowerPu Q0Pu "Start value of reactive power in pu (base SnRef) (receptor convention)";

@@ -54,7 +54,7 @@ model FiveBus
   // Generator
   Dynawo.Examples.BaseClasses.InitializedGeneratorSynchronousFourWindings gen(DPu = 0., ExcitationPu = Dynawo.Electrical.Machines.OmegaRef.BaseClasses.GeneratorSynchronousParameters.ExcitationPuType.Kundur, H = 4., P0Pu = -4.5, PNomAlt = 460., PNomTurb = 460., Q0Pu = -0.68, RTfPu = 0., RaPu = 0., SNom = 500., SnTfo = 500., Tpd0 = 7., Tppd0 = 0.05, Tppq0 = 0.05, Tpq0 = 1.5, U0Pu = 1, UBaseHV = 225, UBaseLV = 15., UNom = 15., UNomHV = 231.75, UNomLV = 15., UPhase0 = 0.28448866807, XTfPu = 0, XdPu = 2.2, XlPu = 0.15, XpdPu = 0.3, XppdPu = 0.2, XppqPu = 0.2, XpqPu = 0.4, XqPu = 2.0, md = 0.1, mq = 0.1, nd = 6.0257, nq = 6.0257) annotation(
     Placement(transformation(origin = {120, -48}, extent = {{-16, -16}, {16, 16}})));
-  Dynawo.Electrical.Transformers.TransformerFixedRatio tfo2(BPu = 0, GPu = 0, RPu = 0, XPu = 0.15 * 100 / 500, rTfoPu = 1 /1.03) annotation(
+  Dynawo.Electrical.Transformers.TransformersFixedTap.TransformerFixedRatio tfo2(BPu = 0, GPu = 0, RPu = 0, XPu = 0.15 * 100 / 500, rTfoPu = 1 /1.03) annotation(
     Placement(visible = true, transformation(origin = {120, 30}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // PSS
@@ -93,9 +93,9 @@ model FiveBus
     //Placement(visible = true, transformation(origin = {2, -6}, extent = {{-14, -14}, {14, 14}}, rotation = -90)));
   //Electrical.Transformers.TransformerRatioTapChanger_INIT tfo_INIT(AlphaTfo0 = 0, BPu = 0, GPu = 0, NbTap = 33, P10Pu = 1.52, Q10Pu = 0.05, RPu = 0, RatioTfoMaxPu = 1.2, RatioTfoMinPu = 0.88, Tap0 = 16, XPu = 0.15 * 100 / 250, U10Pu = 1.0154, U1Phase0 = 0.12042771838)  annotation(
     //Placement(visible = true, transformation(origin = {-104, -62}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-Dynawo.Electrical.Transformers.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu = 1.52, Q10Pu = 0.5, R = 0, SNom = 250, Tap0 = 15, U10Pu = 1.0154, U20Pu = 1.0038, X = 15, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 0.99, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false)))  annotation(
+Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu = 1.52, Q10Pu = 0.5, R = 0, SNom = 250, Tap0 = 15, U10Pu = 1.0154, U20Pu = 1.0038, X = 15, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 0.99, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false)))  annotation(
   Placement(visible = true, transformation(origin = {18, -10}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
-  Dynawo.Electrical.Transformers.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X=15,G=0, B=0, P10Pu =1.52, Q10Pu = 0.5, U10Pu = 1.0154, U1Phase0 = 0.12042771838, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
+  Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X=15,G=0, B=0, P10Pu =1.52, Q10Pu = 0.5, U10Pu = 1.0154, U1Phase0 = 0.12042771838, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
 
   Dynawo.Electrical.Controls.Transformers.TapChanger tap_changer(regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.02, UTarget = 1.0038, U0 = 1.0038, tap0 = 15, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true);
 
@@ -174,64 +174,64 @@ Dynawo.Electrical.Transformers.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 
 
 equation
 // Gen
-  gen.switchOffSignal1.value = false;
-  gen.switchOffSignal2.value = false;
-  gen.switchOffSignal3.value = false;
+  gen.switchOffSignal1 = false;
+  gen.switchOffSignal2 = false;
+  gen.switchOffSignal3 = false;
 
 
 // gov
-  gov.omegaPu = gen.omegaPu.value;
+  gov.omegaPu = gen.omegaPu;
   gov.deltaPmRefPu = 0.;
-  gen.omegaRefPu.value = Dynawo.Electrical.SystemBase.omegaRef0Pu;
-  gov.PmPu = gen.PmPu.value;
+  gen.omegaRefPu = Dynawo.Electrical.SystemBase.omegaRef0Pu;
+  gov.PmPu = gen.PmPu;
 // avr
-  avr.EfdPu = gen.efdPu.value;
-  avr.UsPu = gen.UStatorPu.value;
+  avr.EfdPu = gen.efdPu;
+  avr.UsPu = gen.UStatorPu;
   avr.deltaUsRefPu = 0.;
   avr.UsRefPu = 1.0;
 
 // Generator transformer
-  tfo2.switchOffSignal1.value = false;
-  tfo2.switchOffSignal2.value = false;
+  tfo2.switchOffSignal1 = false;
+  tfo2.switchOffSignal2 = false;
 
 // tap_changer
-  tap_changer.switchOffSignal1.value = false;
-  tap_changer.switchOffSignal2.value = false;
+  tap_changer.switchOffSignal1 = false;
+  tap_changer.switchOffSignal2 = false;
   connect(tap_changer.UMonitored, load.UPu);
 
 // tfo
-  tfo.switchOffSignal1.value = false;
-  tfo.switchOffSignal2.value = false;
+  tfo.switchOffSignal1 = false;
+  tfo.switchOffSignal2 = false;
   tap_changer.locked = if time < 1e-6 then true else false;
-  when tap_changer.tap.value <> pre(tap_changer.tap.value) then
-    tfo.tap.value = tap_changer.tap.value;
+  when tap_changer.tap <> pre(tap_changer.tap) then
+    tfo.tap = tap_changer.tap;
   end when;
 
 // load
-  load.switchOffSignal1.value = false;
-  load.switchOffSignal2.value = false;
+  load.switchOffSignal1 = false;
+  load.switchOffSignal2 = false;
   load.PRefPu = 1.5;
   load.QRefPu = 0.3;
   load.deltaP = 0;
   load.deltaQ = 0;
-  load.omegaRefPu.value = Dynawo.Electrical.SystemBase.omegaRef0Pu;
+  load.omegaRefPu = Dynawo.Electrical.SystemBase.omegaRef0Pu;
 
 // line
-  line1_3.switchOffSignal1.value = false;
-  line1_3.switchOffSignal2.value = false;
-  line1_3b.switchOffSignal1.value = false;
-  line1_3b.switchOffSignal2.value = false;
-  line3_4.switchOffSignal1.value = false;
-  line3_4.switchOffSignal2.value = false;
-  line3_4b.switchOffSignal1.value = false;
-  line3_4b.switchOffSignal2.value = false;
+  line1_3.switchOffSignal1 = false;
+  line1_3.switchOffSignal2 = false;
+  line1_3b.switchOffSignal1 = false;
+  line1_3b.switchOffSignal2 = false;
+  line3_4.switchOffSignal1 = false;
+  line3_4.switchOffSignal2 = false;
+  line3_4b.switchOffSignal1 = false;
+  line3_4b.switchOffSignal2 = false;
 
 // plot
   uBus1 = bus_1.UPu;
   uBus2 = bus_2.UPu;
   uBus3 = bus_3.UPu;
   uBus4 = bus_4.UPu;
-  uBus5 = gen.UStatorPu.value;
+  uBus5 = gen.UStatorPu;
 
   phaseBus1 = bus_1.UPhase * 360 / (2 * Modelica.Constants.pi);
   phaseBus2 = bus_2.UPhase * 360 / (2 * Modelica.Constants.pi);
