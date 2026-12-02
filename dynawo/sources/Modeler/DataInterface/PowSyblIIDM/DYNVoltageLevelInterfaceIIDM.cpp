@@ -464,7 +464,7 @@ VoltageLevelInterfaceIIDM::sanityCheckDephasor(powsybl::iidm::TwoWindingsTransfo
     auto bus1 = twoWTfoIIDM.getTerminal1().getBusBreakerView().getConnectableBus();
     auto bus2 = twoWTfoIIDM.getTerminal2().getBusBreakerView().getConnectableBus();
     if (bus1 == bus2)
-        throw DYNError(DYN::Error::GENERAL, DephasingTfoLocalLoop, twoWTfoIIDM.getId());
+      Trace::warn() << DYNLog(DephasingTfoLocalLoop, twoWTfoIIDM.getId()) << Trace::endline;
   }
 }
 
