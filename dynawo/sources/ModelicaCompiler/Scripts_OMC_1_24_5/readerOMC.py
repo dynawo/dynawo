@@ -1931,6 +1931,8 @@ class ReaderOMC:
         variable_to_equation_dependencies = {}
         function_to_eval_variable = {}
 
+        ptrn_tmp_assigned = re.compile(r'^\s*(?:tmp[0-9]+(?:\._\w+)?\s*=|\w+_wrap_vars\s*\(\s*(?:threadData\s*,\s*)?tmp[0-9]+\s*,)(?P<rhs>.*)')
+        ptrn_var_read = re.compile(r'data->localData\[[0-9]+\]->[\w\[\]]+[ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
         for f in self.list_func_16dae_c:
             f_num_omc = f.get_num_omc()
             name_var_eval = None
@@ -1968,6 +1970,13 @@ class ReaderOMC:
                             name_var_eval = outputs[0]
                         inputs = func.find_inputs_from_call(line)
                         list_depend.extend(inputs)
+                        # complex arguments are passed through temporaries: the variables read to fill them are inputs of the call too
+                        for body_line in f.get_body():
+                            match_tmp = re.match(ptrn_tmp_assigned, body_line)
+                            if match_tmp is None: continue
+                            for input_name in re.findall(ptrn_var_read, match_tmp.group("rhs")):
+                                if input_name not in list_depend:
+                                    list_depend.append(input_name)
             if name_var_eval is not None:
                 list_depend.append(name_var_eval) # The / equation function depends on the var it evaluates
                 if name_var_eval in map_dep:
