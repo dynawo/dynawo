@@ -17,6 +17,7 @@
  * @brief Solver implementation based on sundials/IDA solver
  */
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <iomanip>
@@ -94,7 +95,6 @@ maxStep_(0.),
 absAccuracy_(0.),
 relAccuracy_(0.),
 algebraicRestorationReinitMode_(ALWAYS),
-tEnd_(0.),
 activateTimeScaledURound_(false),
 timeScaledURoundPrecision_(std::numeric_limits<double>::min()),
 alternativeStrategiesOnDivergenceStage_(0),
@@ -252,8 +252,7 @@ SolverIDA::init(const std::shared_ptr<Model>& model, const double t0, const doub
     throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDASetUserdata");
 
   // the solver is given the simulation end time, or the linearization time first if it is inside the simulation
-  // (IDA then ends a step exactly on it and the stop time is set back to the simulation end time in solveStep)
-  tEnd_ = tEnd;
+  // (IDA then ends a step exactly on it; the stop time is then updated at each step in solveStep)
   const bool stopAtLinearization = withLinearization_ && tLinearization_ > t0 && tLinearization_ < tEnd;
   flag = IDASetStopTime(IDAMem_, stopAtLinearization ? tLinearization_ : tEnd);
   if (flag < 0)
@@ -797,6 +796,15 @@ SolverIDA::restoreNominalStrategyIfStable(const double tNxt) {
 
 void
 SolverIDA::solveStep(double tAim, double& tNxt) {
+  // Do not go past tAim (e.g. the next coupling time in interactive mode), nor past the linearization time if not reached yet
+  double tStop = tAim;
+  if (withLinearization_ && tLinearization_ > tSolve_ && !doubleEquals(tLinearization_, tSolve_))
+    tStop = std::min(tStop, tLinearization_);
+  if (tStop > tSolve_) {
+    const int stopFlag = IDASetStopTime(IDAMem_, tStop);
+    if (stopFlag < 0)
+      throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDASetStopTime");
+  }
   int flag = IDASolve(IDAMem_, tAim, &tNxt, sundialsVectorY_, sundialsVectorYp_, IDA_ONE_STEP);
   if (activateTimeScaledURound_) {
     // formula from https://sundials.readthedocs.io/en/latest/ida/Mathematics_link.html#rootfinding
@@ -823,12 +831,6 @@ SolverIDA::solveStep(double tAim, double& tNxt) {
       break;
     case IDA_TSTOP_RETURN:
       msg = "IDA_TSTOP_RETURN";
-      // the linearization time is reached, IDA has disabled the stop time: the simulation end time is set back
-      if (withLinearization_ && doubleEquals(tNxt, tLinearization_) && tLinearization_ < tEnd_) {
-        const int flagStop = IDASetStopTime(IDAMem_, tEnd_);
-        if (flagStop < 0)
-          throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDASetStopTime");
-      }
       break;
     case IDA_CONV_FAIL:
       if (activateAlternativeStrategiesOnDivergence_) {
