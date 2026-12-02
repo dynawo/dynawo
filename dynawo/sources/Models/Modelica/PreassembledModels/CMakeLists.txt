@@ -218,6 +218,7 @@ set(MODELICA_PREASSEMBLED_MODELS
   LoadAlphaBetaTwoMotorFifthOrder.xml
   LoadAlphaBetaThreeMotorFifthOrder.xml
   LoadAlphaBetaMotorSimplified.xml
+  LoadAlphaBetaTwoMotorOneTransformerTapChanger.xml
   LoadAlphaBetaTwoMotorSimplified.xml
   LoadOneTransformer.xml
   LoadOneTransformerTapChanger.xml

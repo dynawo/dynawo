@@ -1,7 +1,7 @@
 within Dynawo.Electrical.Controls.Machines.Governors.Standard.Steam;
 
 /*
-* Copyright (c) 2025, RTE (http://www.rte-france.com)
+* Copyright (c) 2026, RTE (http://www.rte-france.com)
 * See AUTHORS.txt
 * All rights reserved.
 * This Source Code Form is subject to the terms of the Mozilla Public
@@ -31,8 +31,6 @@ model GovSteam "Speed governor and steam turbine"
   // Input variables
   Modelica.Blocks.Interfaces.RealInput omegaPu(start = SystemBase.omega0Pu) "Angular frequency (base OmegaNom)" annotation(
     Placement(visible = true, transformation(origin = {-232, 80}, extent = {{-12, -12}, {12, 12}}, rotation = 0), iconTransformation(origin = {-120, -60}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
-  Modelica.Blocks.Interfaces.RealInput omegaRefPu(start = SystemBase.omegaRef0Pu) "Reference angular frequency (base OmegaNom)"annotation(
-    Placement(visible = true, transformation(origin = {-232, 40}, extent = {{-12, -12}, {12, 12}}, rotation = 0), iconTransformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealInput PRefPu(start = Pm0Pu) "Reference power in pu (base PNomTurb)" annotation(
     Placement(visible = true, transformation(origin = {-233, 101}, extent = {{-13, -13}, {13, 13}}, rotation = 0), iconTransformation(origin = {-120, 60}, extent = {{-20, -20}, {20, 20}}, rotation = 0)));
 
@@ -74,6 +72,8 @@ model GovSteam "Speed governor and steam turbine"
     Placement(visible = true, transformation(origin = {90, -100}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.Constant const(k = Ivo)  annotation(
     Placement(visible = true, transformation(origin = {-70, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
+  Modelica.Blocks.Sources.Constant omegaRefPu(k = 1)  annotation(
+    Placement(transformation(origin = {-210, 40}, extent = {{-10, -10}, {10, 10}})));
 
   // Initial parameters
   parameter Types.ActivePowerPu Pm0Pu "Start value of mechanical power in pu (base PNomTurb)";
@@ -125,8 +125,8 @@ equation
     Line(points = {{162, -60}, {230, -60}}, color = {0, 0, 127}));
   connect(const.y, product.u2) annotation(
     Line(points = {{-59, -60}, {-40, -60}, {-40, -26}, {-22, -26}}, color = {0, 0, 127}));
-  connect(omegaRefPu, add.u2) annotation(
-    Line(points = {{-232, 40}, {-160, 40}, {-160, 54}, {-142, 54}}, color = {0, 0, 127}));
+  connect(omegaRefPu.y, add.u2) annotation(
+    Line(points = {{-198, 40}, {-158, 40}, {-158, 54}, {-142, 54}}, color = {0, 0, 127}));
 
   annotation(
     Diagram(coordinateSystem(extent = {{-220, -160}, {220, 160}}), graphics = {Rectangle(origin = {89, 50}, lineColor = {92, 53, 102}, pattern = LinePattern.Dash, lineThickness = 1, extent = {{-81, 38}, {81, -38}}), Text(origin = {95, 28}, lineColor = {92, 53, 102}, extent = {{-43, 4}, {43, -4}}, textString = "Control valve opening"), Text(origin = {-129, -40}, extent = {{-25, 6}, {25, -6}}, textString = "High pressure stage"), Text(origin = {-60, -39}, extent = {{-38, 5}, {38, -5}}, textString = "Reheater & medium pressure stage"), Text(origin = {-61, -82}, extent = {{-29, 2}, {29, -2}}, textString = "Intercept valve opening"), Text(origin = {49, -40}, extent = {{-25, 6}, {25, -6}}, textString = "Low pressure stage"), Text(origin = {116, -13}, extent = {{-20, 3}, {20, -3}}, textString = "PmLp"), Text(origin = {114, -95}, extent = {{-20, 3}, {20, -3}}, textString = "PmHp"), Text(origin = {114, -55}, extent = {{-20, 3}, {20, -3}}, textString = "PmMp")}),

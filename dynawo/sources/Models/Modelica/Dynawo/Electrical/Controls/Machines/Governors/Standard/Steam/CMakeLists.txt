@@ -18,6 +18,7 @@ set(MODEL_FILES
   Gast.mandatoryParam
   GovSteam.mo
   GovSteam.extvar
+  GovSteam.mandatoryParam
   GovSteam1.mo
   GovSteam1.extvar
   GovSteam1.mandatoryParam

@@ -1,4 +1,4 @@
-# Copyright (c) 2025, RTE (http://www.rte-france.com)
+# Copyright (c) 2026, RTE (http://www.rte-france.com)
 # See AUTHORS.txt
 # All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
@@ -14,10 +14,6 @@ add_subdirectory(TestCases T)
 set(MODEL_FILES
   package.mo
   package.order
-  FiveBus.mo
-  FiveBusSystem.mo
-  FiveBusSystemOp1.mo
-  FiveBusSystemOperatingPoint1.mo
   )
 
 #

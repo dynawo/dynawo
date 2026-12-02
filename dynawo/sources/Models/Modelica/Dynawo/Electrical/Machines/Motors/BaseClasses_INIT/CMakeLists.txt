@@ -13,6 +13,7 @@ set(MODEL_FILES
   package.mo
   package.order
   BaseMotor_INIT.mo
+  BaseMotorConnect_INIT.mo
   )
 
 #

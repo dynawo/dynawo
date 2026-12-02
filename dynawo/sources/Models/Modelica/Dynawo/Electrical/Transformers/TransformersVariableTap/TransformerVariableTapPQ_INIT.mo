@@ -13,7 +13,15 @@ within Dynawo.Electrical.Transformers.TransformersVariableTap;
 */
 
 model TransformerVariableTapPQ_INIT "Initialization for transformer based on the network voltage, active and reactive power"
-  extends BaseClasses_INIT.BaseTransformerVariableTap_INIT;
+  extends BaseClasses_INIT.BaseTransformerVariableTap_INIT(
+    u20Pu(re(start = Uc20Pu*cos(U1Phase0)), im(start = Uc20Pu*sin(U1Phase0))),
+    U20Pu(start = Uc20Pu),
+    i20Pu(re(start = -(P10Pu*cos(U1Phase0) + Q10Pu*sin(U1Phase0))/U10Pu),
+          im(start = -(P10Pu*sin(U1Phase0) - Q10Pu*cos(U1Phase0))/U10Pu)),
+    terminal20(V(re(start = Uc20Pu*cos(U1Phase0)), im(start = Uc20Pu*sin(U1Phase0))),
+               i(re(start = -(P10Pu*cos(U1Phase0) + Q10Pu*sin(U1Phase0))/U10Pu),
+                 im(start = -(P10Pu*sin(U1Phase0) - Q10Pu*cos(U1Phase0))/U10Pu))),
+    rTfo0Pu(start = 1));
   extends BaseClasses_INIT.BaseTransformerParameters_INIT;
   extends AdditionalIcons.Init;
 

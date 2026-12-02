@@ -16,6 +16,7 @@ set(MODEL_FILES
   package.order
   BaseLoadMotorFifthOrder_INIT.mo
   BaseLoadMotorSimplified_INIT.mo
+  BaseLoadMotorSimplifiedConnect_INIT.mo
   )
 
 #
