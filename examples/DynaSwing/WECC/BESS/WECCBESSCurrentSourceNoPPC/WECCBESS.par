@@ -48,7 +48,7 @@
     <par type="DOUBLE" name="BESS_PMaxREECPu" value="0.9"/>
     <par type="DOUBLE" name="BESS_PMinREECPu" value="0"/>
     <par type="DOUBLE" name="BESS_tpREEC" value="0.03"/>
-    <par type="BOOL" name="BESS_QFlag" value="false"/>
+    <par type="INT" name="BESS_QFlag" value="0"/>
     <par type="BOOL" name="BESS_VFlag" value="true"/>
     <par type="BOOL" name="BESS_PfFlag" value="false"/>
     <par type="BOOL" name="BESS_PQFlag" value="false"/>

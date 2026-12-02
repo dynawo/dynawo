@@ -33,6 +33,12 @@ model REECa "WECC Electrical Control type A"
   Modelica.Blocks.Interfaces.RealOutput POrdPu(start = PConv0Pu) "Active power order in pu (base SNom) (generator convention)" annotation(
     Placement(transformation(origin = {551, -153}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {110, -89}, extent = {{-10, -10}, {10, 10}})));
 
+  Modelica.Blocks.Sources.Constant MaxPID(k = VMaxPu) annotation(
+    Placement(transformation(origin = {-60, 120}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.Constant MinPID(k = VMinPu) annotation(
+    Placement(transformation(origin = {-60, 180}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.RealExpression UFilteredPu3(y = UFilteredPu) annotation(
+    Placement(transformation(origin = {190, 70}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Sources.RealExpression UFilteredPu5(y = UFilteredPu) annotation(
     Placement(visible = true, transformation(origin = {249, 2}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.RealExpression IqMax(y = currentLimitsCalculation1.iqMaxPu) annotation(
@@ -77,6 +83,8 @@ equation
     Line(points = {{-64, -70}, {53, -70}}, color = {0, 0, 127}));
   connect(PFlagConst.y, switch3.u2) annotation(
     Line(points = {{-164, -71}, {-87, -71}, {-87, -70}}, color = {255, 0, 255}));
+  connect(UFilteredPu3.y, varLimPIDFreeze.u_m) annotation(
+    Line(points = {{190, 81}, {190, 90}, {180, 90}, {180, 100}}, color = {0, 0, 127}));
   connect(UFilteredPu5.y, IpmaxFromUPu.u) annotation(
     Line(points = {{260, 2}, {263, 2}, {263, 22}, {267, 22}}, color = {0, 0, 127}));
   connect(UFilteredPu5.y, IqmaxFromUPu.u) annotation(
@@ -129,6 +137,16 @@ equation
     Line(points = {{151, 90}, {157, 90}, {157, 106}, {168, 106}}, color = {0, 0, 127}));
   connect(IqMax.y, varLimPIDFreeze.yMax) annotation(
     Line(points = {{151, 130}, {156, 130}, {156, 118}, {168, 118}}, color = {0, 0, 127}));
+  connect(UPu, voltageCheck.UPu) annotation(
+    Line(points = {{-270, 270}, {129, 270}}, color = {0, 0, 127}));
+  connect(MaxPID.y, limPIDFreeze.yMax) annotation(
+    Line(points = {{-49, 120}, {-40, 120}, {-40, 144}, {-32, 144}}, color = {0, 0, 127}));
+  connect(MinPID.y, limPIDFreeze.yMin) annotation(
+    Line(points = {{-49, 180}, {-40, 180}, {-40, 156}, {-32, 156}}, color = {0, 0, 127}));
+  connect(add1.y, variableLimiter.u) annotation(
+    Line(points = {{341, 110}, {498, 110}}, color = {0, 0, 127}));
+  connect(limiter3.y, division1.u1) annotation(
+    Line(points = {{141, -70}, {160, -70}, {160, -114}, {169, -114}}, color = {0, 0, 127}));
 
   annotation(
     preferredView = "diagram",

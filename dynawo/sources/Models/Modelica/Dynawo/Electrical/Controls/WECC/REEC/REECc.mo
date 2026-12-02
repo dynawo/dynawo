@@ -30,6 +30,12 @@ model REECc "WECC Electrical Control type C"
   Modelica.Blocks.Interfaces.RealOutput iqMinPu(start = - IMaxPu) "q-axis minimum current in pu (base UNom, SNom)" annotation(
     Placement(visible = true, transformation(origin = {550, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
+  Modelica.Blocks.Sources.Constant MaxPID(k = VMaxPu) annotation(
+    Placement(transformation(origin = {-60, 120}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.Constant MinPID(k = VMinPu) annotation(
+    Placement(transformation(origin = {-60, 180}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Sources.RealExpression UFilteredPu3(y = UFilteredPu) annotation(
+    Placement(transformation(origin = {190, 70}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Modelica.Blocks.Sources.RealExpression IqMax(y = currentLimitsCalculation1.iqMaxPu) annotation(
     Placement(visible = true, transformation(origin = {130, 130}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.RealExpression IqMin(y = currentLimitsCalculation1.iqMinPu) annotation(
@@ -65,6 +71,8 @@ equation
     Line(points = {{141, 130}, {156, 130}, {156, 118}, {168, 118}}, color = {0, 0, 127}));
   connect(IqMin.y, varLimPIDFreeze.yMin) annotation(
     Line(points = {{141, 90}, {157, 90}, {157, 106}, {168, 106}}, color = {0, 0, 127}));
+  connect(UFilteredPu3.y, varLimPIDFreeze.u_m) annotation(
+    Line(points = {{190, 81}, {190, 90}, {180, 90}, {180, 100}}, color = {0, 0, 127}));
   connect(UFilteredPu5.y, IqmaxFromUPu.u) annotation(
     Line(points = {{260, 2}, {263, 2}, {263, -18}, {267, -18}}, color = {0, 0, 127}));
   connect(IqmaxFromUPu.y[1], currentLimitsCalculation1.iqVdlPu) annotation(
@@ -115,8 +123,18 @@ equation
     Line(points = {{411, -3}, {480, -3}, {480, -10}, {550, -10}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
   connect(currentLimitsCalculation1.iqMinPu, iqMinPu) annotation(
     Line(points = {{411, -7}, {470, -7}, {470, -30}, {550, -30}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
+  connect(UPu, voltageCheck.UPu) annotation(
+    Line(points = {{-270, 270}, {129, 270}}, color = {0, 0, 127}));
+  connect(MaxPID.y, limPIDFreeze.yMax) annotation(
+    Line(points = {{-49, 120}, {-40, 120}, {-40, 144}, {-32, 144}}, color = {0, 0, 127}));
+  connect(MinPID.y, limPIDFreeze.yMin) annotation(
+    Line(points = {{-49, 180}, {-40, 180}, {-40, 156}, {-32, 156}}, color = {0, 0, 127}));
+  connect(add1.y, variableLimiter.u) annotation(
+    Line(points = {{341, 110}, {498, 110}}, color = {0, 0, 127}));
+  connect(limiter3.y, division1.u1) annotation(
+    Line(points = {{141, -70}, {160, -70}, {160, -114}, {169, -114}}, color = {0, 0, 127}));
 
   annotation(
-  preferredView = "diagram",
+    preferredView = "diagram",
     Icon(graphics = {Text(origin = {-19, 11}, extent = {{-45, 23}, {84, -40}}, textString = "REEC C"), Text(origin = {-16, 134}, extent = {{-13, 4}, {21, -5}}, textString = "PAuxPu"), Text(origin = {-87, 127}, extent = {{-14, 9}, {21, -14}}, textString = "ipMaxPu"), Text(origin = {48, 128}, extent = {{-12, 8}, {19, -12}}, textString = "iqMaxPu"), Text(origin = {-47, 128}, extent = {{-15, 9}, {23, -15}}, textString = "ipMinPu"), Text(origin = {81, 129}, extent = {{-12, 9}, {19, -15}}, textString = "iqMinPu")}));
 end REECc;
