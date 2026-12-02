@@ -289,6 +289,24 @@ TEST(SimulationTest, testSolverSIMTestAlpha) {
   solver->printEnd();
 }
 
+TEST(SimulationTest, testSolverSIMStopsAtTAim) {
+  const double tStart = 0.;
+  const double tStop = 5.;
+  std::pair<SolverFactory::SolverPtr, std::shared_ptr<Model> > p = initSolverAndModelWithDyd("jobs/solverTestAlpha.dyd", tStart, tStop);
+  const SolverFactory::SolverPtr& solver = p.first;
+  solver->calculateIC(tStop);
+
+  // hMax = 1 but the step must not go past tAim (e.g. the coupling time step in interactive mode)
+  double tCurrent = tStart;
+  solver->solve(0.25, tCurrent);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tCurrent, 0.25);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(solver->getCurrentY()[0], -1.75);
+
+  solver->solve(0.5, tCurrent);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tCurrent, 0.5);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(solver->getCurrentY()[0], -1.5);
+}
+
 TEST(SimulationTest, testSolverSIMTestBeta) {
   const double tStart = 0.;
   const double tStop = 5.;

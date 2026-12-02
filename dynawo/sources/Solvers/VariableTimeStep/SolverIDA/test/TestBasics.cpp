@@ -268,6 +268,23 @@ TEST(SimulationTest, testSolverIDATestAlpha) {
   solver->printEnd();
 }
 
+TEST(SimulationTest, testSolverIDAStopsAtTAim) {
+  const double tStart = 0.;
+  const double tStop = 5.;
+  std::pair<SolverFactory::SolverPtr, std::shared_ptr<Model> > p = initSolverAndModelWithDyd("jobs/solverTestAlpha.dyd", tStart, tStop);
+  const SolverFactory::SolverPtr& solver = p.first;
+  solver->calculateIC(tStop);
+
+  double tCurrent = tStart;
+  solver->solve(tStop, tCurrent);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tCurrent, 1.);
+
+  // The step must not go past tAim (e.g. the coupling time step in interactive mode)
+  solver->solve(1.5, tCurrent);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tCurrent, 1.5);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(solver->getCurrentY()[0], -0.5);
+}
+
 TEST(SimulationTest, testSolverIDAAlternativeStrategiesOnDivergenceNoOp) {
   // Activating activateAlternativeStrategiesOnDivergence/activateTimeScaledURound on a model that never
   // diverges must not change the nominal simulation results: the parameters should be read without error

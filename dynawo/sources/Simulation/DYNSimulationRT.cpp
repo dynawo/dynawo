@@ -23,6 +23,7 @@
 #include <map>
 #include <fstream>
 #include <thread>
+#include <algorithm>
 
 #include <libzip/ZipOutputStream.h>
 #include <libzip/ZipInputStream.h>
@@ -313,7 +314,9 @@ SimulationRT::simulate() {
     double constraintsMinTime = -1;   // Time from which constraints should be exported
 
     while (!end() && !clock_->getStopMessageReceived() && !SignalHandler::gotExitSignal()) {
-      solver_->solve(tStop_, tCurrent_);
+      // Do not step past the next coupling time, so that values are published and actions applied at each coupling time step
+      const double tAim = couplingTimeStep_ > 0 ? std::min(tStop_, nextOutputT) : tStop_;
+      solver_->solve(tAim, tCurrent_);
       solver_->printSolve();
 
       BitMask solverState = solver_->getState();
