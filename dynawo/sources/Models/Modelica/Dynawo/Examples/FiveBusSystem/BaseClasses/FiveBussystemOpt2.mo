@@ -13,7 +13,7 @@ within Dynawo.Examples.FiveBusSystem.BaseClasses;
 */
 
 partial model FiveBussystemOpt2
-extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P0Gen2Pu, gen.Q0Pu = Q0Gen2Pu, gen.U0Pu = U0Gen2Pu, gen.UPhase0 = UPhase0Gen2, grid.UPhase = UPhaseGrid2, grid.UPu = UGrid2Pu);
+extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P0Gen2Pu, gen.Q0Pu = Q0Gen2Pu, gen.U0Pu = U0Gen2Pu, gen.UPhase0 = UPhase0Gen2, infiniteBusWithVariations.UPhase = UPhaseGrid2, infiniteBusWithVariations.UPu = UGrid2Pu);
 
   // Operating point 2 : TO DO
   parameter Types.PerUnit P0Gen2Pu = -4.5;
@@ -32,11 +32,11 @@ extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P
   parameter Types.Angle UPhaseGrid2 = 0;
 
   // Load
-  Dynawo.Electrical.Loads.LoadAlphaBetaTwoMotorSimplified_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu, P0Pu = P0Load2Pu, Q0Pu = Q0Load2Pu, U0Pu = U0Load2Pu, UPhase0 = UPhase0Load2);
-
+  //Dynawo.Electrical.Loads.LoadAlphaBetaMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu, P0Pu = P0Load2Pu, Q0Pu = Q0Load2Pu, U0Pu = U0Load2Pu, UPhase0 = UPhase0Load2);
+  Dynawo.Electrical.Loads.LoadAlphaBetaMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu);
   // Tap changer transformer initialization model
-  Dynawo.Electrical.Transformers.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
-
+  //Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
+  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapPQControlled_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, UDeadBand = 0.01, UTarget = 1.0038, regulating0 = true);
 
 initial algorithm
   load.ir0Pu[1].re := load_INIT.ir0Pu[1].re;
@@ -72,12 +72,12 @@ initial algorithm
   load.s0Pu.im := load_INIT.s0Pu.im;
   tfo.i10Pu.re := tfo_INIT.i10Pu.re;
   tfo.i10Pu.im := tfo_INIT.i10Pu.im;
-  tfo.i20Pu.re := tfo_INIT.i20Pu.re;
-  tfo.i20Pu.im := tfo_INIT.i20Pu.im;
+  //tfo.i20Pu.re := tfo_INIT.i20Pu.re;
+  //tfo.i20Pu.im := tfo_INIT.i20Pu.im;
   tfo.u10Pu.re := tfo_INIT.u10Pu.re;
   tfo.u10Pu.im := tfo_INIT.u10Pu.im;
-  tfo.u20Pu.re := tfo_INIT.u20Pu.re;
-  tfo.u20Pu.im := tfo_INIT.u20Pu.im;
+  //tfo.u20Pu.re := tfo_INIT.u20Pu.re;
+  //tfo.u20Pu.im := tfo_INIT.u20Pu.im;
   tfo.P10Pu := tfo_INIT.P10Pu;
   tfo.P10Pu := tfo_INIT.Q10Pu;
   tfo.U10Pu := tfo_INIT.U10Pu;
@@ -85,42 +85,43 @@ initial algorithm
 //tfo.rTfo0Pu := tfo_INIT.rTfo0Pu;
 
 equation
+connect(tfo_INIT.terminal20, load_INIT.terminal0);
   // Lines
-  line1_3.switchOffSignal1.value = false;
-  line1_3.switchOffSignal2.value = false;
-  line1_3b.switchOffSignal1.value = false;
-  line1_3b.switchOffSignal2.value = false;
-  line3_4.switchOffSignal1.value = false;
-  line3_4.switchOffSignal2.value = false;
-  line3_4b.switchOffSignal1.value = false;
-  line3_4b.switchOffSignal2.value = false;
+  line1_3.switchOffSignal1 = false;
+  line1_3.switchOffSignal2 = false;
+  line1_3b.switchOffSignal1 = false;
+  line1_3b.switchOffSignal2 = false;
+  line3_4.switchOffSignal1 = false;
+  line3_4.switchOffSignal2 = false;
+  line3_4b.switchOffSignal1 = false;
+  line3_4b.switchOffSignal2 = false;
 
   // Tap Changer Automaton
-  tap_changer.switchOffSignal1.value = false;
-  tap_changer.switchOffSignal2.value = false;
+  //tap_changer.switchOffSignal1 = false;
+  //tap_changer.switchOffSignal2 = false;
 
   // Tap Changer Transformer
-  tfo.switchOffSignal1.value = false;
-  tfo.switchOffSignal2.value = false;
-  tap_changer.locked = if time < 1e-6 then true else false;
+  tfo.switchOffSignal1 = false;
+  tfo.switchOffSignal2 = false;
+  tfo.locked = if time < 1e-6 then true else false;
 
   // Load
-  load.switchOffSignal1.value = false;
-  load.switchOffSignal2.value = false;
+  load.switchOffSignal1 = false;
+  load.switchOffSignal2 = false;
   load.PRefPu = 1.5;
   load.QRefPu = 0.3;
   load.deltaP = 0;
   load.deltaQ = 0;
-  load.omegaRefPu = Omega0Pu.setPoint;
+  //load.omegaRefPu = Omega0Pu.setPoint;
 
   // Generator and regulations
-  gen.switchOffSignal1.value = false;
-  gen.switchOffSignal2.value = false;
-  gen.switchOffSignal3.value = false;
-  gen.omegaRefPu = Omega0Pu.setPoint;
+  gen.switchOffSignal1 = false;
+  gen.switchOffSignal2 = false;
+  gen.switchOffSignal3 = false;
+  //gen.omegaRefPu = Omega0Pu.setPoint;
 
   // Generator Transformer
-  generatorTransformer.switchOffSignal1.value = false;
-  generatorTransformer.switchOffSignal2.value = false;
+  generatorTransformer.switchOffSignal1 = false;
+  generatorTransformer.switchOffSignal2 = false;
 
 end FiveBussystemOpt2;

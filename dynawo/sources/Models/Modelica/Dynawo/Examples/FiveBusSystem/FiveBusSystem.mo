@@ -74,9 +74,9 @@ model FiveBusSystem "Five-bus system"
     Placement(visible = true, transformation(origin = {10, 40}, extent = {{-16, -16}, {16, 16}}, rotation = 0)));
 
   // Tap Changer Transformer
-  Dynawo.Electrical.Transformers.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false))) annotation(
+  Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false))) annotation(
     Placement(visible = true, transformation(origin = {-36, 20}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
-  Dynawo.Electrical.Transformers.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = 1.52, Q10Pu = 0.5, U10Pu = 1.0154, U1Phase0 = 0.1204, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
+  Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = 1.52, Q10Pu = 0.5, U10Pu = 1.0154, U1Phase0 = 0.1204, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
   Dynawo.Electrical.Controls.Transformers.TapChanger tap_changer(regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.00, U0 = 1.00, tap0 = 14, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true);
 
   // Load
@@ -97,7 +97,7 @@ model FiveBusSystem "Five-bus system"
     Placement(visible = true, transformation(origin = {-36, -54}, extent = {{-14, -14}, {14, 14}}, rotation = 0)));
 
   // Generator transformer
-  Dynawo.Electrical.Transformers.TransformerFixedRatio generatorTransformer(BPu = 0, GPu = 0, RPu = 0, XPu = XPuTfo * SystemBase.SnRef / SNomTfo, rTfoPu = U2NomTfo / U2BaseTfo / (U1NomTfo / U1BaseTfo)) annotation(
+  Dynawo.Electrical.Transformers.TransformersFixedTap.TransformerFixedRatio generatorTransformer(BPu = 0, GPu = 0, RPu = 0, XPu = XPuTfo * SystemBase.SnRef / SNomTfo, rTfoPu = U2NomTfo / U2BaseTfo / (U1NomTfo / U1BaseTfo)) annotation(
     Placement(visible = true, transformation(origin = {80, 50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Generator
@@ -222,34 +222,34 @@ equation
   // Case 4
   // Lines
   // Disconnecting line 1_3
-  line1_3.switchOffSignal1.value = false;
-  line1_3.switchOffSignal2.value = false;
+  line1_3.switchOffSignal1 = false;
+  line1_3.switchOffSignal2 = false;
   //if time < faultEnd then false else true;
 
   // Lines
-  line1_3b.switchOffSignal1.value = false;
-  line1_3b.switchOffSignal2.value = false;
-  line3_4.switchOffSignal1.value = false;
-  line3_4.switchOffSignal2.value = false;
-  line3_4b.switchOffSignal1.value = false;
-  line3_4b.switchOffSignal2.value = false;
+  line1_3b.switchOffSignal1 = false;
+  line1_3b.switchOffSignal2 = false;
+  line3_4.switchOffSignal1 = false;
+  line3_4.switchOffSignal2 = false;
+  line3_4b.switchOffSignal1 = false;
+  line3_4b.switchOffSignal2 = false;
 
   // Tap Changer Automaton
-  tap_changer.switchOffSignal1.value = false;
-  tap_changer.switchOffSignal2.value = false;
+  tap_changer.switchOffSignal1 = false;
+  tap_changer.switchOffSignal2 = false;
   connect(tap_changer.UMonitored, load.UPu);
 
   // Tap Changer Transformer
-  tfo.switchOffSignal1.value = false;
-  tfo.switchOffSignal2.value = false;
+  tfo.switchOffSignal1 = false;
+  tfo.switchOffSignal2 = false;
   tap_changer.locked = if time < 1e-6 then true else false;
-  when tap_changer.tap.value <> pre(tap_changer.tap.value) then
-    tfo.tap.value = tap_changer.tap.value;
+  when tap_changer.tap <> pre(tap_changer.tap) then
+    tfo.tap = tap_changer.tap;
   end when;
 
   // Load
-  load.switchOffSignal1.value = false;
-  load.switchOffSignal2.value = false;
+  load.switchOffSignal1 = false;
+  load.switchOffSignal2 = false;
   load.PRefPu = 1.5;
   load.QRefPu = 0.3;
   load.deltaP = 0;
@@ -257,27 +257,27 @@ equation
   load.omegaRefPu = Omega0Pu.setPoint;
 
   // Generator and regulations
-  gen.switchOffSignal1.value = false;
-  gen.switchOffSignal2.value = false;
-  gen.switchOffSignal3.value = false;
+  gen.switchOffSignal1 = false;
+  gen.switchOffSignal2 = false;
+  gen.switchOffSignal3 = false;
   gen.omegaRefPu = Omega0Pu.setPoint;
-  //gen.PmPu.value = govSteam.PmPu;
-  //gen.omegaPu.value = govSteam.omegaPu;
-  //gen.efdPu.value = voltageRegulatorPssOel.EfdPu;
-  //gen.omegaPu.value = voltageRegulatorPssOel.omegaPu;
-  //gen.IRotorPu.value = voltageRegulatorPssOel.ifPu;
-  //gen.UStatorPu.value = voltageRegulatorPssOel.UsPu;
+  //gen.PmPu = govSteam.PmPu;
+  //gen.omegaPu = govSteam.omegaPu;
+  //gen.efdPu = voltageRegulatorPssOel.EfdPu;
+  //gen.omegaPu = voltageRegulatorPssOel.omegaPu;
+  //gen.IRotorPu = voltageRegulatorPssOel.ifPu;
+  //gen.UStatorPu = voltageRegulatorPssOel.UsPu;
 
   // Generator Transformer
-  generatorTransformer.switchOffSignal1.value = false;
-  generatorTransformer.switchOffSignal2.value = false;
+  generatorTransformer.switchOffSignal1 = false;
+  generatorTransformer.switchOffSignal2 = false;
 
   // Plot
   /*uBus1 = bus_1.UPu;
   uBus2 = bus_2.UPu;
   uBus3 = bus_3.UPu;
   uBus4 = bus_4.UPu;
-  uBus5 = gen.UStatorPu.value;
+  uBus5 = gen.UStatorPu;
   phaseBus1 = bus_1.UPhase * 360 / (2 * Modelica.Constants.pi);
   phaseBus2 = bus_2.UPhase * 360 / (2 * Modelica.Constants.pi);
   phaseBus3 = bus_3.UPhase * 360 / (2 * Modelica.Constants.pi);
