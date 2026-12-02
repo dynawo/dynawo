@@ -111,7 +111,7 @@ model FiveBusSystemOp1 "Five-bus system operating point 1"
   parameter Real faultEnd = faultBegin + faultDuration;
   Dynawo.Electrical.Events.NodeFault nodeFault(RPu = 0.0, XPu = 0.001, tBegin = faultBegin, tEnd = faultEnd);
   // Plot
-  Dynawo.Types.VoltageModulePu uBus1;
+  /*Dynawo.Types.VoltageModulePu uBus1;
   Dynawo.Types.VoltageModulePu uBus2;
   Dynawo.Types.VoltageModulePu uBus3;
   Dynawo.Types.VoltageModulePu uBus4;
@@ -131,14 +131,14 @@ model FiveBusSystemOp1 "Five-bus system operating point 1"
   Dynawo.Types.ReactivePower QBus43;
   Dynawo.Types.ReactivePower QBusLoad;
   Dynawo.Types.ReactivePower QBusGen;
+  */
   Modelica.Blocks.Sources.Constant PRef(k = gen.Pm0Pu) annotation(
     Placement(visible = true, transformation(origin = {170, -70}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
-  Modelica.Blocks.Sources.Constant omegaRef0Pu(k = SystemBase.omegaRef0Pu) annotation(
-    Placement(visible = true, transformation(origin = {170, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
   Dynawo.Electrical.Controls.Machines.Governors.Standard.Steam.GovSteam govSteam(FHp = 0.4, FMp = 0.3, Ivo = 1, PNomTurb = 460, Pm0Pu = gen.Pm0Pu, Sigma = 0.04, ZMaxPu = 1, ZMinPu = 0, dZMaxPu = 0.05, dZMinPu = -0.05, tHp = 0.3, tLp = 0.3, tMeas = 0.1, tR = 5, tSm = 0.4) annotation(
     Placement(visible = true, transformation(origin = {110, -50}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
   Dynawo.Electrical.Buses.Bus bus_3(UNom = 225) annotation(
     Placement(visible = true, transformation(origin = {-40, 60}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+
 initial algorithm
 //grid.iTerminal0Pu.re := grid_INIT.iTerminal0Pu.re;
 //grid.iTerminal0Pu.im := grid_INIT.iTerminal0Pu.im;
@@ -196,6 +196,8 @@ equation
 //grid.UPu = 1.02;
   grid.UPu = disturbance3_1.y + disturbance3_2.y;
   connect(nodeFault.terminal, bus_3.terminal);
+  nodeFault.switchOffSignal1 = false;
+  nodeFault.switchOffSignal2 = false;
 // Lines
 // Disconnecting line 1_3
   line1_3.switchOffSignal1 = false;
@@ -241,7 +243,7 @@ equation
   generatorTransformer.switchOffSignal1 = false;
   generatorTransformer.switchOffSignal2 = false;
 // Plot
-  uBus1 = bus_1.UPu;
+  /*uBus1 = bus_1.UPu;
   uBus2 = bus_2.UPu;
   uBus3 = bus_3.UPu;
   uBus4 = bus_4.UPu;
@@ -261,6 +263,7 @@ equation
   QBus43 = line3_4.Q2Pu * Dynawo.Electrical.SystemBase.SnRef;
   QBusGen = gen.sStatorPu.im * Dynawo.Electrical.SystemBase.SnRef;
   QBusLoad = load.QPu * Dynawo.Electrical.SystemBase.SnRef;
+  */
   connect(load.terminal, bus_2.terminal) annotation(
     Line(points = {{-40, -70}, {-40, -40}}, color = {0, 0, 255}));
   connect(generatorTransformer.terminal2, bus_5.terminal) annotation(
@@ -269,21 +272,19 @@ equation
     Line(points = {{80, 60}, {60, 60}}, color = {0, 0, 255}));
   connect(gen.terminal, bus_5.terminal) annotation(
     Line(points = {{80, -20}, {80, 20}}, color = {0, 0, 255}));
-  connect(voltageRegulatorPssOel.EfdPu, gen.efdPu_in) annotation(
+  connect(voltageRegulatorPssOel.EfdPu, gen.efdPu) annotation(
     Line(points = {{61, -50}, {73, -50}, {73, -28}}, color = {0, 0, 127}));
   connect(PRef.y, govSteam.PRefPu) annotation(
     Line(points = {{159, -70}, {139.5, -70}, {139.5, -56}, {122, -56}}, color = {0, 0, 127}));
-  connect(omegaRef0Pu.y, govSteam.omegaRefPu) annotation(
-    Line(points = {{159, -30}, {140.5, -30}, {140.5, -50}, {122, -50}}, color = {0, 0, 127}));
-  connect(govSteam.PmPu, gen.PmPu_in) annotation(
+  connect(govSteam.PmPu, gen.PmPu) annotation(
     Line(points = {{99, -50}, {86, -50}, {86, -28}}, color = {0, 0, 127}));
-  connect(gen.UsPu_out, voltageRegulatorPssOel.UsPu) annotation(
+  connect(gen.UStatorPu, voltageRegulatorPssOel.UsPu) annotation(
     Line(points = {{89, -11}, {21, -11}, {21, -49}, {37, -49}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.IRotorPu_out, voltageRegulatorPssOel.ifPu) annotation(
+  connect(gen.IRotorPu, voltageRegulatorPssOel.ifPu) annotation(
     Line(points = {{84, -11}, {84, -9}, {14, -9}, {14, -57}, {38, -57}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.omegaPu_out, voltageRegulatorPssOel.omegaPu) annotation(
+  connect(gen.omegaPu, voltageRegulatorPssOel.omegaPu) annotation(
     Line(points = {{89, -23}, {27, -23}, {27, -45}, {37, -45}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
-  connect(gen.omegaPu_out, govSteam.omegaPu) annotation(
+  connect(gen.omegaPu, govSteam.omegaPu) annotation(
     Line(points = {{89, -23}, {133, -23}, {133, -45}, {121, -45}}, color = {0, 0, 127}));
   connect(line3_4.terminal2, bus_4.terminal) annotation(
     Line(points = {{20, 80}, {40, 80}, {40, 60}, {60, 60}}, color = {0, 0, 255}));
@@ -307,6 +308,7 @@ equation
     Line(points = {{-100, 40}, {-120, 40}, {-120, 60}, {-140, 60}}, color = {0, 0, 255}));
   connect(tfo.terminal2, bus_2.terminal) annotation(
     Line(points = {{-40, 0}, {-40, -40}}, color = {0, 0, 255}));
+
   annotation(
     preferredView = "diagram",
     experiment(StartTime = 0, StopTime = 120, Tolerance = 1e-06),

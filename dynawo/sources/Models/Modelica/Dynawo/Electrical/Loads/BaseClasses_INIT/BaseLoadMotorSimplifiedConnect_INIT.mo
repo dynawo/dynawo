@@ -34,7 +34,7 @@ model BaseLoadMotorSimplifiedConnect_INIT "Base initialization model for loads i
   Types.AngularVelocityPu omegaR0Pu[NbMotors] "Start value of the angular velocity of the motor in pu (base omegaNom)";
   Types.ComplexApparentPowerPu motors0Pu[NbMotors] "Start value of complex apparent power in pu (base SnRef) (receptor convention)";
   Types.ComplexCurrentPu motori0Pu[NbMotors] "Start value of complex current at load terminal in pu (base UNom, SnRef) (receptor convention)";
-  Electrical.Machines.Motors.SimplifiedMotor_INIT motors_INIT[NbMotors](SNom = SNom, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu, P0Pu = ActiveMotorShare*P0Pu, each U0Pu = U0Pu, each UPhase0 = UPhase0);
+  Electrical.Machines.Motors.SimplifiedMotorConnect_INIT motors_INIT[NbMotors](SNom = SNom, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu, P0Pu = ActiveMotorShare*P0Pu, each U0Pu = U0Pu, each UPhase0 = UPhase0);
 equation
   PLoad0Pu = (1 - sum(ActiveMotorShare))*P0Pu;
   QLoad0Pu = Q0Pu - sum(motors_INIT.s0Pu.im);

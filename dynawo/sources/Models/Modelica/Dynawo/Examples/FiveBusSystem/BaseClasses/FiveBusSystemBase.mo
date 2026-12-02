@@ -1,7 +1,7 @@
 within Dynawo.Examples.FiveBusSystem.BaseClasses;
 
 /*
-* Copyright (c) 2025, RTE (http://www.rte-france.com)
+* Copyright (c) 2026, RTE (http://www.rte-france.com)
 * See AUTHORS.txt
 * All rights reserved.
 * This Source Code Form is subject to the terms of the Mozilla Public
@@ -88,8 +88,6 @@ partial model FiveBusSystemBase "Five-bus system base class"
 
   Modelica.Blocks.Sources.Constant PRef(k = gen.Pm0Pu) annotation(
     Placement(visible = true, transformation(origin = {170, -70}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
-  Modelica.Blocks.Sources.Constant omegaRef0Pu(k = SystemBase.omegaRef0Pu) annotation(
-    Placement(visible = true, transformation(origin = {170, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
 
   // Governor
   Dynawo.Electrical.Controls.Machines.Governors.Standard.Steam.GovSteam govSteam(FHp = 0.4, FMp = 0.3, Ivo = 1, PNomTurb = 460, Pm0Pu = gen.Pm0Pu, Sigma = 0.04, ZMaxPu = 1, ZMinPu = 0, dZMaxPu = 0.05, dZMinPu = -0.05, tHp = 0.3, tLp = 0.3, tMeas = 0.1, tR = 5, tSm = 0.4) annotation(
@@ -163,8 +161,6 @@ equation
     Line(points = {{61, -50}, {73, -50}, {73, -28}}, color = {0, 0, 127}));
   connect(PRef.y, govSteam.PRefPu) annotation(
     Line(points = {{159, -70}, {139.5, -70}, {139.5, -56}, {122, -56}}, color = {0, 0, 127}));
-  connect(omegaRef0Pu.y, govSteam.omegaRefPu) annotation(
-    Line(points = {{159, -30}, {140.5, -30}, {140.5, -50}, {122, -50}}, color = {0, 0, 127}));
   connect(govSteam.PmPu, gen.PmPu) annotation(
     Line(points = {{99, -50}, {86, -50}, {86, -28}}, color = {0, 0, 127}));
   connect(gen.UStatorPu, voltageRegulatorPssOel.UsPu) annotation(
