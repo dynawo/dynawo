@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Copyright (c) 2015-2020, RTE (http://www.rte-france.com)
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
     See AUTHORS.txt
     All rights reserved.
     This Source Code Form is subject to the terms of the Mozilla Public
@@ -12,9 +12,9 @@
     simulation tools for power systems.
 -->
 <curvesInput xmlns="http://www.rte-france.com/dynawo">
-  <curve model="example1event" variable="example1event_x1"/>
-  <curve model="example1event" variable="example1event_x2"/>
-  <curve model="example1event" variable="example1event_x3"/>
-  <curve model="example1event" variable="example1event_x4"/>
-  <curve model="example1event" variable="example1event_v2"/>
+  <curve model="Model" variable="example1event_x1"/>
+  <curve model="Model" variable="example1event_x2"/>
+  <curve model="Model" variable="example1event_x3"/>
+  <curve model="Model" variable="example1event_x4"/>
+  <curve model="Model" variable="example1event_v2"/>
 </curvesInput>

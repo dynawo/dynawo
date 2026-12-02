@@ -12,8 +12,8 @@
     simulation tools for power systems.
 -->
 <curvesInput xmlns="http://www.rte-france.com/dynawo">
-  <curve model="example1" variable="example1_x1"/>
-  <curve model="example1" variable="example1_x2"/>
-  <curve model="example1" variable="example1_x3"/>
-  <curve model="example1" variable="example1_x4"/>
+  <curve model="Model" variable="example1_x1"/>
+  <curve model="Model" variable="example1_x2"/>
+  <curve model="Model" variable="example1_x3"/>
+  <curve model="Model" variable="example1_x4"/>
 </curvesInput>

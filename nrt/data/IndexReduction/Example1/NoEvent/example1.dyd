@@ -12,5 +12,7 @@
     simulation tools for power systems.
 -->
 <dyn:dynamicModelsArchitecture xmlns:dyn="http://www.rte-france.com/dynawo">
-  <dyn:blackBoxModel id="example1" lib="Example1"/>
+  <dyn:modelicaModel id="Model">
+    <dyn:unitDynamicModel id="example1" name="Example1" moFile="Example1.mo"/>
+  </dyn:modelicaModel>
 </dyn:dynamicModelsArchitecture>

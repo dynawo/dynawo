@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!--
-    Copyright (c) 2015-2020, RTE (http://www.rte-france.com)
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
     See AUTHORS.txt
     All rights reserved.
     This Source Code Form is subject to the terms of the Mozilla Public
@@ -12,5 +12,7 @@
     simulation tools for power systems.
 -->
 <dyn:dynamicModelsArchitecture xmlns:dyn="http://www.rte-france.com/dynawo">
-  <dyn:blackBoxModel id="testindex" lib="TestIndex"/>
+   <dyn:modelicaModel id="Model">
+       <dyn:unitDynamicModel id="testindex" name="TestIndex" moFile="TestIndex.mo"/>
+  </dyn:modelicaModel>
 </dyn:dynamicModelsArchitecture>

@@ -51,8 +51,6 @@ set(MODELICA_PREASSEMBLED_MODELS
   EventSetPointBoolean.xml
   EventSetPointReal.xml
   EventSetPointDoubleReal.xml
-  Example1.xml
-  Example1Event.xml
   GeneratorAlphaBeta.xml
   GeneratorPQ.xml
   GeneratorPQPropSignalN.xml
@@ -276,7 +274,6 @@ set(MODELICA_PREASSEMBLED_MODELS
   TapChangerBlockingAutomaton3.xml
   TapChangerBlockingAutomaton4.xml
   TapChangerBlockingAutomaton5.xml
-  TestIndex.xml
   TransformerFixedRatio.xml
   TransformerFixedRatioAndPhase.xml
   TransformerPhaseTapChanger.xml

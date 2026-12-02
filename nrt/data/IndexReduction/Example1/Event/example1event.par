@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!--
-    Copyright (c) 2015-2020, RTE (http://www.rte-france.com)
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
     See AUTHORS.txt
     All rights reserved.
     This Source Code Form is subject to the terms of the Mozilla Public
@@ -13,9 +13,9 @@
 -->
 <parametersSet xmlns="http://www.rte-france.com/dynawo">
   <set id="system">
-    <par type="DOUBLE" name="example1event_k" value="2"/>
-    <par type="DOUBLE" name="example1event_tEvent" value="0.5"/>
-    <par type="DOUBLE" name="example1event_uStepPu" value="5.0"/>
+    <par type="DOUBLE" name="k" value="2"/>
+    <par type="DOUBLE" name="tEvent" value="0.5"/>
+    <par type="DOUBLE" name="uStepPu" value="5.0"/>
   </set>
   <!-- IDA order 1 solver-->
   <set id="1">
