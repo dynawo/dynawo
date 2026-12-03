@@ -467,10 +467,30 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
     static const char* checkSymbolicJt = std::getenv("DYN_CHECK_SYMBOLIC_JT");
     const bool compareWithSymbolicJt = checkSymbolicJt != nullptr
         && (std::string(checkSymbolicJt).empty() || std::string(checkSymbolicJt) == "all" || name().find(checkSymbolicJt) != std::string::npos);
-    // the generated evalJtTerm reads the calculated variables through the cache (getCalculatedVar)
-    if (compareWithSymbolicJt && !calculatedVarsUpToDate_) {
-      evalCalculatedVars();
-      calculatedVarsUpToDate_ = true;
+    // symbolic Jacobian, column by column: symbolicJt[i + j * sizeF()] = dF[i]/dY[j]
+    std::vector<double> symbolicJt;
+    if (compareWithSymbolicJt) {
+      // the generated evalJacobianColumn reads the calculated variables through the cache (getCalculatedVar)
+      if (!calculatedVarsUpToDate_) {
+        evalCalculatedVars();
+        calculatedVarsUpToDate_ = true;
+      }
+      if (symbolicJacobianStructure_.empty())
+        modelModelica()->getJacobianStructure(symbolicJacobianStructure_);
+      const std::size_t nbF = sizeF();
+      symbolicJt.assign(nbF * sizeY(), 0.);
+      std::vector<double> column(nbF);
+      std::vector<double> columnWithoutCj(nbF);
+      for (unsigned int j = 0; j < sizeY(); ++j) {
+        modelModelica()->evalJacobianColumn(static_cast<int>(j), cj, column);
+        if (!complete) {
+          // only the part of the derivative with respect to y'
+          modelModelica()->evalJacobianColumn(static_cast<int>(j), 0., columnWithoutCj);
+          for (std::size_t i = 0; i < nbF; ++i)
+            column[i] -= columnWithoutCj[i];
+        }
+        std::copy(column.begin(), column.end(), symbolicJt.begin() + j * nbF);
+      }
     }
 
     for (unsigned int i = 0; i < sizeF(); ++i) {
@@ -480,10 +500,15 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
         const double term = coeff * jac[indice] + cj * jac[indice + offsetJPrim];
 
         if (compareWithSymbolicJt) {
-          const double termSymbolic = modelModelica()->evalJtTerm(static_cast<int>(i), static_cast<int>(j), cj, complete);
+          const double termSymbolic = symbolicJt[i + j * sizeF()];
           if (!doubleEquals(term, termSymbolic) && symbolicJtMismatchesReported_.insert(std::make_pair(i, j)).second)
             Trace::warn() << DYNLog(JacobianSymbolicMismatch, name(), t, i, j, termSymbolic, term, jac[indice], jac[indice + offsetJPrim])
                           << Trace::endline;
+          // a term that Adept finds non zero must be in the structure of the symbolic Jacobian
+          const bool inStructure = i < symbolicJacobianStructure_.size()
+              && std::binary_search(symbolicJacobianStructure_[i].begin(), symbolicJacobianStructure_[i].end(), static_cast<int>(j));
+          if (term != 0. && !inStructure && symbolicJtStructureMissesReported_.insert(std::make_pair(i, j)).second)
+            Trace::warn() << DYNLog(JacobianTermNotInSymbolicStructure, name(), t, i, j, term) << Trace::endline;
         }
 #ifdef _DEBUG_
         if (isnan(term) || isinf(term)) {
@@ -575,20 +600,6 @@ ModelManager::evalJt(const double t, const double cj, const int rowOffset, Spars
 
 #ifdef _ADEPT_
   evalJtAdept(t, yLocal_, ypLocal_, cj, jt, rowOffset, true);
-  // #else
-  /*  for (unsigned int i = 0; i < sizeF(); ++i) {
-    jt.changeCol();
-    for (unsigned int j = 0; j < sizeY(); ++j) {
-      const double term = modelModelica()->evalJtTerm(i, j, cj);
-      std::cout << "BUBU? " << name() << " " << i << " " << j << " " << term << std::endl;
-#ifdef _DEBUG_
-      if (isnan(term) || isinf(term)) {
-        throw DYNError(Error::MODELER, JacobianWithNanInf, name(), modelType(), staticId(), i, getFequationByLocalIndex(i), j);   // i is local index
-      }
-#endif
-      jt.addTerm(j + rowOffset, term);
-    }
-  }*/
 #endif
 }
 
@@ -787,6 +798,9 @@ ModelManager::initParams() {
 #ifdef _ADEPT_
   // the (equation, variable) pairs of the init model have nothing to do with those of the dynamic model
   symbolicJtMismatchesReported_.clear();
+  symbolicJtStructureMissesReported_.clear();
+  // the structure of the init model is not the one of the dynamic model
+  symbolicJacobianStructure_.clear();
 #endif
 }
 

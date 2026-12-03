@@ -151,14 +151,21 @@ class ModelModelica {
   virtual void checkSum(std::string& checkSum) = 0;
 
   /**
-   * @brief compute the transpose jacobian of the sub model \f$ J = @F/@x + cj * @F/@x' \f$
+   * @brief compute one column of the symbolic jacobian of the sub model \f$ J = @F/@y + cj * @F/@y' \f$
    *
-   * @param fIndex index of the residual equation to be evaluated
-   * @param varIndex index of the state variable to be evaluated
+   * @param varIndex index of the variable
    * @param cj Jacobian prime coefficient
-   * @param complete whether to include the algebraic (non cj-scaled) part of the term
+   * @param dF derivatives of all the equations with respect to the variable (size sizeF()); an equation without
+   * symbolic derivative is NaN
    */
-  virtual double evalJtTerm(int fIndex, int varIndex, const double cj, bool complete = true) = 0;
+  virtual void evalJacobianColumn(int varIndex, double cj, std::vector<double>& dF) = 0;
+
+  /**
+   * @brief get the structure of the symbolic jacobian: the terms that can be non zero, whatever the mode
+   *
+   * @param variablesByEquation for each equation, the sorted indexes of the variables it depends on
+   */
+  virtual void getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const = 0;
 
 #ifdef _ADEPT_
   /**
