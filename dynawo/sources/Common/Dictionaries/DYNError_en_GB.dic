@@ -106,6 +106,7 @@ UnknownTimelineExport       =             unknown timeline export mode : %1%
 UnknownFinalStateExport     =             unknown final state export mode : %1%
 UnknownCurvesExport         =             unknown curves export mode : %1%
 UnknownFinalStateValuesExport  =          unknown final state values export mode: %1%
+UnknownJacobianType         =             unknown jacobian type : %1% (expected ADEPT or SYMBOLIC)
 UnknownConstraintsExport    =             unknown constraints export mode : %1%
 UnknownLinearizationExport  =             unknown linearization export mode : %1%
 UnknownDydFile              =             missing DYD file : %1%

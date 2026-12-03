@@ -462,6 +462,11 @@ class ModelMulti : public Model, private boost::noncopyable {
   void setWorkingDirectory(const std::string& workingDirectory) override;
 
   /**
+   * @copydoc Model::setJacobianType()
+   */
+  void setJacobianType(jacobianType_t jacobianType) override;
+
+  /**
    * @copydoc Model::printVariableNames()
    */
   void printVariableNames(bool withVariableType) override;

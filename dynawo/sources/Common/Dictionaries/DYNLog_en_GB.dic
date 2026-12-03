@@ -185,6 +185,7 @@ NewStartPoint                 =             calculation of the new starting poin
 NbRootFunctions               =             number of root functions : %1%
 ModelBuilding                 =             building model from input files
 ModelBuildingEnd              =             model was built successfully
+JacobianTypeUsed              =             jacobian of the modelica models computed with: %1%
 ModelInitialStateLoad         =             starting load of initial state
 ModelInitialStateLoadEnd      =             initial state was successfully loaded
 ModelLocalInit                =             starting local initialization

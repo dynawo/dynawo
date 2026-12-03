@@ -105,7 +105,15 @@
     <xs:attribute name="criteriaStep" type="xs:int"/>
     <xs:attribute name="precision" type="xs:float"/>
     <xs:attribute name="timeout" type="xs:float"/>
+    <xs:attribute name="jacobianType" use="optional" type="dyn:JacobianType"/>
   </xs:complexType>
+
+  <xs:simpleType name="JacobianType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ADEPT"/>
+      <xs:enumeration value="SYMBOLIC"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:complexType name="OutputsEntry">
     <xs:sequence>

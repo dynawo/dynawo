@@ -500,6 +500,12 @@ class Model {
    */
   virtual void setWorkingDirectory(const std::string& workingDirectory) = 0;
 
+  /**
+   * @brief set the method used to compute the jacobian of the modelica models
+   * @param jacobianType method used to compute the jacobian
+   */
+  virtual void setJacobianType(jacobianType_t jacobianType) = 0;
+
    /**
    * @brief Print all variables names.
    * @param withVariableType add the type of the variables (algebraic or differential)

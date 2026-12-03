@@ -267,6 +267,12 @@ SimulationHandler::create(attributes_type const& attributes) {
     simulation_->setPrecision(attributes["precision"]);
   if (attributes.has("timeout"))
     simulation_->setTimeout(attributes["timeout"]);
+  if (attributes.has("jacobianType")) {
+    DYN::jacobianType_t jacobianType;
+    if (!DYN::str2JacobianType(attributes["jacobianType"].as_string(), jacobianType))
+      throw DYNError(DYN::Error::API, UnknownJacobianType, attributes["jacobianType"].as_string());
+    simulation_->setJacobianType(jacobianType);
+  }
 }
 
 shared_ptr<SimulationEntry>
