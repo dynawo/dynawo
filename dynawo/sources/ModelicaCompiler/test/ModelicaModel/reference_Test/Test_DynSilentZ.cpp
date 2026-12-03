@@ -402,11 +402,12 @@ void ModelTestSilentZ_Dyn::defineParameters(std::vector<ParameterModeler>& param
 {
 }
 
-double ModelTestSilentZ_Dyn::evalJtTerm(int fIndex, int varIndex, const double cj, bool complete)
+void ModelTestSilentZ_Dyn::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
 {
-  if (!complete)
-    return evalJtTerm(fIndex, varIndex, cj, true) - evalJtTerm(fIndex, varIndex, 0., true);
-
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
   jacobian->dae_cj = cj;
 
   std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
@@ -415,12 +416,17 @@ double ModelTestSilentZ_Dyn::evalJtTerm(int fIndex, int varIndex, const double c
 
   {
   // ----- TestSilentZ.TestSilentZ_eqFunction_11 -----
-  if (fIndex == 0) {
-  return ((-jacobian->dae_cj)) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */);
+  {
+  dF[0] = ((-jacobian->dae_cj)) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */);
   }
   }
 
-  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);
+}
+
+void ModelTestSilentZ_Dyn::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(1, std::vector<int>());
+  variablesByEquation[0] = {0};
 }
 
 void ModelTestSilentZ_Dyn::defineElements(std::vector<Element>& elements, std::map<std::string, int >& mapElement)

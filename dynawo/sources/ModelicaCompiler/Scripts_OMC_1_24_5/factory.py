@@ -305,6 +305,12 @@ class Factory:
         self.list_for_defineparameters = []
         ## List of equations to add in evalJt function
         self.list_for_evaljt = []
+        ## Blocks computing the shared jacobian->tmpVars, one per function of the *_12jac.c file
+        self.list_shared_jacobian_blocks = []
+        ## List of lines that constitutes the body of evalJacobianColumn
+        self.list_for_evaljacobiancolumn = []
+        ## List of lines that constitutes the body of getJacobianStructure
+        self.list_for_getjacobianstructure = []
         ## List of equations to add in defineElements function
         self.list_for_defelem = []
         ## List of equations to define literal constants
@@ -2123,6 +2129,7 @@ class Factory:
             text_to_return.append("  {\n")
             text_to_return.extend([ "  " + line for line in cleaned_lines ])
             text_to_return.append("  }\n")
+            self.list_shared_jacobian_blocks.append(cleaned_lines)
         return text_to_return
 
     ##
@@ -2204,6 +2211,149 @@ class Factory:
     # @return list of lines
     def get_list_for_evaljt(self):
         return self.list_for_evaljt
+
+    ##
+    # Prepare the bodies of evalJacobianColumn and getJacobianStructure from the body of evalJtTerm:
+    # - evalJacobianColumn computes all the equations for one variable, the shared tmpVars once:
+    #   "if (fIndex == k) { ... return e; }" becomes "{ ... dF[k] = e; }"
+    # - the structure is read in the very code that is evaluated: an equation depends on the seeds it reads, directly
+    #   or through the shared tmpVars, whatever the branch (a condition on a parameter, a mode or a relation). The
+    #   pattern computed by OpenModelica can not be used: it only keeps the branch of the parameter values at the
+    #   compilation.
+    # @param self : object pointer
+    # @return
+    def prepare_for_evaljacobiancolumn(self):
+        ptrn_eq_start = re.compile(r'^\s*if \(fIndex == (?P<index>[0-9]+)\) \{\s*$')
+        ptrn_return = re.compile(r'^(?P<indent>\s*)return\s+(?P<expr>.*);\s*$')
+        ptrn_tmp = re.compile(r'tmpVars\[(?P<index>[0-9]+)\]')
+        ptrn_tmp_assigned = re.compile(r'tmpVars\[(?P<index>[0-9]+)\]\s*/\*[^*]*\*/\s*\)?\s*=(?!=)|&jacobian->tmpVars\[(?P<index_output>[0-9]+)\]')
+        ptrn_seed = re.compile(r'seedVars\[(?P<index>[0-9]+)?')
+
+        # seeds read by a text, None if one of them has an index that is not a literal (all the variables then)
+        def get_seeds(text):
+            seeds = set()
+            for match in ptrn_seed.finditer(text):
+                if match.group('index') is None:
+                    return None
+                seeds.add(int(match.group('index')))
+            return seeds
+
+        # a shared tmpVars depends on everything its block reads
+        tmp_dependencies = {}
+        for block in self.list_shared_jacobian_blocks:
+            text = "".join(block)
+            assigned = set()
+            for match in ptrn_tmp_assigned.finditer(text):
+                assigned.add(match.group('index') or match.group('index_output'))
+            reads = set(match.group('index') for match in ptrn_tmp.finditer(text)) - assigned
+            for tmp in assigned:
+                tmp_dependencies[tmp] = (get_seeds(text), reads)
+
+        resolved = {}
+        def get_tmp_seeds(tmp, visiting):
+            if tmp in resolved:
+                return resolved[tmp]
+            if tmp in visiting or tmp not in tmp_dependencies:
+                return set()
+            visiting.add(tmp)
+            seeds, reads = tmp_dependencies[tmp]
+            if seeds is not None:
+                seeds = set(seeds)
+                for read in reads:
+                    read_seeds = get_tmp_seeds(read, visiting)
+                    if read_seeds is None:
+                        seeds = None
+                        break
+                    seeds |= read_seeds
+            visiting.discard(tmp)
+            resolved[tmp] = seeds
+            return seeds
+
+        # an equation block of evalJtTerm: "  {", name, "if (fIndex == k) {", ..., "  }" (closing the if), "  }"
+        structure = {}
+        eq_index = None
+        eq_lines = []
+        nb_returns = 0
+        for line in self.list_for_evaljt:
+            if eq_index is None:
+                if line.startswith("  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);") or line == "  return 0.;\n":
+                    continue
+                match = ptrn_eq_start.match(line)
+                if match is not None:
+                    eq_index = int(match.group('index'))
+                    eq_lines = []
+                    nb_returns = 0
+                    self.list_for_evaljacobiancolumn.append("  {\n")
+                    continue
+                self.list_for_evaljacobiancolumn.append(line)
+                continue
+            if line == "  }":
+                if nb_returns != 1:
+                    error_exit("    Error: the symbolic jacobian of the equation " + str(eq_index) + " has " + str(nb_returns) \
+                        + " return instead of one: evalJacobianColumn can not be generated.")
+                text = "".join(eq_lines)
+                seeds = get_seeds(text)
+                if seeds is not None:
+                    for tmp in set(match.group('index') for match in ptrn_tmp.finditer(text)):
+                        tmp_seeds = get_tmp_seeds(tmp, set())
+                        if tmp_seeds is None:
+                            seeds = None
+                            break
+                        seeds |= tmp_seeds
+                structure[eq_index] = seeds
+                eq_index = None
+                self.list_for_evaljacobiancolumn.append(line)
+                continue
+            match = ptrn_return.match(line)
+            if match is not None:
+                nb_returns += 1
+                line = match.group('indent') + "dF[" + str(eq_index) + "] = " + match.group('expr') + ";\n"
+            eq_lines.append(line)
+            self.list_for_evaljacobiancolumn.append(line)
+        if eq_index is not None:
+            error_exit("    Error: the symbolic jacobian of the equation " + str(eq_index) + " is not closed.")
+
+        # derivatives that are read but never computed: OpenModelica gives no equation for the derivative of a discrete,
+        # integer or boolean variable, which is 0. They are written explicitly, instead of relying on the zeros of
+        # the allocation of jacobian->tmpVars.
+        text = "".join(self.list_for_evaljacobiancolumn)
+        assigned = set(match.group('index') or match.group('index_output') for match in ptrn_tmp_assigned.finditer(text))
+        ptrn_tmp_read = re.compile(r'tmpVars\[(?P<index>[0-9]+)\] /\* (?P<name>\S+?)(?:\.\$pDERA\.dummyVarA)?(?P<array>\[[0-9,]+\])? JACOBIAN_TMP_VAR \*/')
+        zeros = {}
+        for match in ptrn_tmp_read.finditer(text):
+            if match.group('index') not in assigned:
+                zeros[int(match.group('index'))] = match.group('name') + (match.group('array') or '')
+        lines_for_zeros = []
+        for index in sorted(zeros):
+            name = zeros[index]
+            var = self.reader.find_variable_from_name(name)
+            if var is None or not (is_discrete_real_var(var) or is_integer_var(var) or is_bool_var(var)):
+                print_warning("The symbolic derivative of " + name + " is read but never computed: it is taken as 0.")
+            lines_for_zeros.append("  jacobian->tmpVars[" + str(index) + "] = 0.;  // derivative of " + name + "\n")
+        self.list_for_evaljacobiancolumn = lines_for_zeros + self.list_for_evaljacobiancolumn
+
+        self.list_for_getjacobianstructure.append("  variablesByEquation.assign(" + str(self.nb_eq_dyn) + ", std::vector<int>());\n")
+        for eq_index in sorted(structure):
+            seeds = structure[eq_index]
+            if seeds is None:
+                self.list_for_getjacobianstructure.append("  for (int j = 0; j < data->nbVars; ++j)  // index that is not a literal\n")
+                self.list_for_getjacobianstructure.append("    variablesByEquation[" + str(eq_index) + "].push_back(j);\n")
+            elif len(seeds) > 0:
+                self.list_for_getjacobianstructure.append("  variablesByEquation[" + str(eq_index) + "] = {" + ", ".join(str(seed) for seed in sorted(seeds)) + "};\n")
+
+    ##
+    # returns the lines that constitues the body of evalJacobianColumn
+    # @param self : object pointer
+    # @return list of lines
+    def get_list_for_evaljacobiancolumn(self):
+        return self.list_for_evaljacobiancolumn
+
+    ##
+    # returns the lines that constitues the body of getJacobianStructure
+    # @param self : object pointer
+    # @return list of lines
+    def get_list_for_getjacobianstructure(self):
+        return self.list_for_getjacobianstructure
 
     ##
     # returns the lines that constitues the body of setFquations
@@ -5202,6 +5352,7 @@ class Factory:
         self.prepare_for_setvariables()
         self.prepare_for_defineparameters()
         self.prepare_for_evaljt()
+        self.prepare_for_evaljacobiancolumn()
         self.prepare_for_literalconstants()
         self.prepare_for_evalcalculatedvars()
         self.prepare_for_evalcalculatedvari()

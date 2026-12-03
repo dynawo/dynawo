@@ -703,6 +703,9 @@ class ModelManager : public SubModel, public ConstraintSource, private boost::no
   bool relationsPreInitialized_ = false;  ///< whether relationsPre of the dynamic model has been set by a first rotateBuffers
   std::set<std::pair<unsigned int, unsigned int> > symbolicJtMismatchesReported_;  ///< (equation, variable) pairs whose symbolic
                                                                                     ///< Jacobian mismatch was already reported
+  std::set<std::pair<unsigned int, unsigned int> > symbolicJtStructureMissesReported_;  ///< (equation, variable) pairs not in the
+                                                                                         ///< structure, already reported
+  std::vector<std::vector<int> > symbolicJacobianStructure_;  ///< for each equation, the variables of the symbolic Jacobian
   std::unordered_map<int, double> cstrMins_;  ///< minimum values for all variables causing constraints, by index
   std::unordered_map<int, double> cstrMaxs_;  ///< maximum values for all variables causing constraints, by index
 };
