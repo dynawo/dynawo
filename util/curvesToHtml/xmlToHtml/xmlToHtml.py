@@ -44,6 +44,7 @@ from optparse import OptionParser
 
 xmlToHtml_resources_dir = os.path.join(os.path.dirname(__file__),"../resources")
 jsFileIn=xmlToHtml_resources_dir+"/curves.js.in"
+jsRefFileIn=xmlToHtml_resources_dir+"/curves_ref.js.in"
 htmlFileIn=xmlToHtml_resources_dir+"/curves.html.in"
 
 DYN_NAMESPACE = "http://www.rte-france.com/dynawo"
@@ -111,14 +112,13 @@ def readXmlToHtml(xml_file, ref_xml_file, output_dir, withoutOffset, showpoints)
             model = curve.get("model")
             variable = curve.get("variable")
             data= Data("REF_" + model+"_"+variable)
-            datas.append(data)
+            ref_datas.append(data)
             for point in curve.iter(namespaceDYN("point")):
                 timeValue = point.get("time")
                 value = point.get("value")
-                datas[index].add(value)
-                if index == 0:
+                data.add(value)
+                if len(ref_datas) == 1:
                     refTimeSerie.append(timeValue)
-            index = index + 1
 
 
     # ## dump dataStructures in javascript data
@@ -156,16 +156,14 @@ def readXmlToHtml(xml_file, ref_xml_file, output_dir, withoutOffset, showpoints)
 
     if (len(ref_datas) > 0):
         for data in ref_datas:
-            dataToPrint.append("")
             text = "\n"
             name = cleanIdForJS(data.name())
             text += "\tvar "+name+"=[];\n"
             serie = data.serie()
             for i in range(0,len(serie)):
                 text += "\t"+name+".push(["+refTimeSerie[i]+","+serie[i]+"]);\n"
-            dataToPrint[index] = text
+            dataToPrint.append(text)
 
-            dataToPrintBody.append("")
             textBody ="\t{\n"
             textBody +='\t\tlabel:"'+data.name()+'",\n'
             textBody +="\t\tdata:"+name+"\n"
@@ -173,13 +171,16 @@ def readXmlToHtml(xml_file, ref_xml_file, output_dir, withoutOffset, showpoints)
                 textBody +="\t},\n"
             else:
                 textBody +="\t}\n"
-            dataToPrintBody[index] = textBody
+            dataToPrintBody.append(textBody)
 
             index +=1
 
     titleToPrint = os.path.basename(xml_file)
     ## javascript file
-    fileSrc = open(jsFileIn,'r')
+    if (len(ref_datas) > 0):
+        fileSrc = open(jsRefFileIn,'r')
+    else:
+        fileSrc = open(jsFileIn,'r')
     lines = fileSrc.readlines()
     fileSrc.close()
     fileDst = open(jsDst,'w')
