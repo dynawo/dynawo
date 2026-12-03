@@ -30,8 +30,8 @@
   <curve model="WP1" variable="GFL_plantController_PInjRefPu"/>
   <curve model="WP1" variable="GFL_plantController_QInjRefPu"/>
   <curve model="WP1" variable="GFL_gFLControl_omegaPLLPu"/>
-  <curve model="WP1" variable="GFL_gFLControl_OuterLoop_GFL_idConvRefPu"/>
-  <curve model="WP1" variable="GFL_gFLControl_OuterLoop_GFL_iqConvRefPu"/>
+  <curve model="WP1" variable="GFL_gFLControl_outerLoop_idConvRefPu"/>
+  <curve model="WP1" variable="GFL_gFLControl_outerLoop_iqConvRefPu"/>
   <curve model="WP1" variable="GFL_measurementBlock_idConvPu"/>
   <curve model="WP1" variable="GFL_measurementBlock_iqConvPu"/>
   <!-- Converter 2 -->
@@ -43,8 +43,8 @@
   <curve model="WP2" variable="GFL_plantController_PInjRefPu"/>
   <curve model="WP2" variable="GFL_plantController_QInjRefPu"/>
   <curve model="WP2" variable="GFL_gFLControl_omegaPLLPu"/>
-  <curve model="WP2" variable="GFL_gFLControl_OuterLoop_GFL_idConvRefPu"/>
-  <curve model="WP2" variable="GFL_gFLControl_OuterLoop_GFL_iqConvRefPu"/>
+  <curve model="WP2" variable="GFL_gFLControl_outerLoop_idConvRefPu"/>
+  <curve model="WP2" variable="GFL_gFLControl_outerLoop_iqConvRefPu"/>
   <curve model="WP2" variable="GFL_measurementBlock_idConvPu"/>
   <curve model="WP2" variable="GFL_measurementBlock_iqConvPu"/>
 </curvesInput>
