@@ -104,6 +104,12 @@ ModelMulti::setWorkingDirectory(const string& workingDirectory) {
 }
 
 void
+ModelMulti::setJacobianType(const jacobianType_t jacobianType) {
+  for (const auto& subModel : subModels_)
+    subModel->setJacobianType(jacobianType);
+}
+
+void
 ModelMulti::setActionBuffer(const std::shared_ptr<ActionBuffer> actionBuffer) {
   actionBuffer_ = actionBuffer;
 }

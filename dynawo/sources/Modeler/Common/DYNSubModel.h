@@ -841,6 +841,18 @@ class SubModel {
   inline const std::string& getWorkingDirectory() { return workingDirectory_; }
 
   /**
+   * @brief set the method used to compute the jacobian of the modelica models
+   * @param jacobianType method used to compute the jacobian
+   */
+  inline void setJacobianType(const jacobianType_t jacobianType) { jacobianType_ = jacobianType; }
+
+  /**
+   * @brief get the method used to compute the jacobian of the modelica models
+   * @return method used to compute the jacobian
+   */
+  inline jacobianType_t getJacobianType() const { return jacobianType_; }
+
+  /**
    * @brief get the associations between one variable and its name
    *
    * @return a map associating one variable and its name
@@ -1679,6 +1691,8 @@ class SubModel {
   bool isInitProcess_;  ///< whether the init process (or the standard dynamic simulation) is running
 
   bool isUpdatable_;   ///< indicate if subModel is an updatable model (or connector to updatable model)
+
+  jacobianType_t jacobianType_;  ///< method used to compute the jacobian of the modelica models (configuration of the simulation)
 };
 
 }  // namespace DYN
