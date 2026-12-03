@@ -303,11 +303,12 @@ void ModelTest_Dyn::defineParameters(std::vector<ParameterModeler>& parameters)
   parameters.push_back(ParameterModeler("b", VAR_TYPE_DOUBLE, SHARED_PARAMETER));
 }
 
-double ModelTest_Dyn::evalJtTerm(int fIndex, int varIndex, const double cj, bool complete)
+void ModelTest_Dyn::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
 {
-  if (!complete)
-    return evalJtTerm(fIndex, varIndex, cj, true) - evalJtTerm(fIndex, varIndex, 0., true);
-
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
   jacobian->dae_cj = cj;
 
   std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
@@ -316,12 +317,17 @@ double ModelTest_Dyn::evalJtTerm(int fIndex, int varIndex, const double cj, bool
 
   {
   // ----- Test.Test_eqFunction_7 -----
-  if (fIndex == 0) {
-  return ((-(data->simulationInfo->realParameter[1] /* b PARAM */))) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */) - (((data->simulationInfo->realParameter[0] /* a PARAM */)) * ((jacobian->dae_cj) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */)));
+  {
+  dF[0] = ((-(data->simulationInfo->realParameter[1] /* b PARAM */))) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */) - (((data->simulationInfo->realParameter[0] /* a PARAM */)) * ((jacobian->dae_cj) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */)));
   }
   }
 
-  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);
+}
+
+void ModelTest_Dyn::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(1, std::vector<int>());
+  variablesByEquation[0] = {0};
 }
 
 void ModelTest_Dyn::defineElements(std::vector<Element>& elements, std::map<std::string, int >& mapElement)

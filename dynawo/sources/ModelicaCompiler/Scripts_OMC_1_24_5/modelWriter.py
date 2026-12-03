@@ -488,12 +488,19 @@ class ModelWriter(ModelWriterBase):
     # @return
     def fill_evalJt(self):
         self.addEmptyLine()
-        self.addLine("double Model"+ self.className + "::evalJtTerm(int fIndex, int varIndex, const double cj, bool complete)\n")
+        self.addLine("void Model"+ self.className + "::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)\n")
         self.addLine("{\n")
-        self.addLine("  if (!complete)\n")
-        self.addLine("    return evalJtTerm(fIndex, varIndex, cj, true) - evalJtTerm(fIndex, varIndex, 0., true);\n")
-        self.addLine("\n")
-        self.addBody(self.builder.get_list_for_evaljt())
+        self.addLine("  (void)varIndex;  // unused when the model has no equation\n")
+        self.addLine("  (void)cj;\n")
+        self.addLine("  // an equation without symbolic derivative stays NaN\n")
+        self.addLine("  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());\n")
+        self.addBody(self.builder.get_list_for_evaljacobiancolumn())
+        self.addLine("}\n")
+
+        self.addEmptyLine()
+        self.addLine("void Model"+ self.className + "::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const\n")
+        self.addLine("{\n")
+        self.addBody(self.builder.get_list_for_getjacobianstructure())
         self.addLine("}\n")
 
     ##

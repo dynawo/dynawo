@@ -45,7 +45,8 @@ namespace DYN {
     void setParameters( std::shared_ptr<parameters::ParametersSet> params );
     void defineVariables(std::vector< boost::shared_ptr<Variable> >& variables);
     void defineParameters(std::vector<ParameterModeler>& parameters);
-    double evalJtTerm(int fIndex, int varIndex, const double cj, bool complete = true);
+    void evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF);
+    void getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const;
     void defineElements(std::vector<Element> &elements, std::map<std::string, int>& mapElement);
     void evalCalculatedVars(std::vector<double>& calculatedVars);
     double evalCalculatedVarI(unsigned iCalculatedVar);
@@ -63,7 +64,7 @@ namespace DYN {
     inline void setModelType(std::string modelType) { modelType_ = modelType; }
     inline ModelManager * getModelManager() const { return modelManager_; }
     inline void setModelManager (ModelManager * model) { modelManager_ = model; }
-    void checkSum(std::string & checkSum) { checkSum = std::string("1746df6a2f448ed717262ebf90ede659"); }
+    void checkSum(std::string & checkSum) { checkSum = std::string("849cdc98e336c3ca6f4bcb770ce40048"); }
     inline bool isDataStructInitialized() const { return dataStructInitialized_; }
 
     private:

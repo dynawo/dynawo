@@ -337,11 +337,12 @@ void ModelGeneratorPQ_Init::defineParameters(std::vector<ParameterModeler>& para
   parameters.push_back(ParameterModeler("generator_iStart0Pu_re", VAR_TYPE_DOUBLE, SHARED_PARAMETER));
 }
 
-double ModelGeneratorPQ_Init::evalJtTerm(int fIndex, int varIndex, const double cj, bool complete)
+void ModelGeneratorPQ_Init::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
 {
-  if (!complete)
-    return evalJtTerm(fIndex, varIndex, cj, true) - evalJtTerm(fIndex, varIndex, 0., true);
-
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
   jacobian->dae_cj = cj;
 
   std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
@@ -356,7 +357,11 @@ double ModelGeneratorPQ_Init::evalJtTerm(int fIndex, int varIndex, const double 
   // ----- GeneratorPQ_INIT_eqFunction_8 -----
   }
 
-  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);
+}
+
+void ModelGeneratorPQ_Init::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(2, std::vector<int>());
 }
 
 #ifdef _ADEPT_

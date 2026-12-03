@@ -307,8 +307,12 @@ class MyModelica: public ModelModelica {
     return 10.;
   }
 
-  double evalJtTerm(int /*fIndex*/, int /*varIndex*/, const double /*cj*/, bool /*complete*/) override {
-    return 0.;
+  void evalJacobianColumn(int /*varIndex*/, double /*cj*/, std::vector<double>& dF) override {
+    std::fill(dF.begin(), dF.end(), 0.);
+  }
+
+  void getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const override {
+    variablesByEquation.clear();
   }
 
 #ifdef _ADEPT_
