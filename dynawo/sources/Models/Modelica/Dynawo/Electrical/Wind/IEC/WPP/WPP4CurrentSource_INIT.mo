@@ -96,7 +96,7 @@ equation
     QControl0Pu = -Q0Pu * SystemBase.SnRef / SNom;
     uControl0Pu = u0Pu;
   else
-    iControl0Pu * Modelica.ComplexMath.fromPolar(UPcc0Pu, UPccPhase0) = Modelica.ComplexMath.conj(Complex(PPcc0Pu, QPcc0Pu));
+    iControl0Pu * Modelica.ComplexMath.conj(Modelica.ComplexMath.fromPolar(UPcc0Pu, UPccPhase0)) = Modelica.ComplexMath.conj(Complex(PPcc0Pu, QPcc0Pu));
     PControl0Pu = -PPcc0Pu * SystemBase.SnRef / SNom;
     QControl0Pu = -QPcc0Pu * SystemBase.SnRef / SNom;
     uControl0Pu = Modelica.ComplexMath.fromPolar(UPcc0Pu, UPccPhase0);
