@@ -23,6 +23,8 @@
 #include <string>
 #include <vector>
 
+#include "DYNEnumUtils.h"
+
 namespace job {
 
 /**
@@ -118,6 +120,22 @@ class SimulationEntry {
     timeout_ = timeout;
   }
 
+  /**
+   * @brief Retrieves the method used to compute the jacobian of the modelica models
+   * @returns the jacobian type (adept by default)
+   */
+  DYN::jacobianType_t getJacobianType() const {
+    return jacobianType_;
+  }
+
+  /**
+   * @brief jacobian type setter
+   * @param jacobianType method used to compute the jacobian of the modelica models
+   */
+  void setJacobianType(const DYN::jacobianType_t jacobianType) {
+    jacobianType_ = jacobianType;
+  }
+
  private:
   double startTime_;                        ///< Start time of the simulation
   double stopTime_;                         ///< Stop time of the simulation
@@ -125,6 +143,7 @@ class SimulationEntry {
   int criteriaStep_;                        ///< criteria verification time step
   double precision_;                        ///< precision of the simulation
   double timeout_;                          ///< simulation timeout
+  DYN::jacobianType_t jacobianType_;        ///< method used to compute the jacobian of the modelica models
 };
 
 }  // namespace job

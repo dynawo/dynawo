@@ -813,6 +813,13 @@ Simulation::initFromData(const shared_ptr<DataInterface>& data, const shared_ptr
   model_->setWorkingDirectory(context_->getWorkingDirectory());
   model_->setTimeline(timeline_);
 
+  // the environment variable overrides the jobs file, to run a whole campaign with one method
+  jacobianType_t jacobianType = jobEntry_->getSimulationEntry()->getJacobianType();
+  if (hasEnvVar("DYN_JACOBIAN_TYPE") && !str2JacobianType(getEnvVar("DYN_JACOBIAN_TYPE"), jacobianType))
+    throw DYNError(Error::SIMULATION, UnknownJacobianType, getEnvVar("DYN_JACOBIAN_TYPE"));
+  model_->setJacobianType(jacobianType);
+  Trace::info() << DYNLog(JacobianTypeUsed, JacobianTypeNames[jacobianType]) << Trace::endline;
+
   if (jobEntry_->getOutputsEntry() && jobEntry_->getOutputsEntry()->getConstraintsEntry() &&
           jobEntry_->getOutputsEntry()->getConstraintsEntry()->getFilterType() != CONSTRAINTS_DYNAFLOW)
       model_->setConstraints(constraintsCollection_);

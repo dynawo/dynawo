@@ -130,4 +130,14 @@ string paramScope2Str(const parameterScope_t scope) {
   return "";
 }
 
+bool str2JacobianType(const string& name, jacobianType_t& jacobianType) {
+  for (int i = 0; i < NB_JACOBIAN_TYPES; ++i) {
+    if (name == JacobianTypeNames[i]) {
+      jacobianType = static_cast<jacobianType_t>(i);
+      return true;
+    }
+  }
+  return false;
+}
+
 }  // namespace DYN

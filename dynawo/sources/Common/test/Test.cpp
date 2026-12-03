@@ -460,6 +460,14 @@ TEST(CommonTest, testEnumUtils) {
   ASSERT_EQ(modeChangeType2Str(ALGEBRAIC_MODE), "Algebraic mode change");
   ASSERT_EQ(modeChangeType2Str(ALGEBRAIC_J_UPDATE_MODE), "Algebraic mode (with J recalculation) change");
 
+  jacobianType_t jacobianType = JACOBIAN_ADEPT;
+  ASSERT_TRUE(str2JacobianType("SYMBOLIC", jacobianType));
+  ASSERT_EQ(jacobianType, JACOBIAN_SYMBOLIC);
+  ASSERT_TRUE(str2JacobianType("ADEPT", jacobianType));
+  ASSERT_EQ(jacobianType, JACOBIAN_ADEPT);
+  ASSERT_FALSE(str2JacobianType("symbolic", jacobianType));
+  ASSERT_EQ(jacobianType, JACOBIAN_ADEPT);
+
   ASSERT_EQ(propertyVar2Str(DIFFERENTIAL), "DIFFERENTIAL");
   ASSERT_EQ(propertyVar2Str(ALGEBRAIC), "ALGEBRAIC");
   ASSERT_EQ(propertyVar2Str(EXTERNAL), "EXTERNAL");

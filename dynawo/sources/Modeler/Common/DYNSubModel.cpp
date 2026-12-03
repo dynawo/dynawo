@@ -100,7 +100,8 @@ modeChangeType_(NO_MODE) ,
 initialized_(false),
 currentTime_(0.),
 isInitProcess_(false),
-isUpdatable_(false) {
+isUpdatable_(false),
+jacobianType_(JACOBIAN_ADEPT) {
   variables_.clear();
   parametersDynamic_.clear();
   variablesInit_.clear();
