@@ -418,6 +418,8 @@ SolverIDA::calculateIC(const double /*tEnd*/) {
   model_->copyContinuousVariables(&vectorY_[0], &vectorYp_[0]);
   model_->evalG(tSolve_, g0_);
   ++stats_.ngeInternal_;
+  // evalZMode copies G1 into G0: G1 must hold the current root values
+  g1_.assign(g0_.begin(), g0_.end());
   evalZMode(g0_, g1_, tSolve_);
 
   model_->rotateBuffers();
