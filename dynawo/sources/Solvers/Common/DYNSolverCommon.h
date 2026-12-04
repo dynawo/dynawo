@@ -24,6 +24,7 @@
 #include <sunmatrix/sunmatrix_band.h>
 #include <sunmatrix/sunmatrix_sparse.h>
 #include <cmath>
+#include <vector>
 
 namespace DYN {
 class SparseMatrix;
@@ -54,11 +55,21 @@ class SolverCommon {
    * @param JJ KINSOL structure where to copy the matrix
    * @param size size of the square matrix (nb columns)
    * @param lastRowVals pointer to the latest value of the previous matrix
+   * @param lastZeroPattern (almost) zero terms of the matrix at the latest factorization with pivoting
    * @param LS linear solver pointer
    * @param log @b true if a log should be added if a complete re-initialization is done
    */
   static void propagateMatrixStructureChangeToKINSOL(const SparseMatrix& smj, SUNMatrix& JJ, const int& size,
-                                                     sunindextype** lastRowVals, SUNLinearSolver& LS, bool log);
+                                                     sunindextype** lastRowVals, std::vector<bool>& lastZeroPattern,
+                                                     SUNLinearSolver& LS, bool log);
+
+  /**
+   * @brief numeric factorization with pivoting, keeping the symbolic analysis of the KLU linear solver
+   *
+   * @param JJ matrix to factorize
+   * @param LS KLU linear solver
+   */
+  static void factorizeWithPivoting(SUNMatrix& JJ, SUNLinearSolver& LS);
 
   /**
    * @brief Print the largest residuals errors

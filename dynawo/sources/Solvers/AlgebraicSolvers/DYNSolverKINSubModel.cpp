@@ -154,7 +154,8 @@ SolverKINSubModel::evalJInit_KIN(N_Vector yy, N_Vector /*rr*/,
   // Arbitrary value for cj
   constexpr double cj = 1.;
   subModel->evalJt(solver->t0_, cj, 0,  smj);
-  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->linearSolver_, false);
+  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->lastZeroPattern_,
+                                                       solver->linearSolver_, false);
 
   return 0;
 }

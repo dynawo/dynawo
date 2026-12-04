@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -475,8 +476,8 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
         evalCalculatedVars();
         calculatedVarsUpToDate_ = true;
       }
-      if (symbolicJacobianStructure_.empty())
-        modelModelica()->getJacobianStructure(symbolicJacobianStructure_);
+      if (symbolicJacobianEntriesByVariable_.empty())
+        initSymbolicJacobian();
       const std::size_t nbF = sizeF();
       symbolicJt.assign(nbF * sizeY(), 0.);
       std::vector<double> column(nbF);
@@ -531,6 +532,76 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
   }
 }
 #endif
+
+void
+ModelManager::initSymbolicJacobian() {
+  symbolicJacobianStructure_.clear();
+  modelModelica()->getJacobianStructure(symbolicJacobianStructure_);
+  symbolicJacobianStructure_.resize(sizeF());
+  symbolicJacobianEntriesByVariable_.assign(sizeY(), std::vector<std::pair<unsigned int, unsigned int> >());
+  symbolicJacobianValues_.assign(sizeF(), std::vector<double>());
+  for (unsigned int i = 0; i < sizeF(); ++i) {
+    // increasing variables in each column of Jt, as with Adept
+    std::vector<int>& variables = symbolicJacobianStructure_[i];
+    std::sort(variables.begin(), variables.end());
+    symbolicJacobianValues_[i].assign(variables.size(), 0.);
+    for (unsigned int k = 0; k < variables.size(); ++k)
+      symbolicJacobianEntriesByVariable_[variables[k]].push_back(std::make_pair(i, k));
+  }
+  symbolicJacobianColumn_.assign(sizeF(), 0.);
+  symbolicJacobianColumnWithoutCj_.assign(sizeF(), 0.);
+}
+
+void
+ModelManager::evalJtSymbolic(const double cj, SparseMatrix& Jt, const int rowOffset, const bool complete) {
+  if (sizeY() == 0)
+    return;
+  if (symbolicJacobianEntriesByVariable_.empty())
+    initSymbolicJacobian();
+  // the generated evalJacobianColumn reads the calculated variables through the cache (getCalculatedVar)
+  if (!calculatedVarsUpToDate_) {
+    evalCalculatedVars();
+    calculatedVarsUpToDate_ = true;
+  }
+
+  for (unsigned int j = 0; j < sizeY(); ++j) {
+    const std::vector<std::pair<unsigned int, unsigned int> >& entries = symbolicJacobianEntriesByVariable_[j];
+    if (entries.empty())
+      continue;  // no equation depends on this variable
+    modelModelica()->evalJacobianColumn(static_cast<int>(j), cj, symbolicJacobianColumn_);
+    if (!complete)  // only cj * dF/dY': the part without cj is removed
+      modelModelica()->evalJacobianColumn(static_cast<int>(j), 0., symbolicJacobianColumnWithoutCj_);
+    for (const auto& entry : entries) {
+      double value = symbolicJacobianColumn_[entry.first];
+      if (!complete) {
+        const double withCj = symbolicJacobianColumn_[entry.first];
+        const double withoutCj = symbolicJacobianColumnWithoutCj_[entry.first];
+        value = withCj - withoutCj;
+        // rounding residue of (A + cj.B) - A when B == 0: not a dependency on y' (a term smaller than that is not
+        // representable in the column of the complete jacobian either)
+        if (std::fabs(value) <= 8. * std::numeric_limits<double>::epsilon() * std::max(std::fabs(withCj), std::fabs(withoutCj)))
+          value = 0.;
+      }
+      symbolicJacobianValues_[entry.first][entry.second] = value;
+    }
+  }
+
+  for (unsigned int i = 0; i < sizeF(); ++i) {
+    Jt.changeCol();
+    const std::vector<int>& variables = symbolicJacobianStructure_[i];
+    for (unsigned int k = 0; k < variables.size(); ++k) {
+      const double term = symbolicJacobianValues_[i][k];
+#ifdef _DEBUG_
+      if (isnan(term) || isinf(term)) {
+        throw DYNError(Error::MODELER, JacobianWithNanInf, name(), modelType(), staticId(), i, getFequationByLocalIndex(i), variables[k]);  // i is local index
+      }
+#endif
+      // the structure is the one of the complete jacobian: in the jacobian prim, only the dependencies on y' are written
+      if (complete || term != 0.)
+        Jt.addStructuralTerm(variables[k] + rowOffset, term);
+    }
+  }
+}
 
 void
 ModelManager::evalG(const double t) {
@@ -594,6 +665,10 @@ ModelManager::evalJt(const double t, const double cj, const int rowOffset, Spars
   Timer timer("ModelManager::evalJ");
 #endif
 
+  if (getJacobianType() == JACOBIAN_SYMBOLIC) {
+    evalJtSymbolic(cj, jt, rowOffset, true);
+    return;
+  }
 
 #ifdef _ADEPT_
   evalJtAdept(t, yLocal_, ypLocal_, cj, jt, rowOffset, true);
@@ -606,7 +681,11 @@ ModelManager::evalJtPrim(const double t, const double cj, const int rowOffset, S
   Timer timer("ModelManager::evalJPrim");
 #endif
 
-  // TODO(rosiereflo)
+  if (getJacobianType() == JACOBIAN_SYMBOLIC) {
+    evalJtSymbolic(cj, jtPrim, rowOffset, false);
+    return;
+  }
+
 #ifdef _ADEPT_
   evalJtAdept(t, yLocal_, ypLocal_, cj, jtPrim, rowOffset, false);
 #else
@@ -796,9 +875,11 @@ ModelManager::initParams() {
   // the (equation, variable) pairs of the init model have nothing to do with those of the dynamic model
   symbolicJtMismatchesReported_.clear();
   symbolicJtStructureMissesReported_.clear();
-  // the structure of the init model is not the one of the dynamic model
-  symbolicJacobianStructure_.clear();
 #endif
+  // the structure of the init model is not the one of the dynamic model: it is read again at the next evaluation
+  symbolicJacobianStructure_.clear();
+  symbolicJacobianEntriesByVariable_.clear();
+  symbolicJacobianValues_.clear();
 }
 
 void
