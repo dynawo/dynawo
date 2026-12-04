@@ -71,6 +71,26 @@ TEST(APIMATTest, SparseMatrixConversionNotSquare) {
   ASSERT_EQ(matrix.getValues(), std::vector<double>({1., 2., 3.}));
 }
 
+TEST(APIMATTest, SparseMatrixConversionStructuralZeros) {
+  // 2x2 matrix with structural terms (written even when zero, symbolic jacobian)
+  // | 0     1e-12 |
+  // | 0(s)  0(s)  |
+  DYN::SparseMatrix sparseMatrix;
+  sparseMatrix.init(2, 2);
+  sparseMatrix.changeCol();  // column 0
+  sparseMatrix.addStructuralTerm(1, 0.);
+  sparseMatrix.changeCol();  // column 1
+  sparseMatrix.addStructuralTerm(0, 1e-12);
+  sparseMatrix.addStructuralTerm(1, 0.);
+  ASSERT_EQ(sparseMatrix.nbElem(), 3);
+
+  // the zero terms are not exported, a small but non zero term is
+  const Matrix matrix = fromSparseMatrix(sparseMatrix);
+  ASSERT_EQ(matrix.getPointers(), std::vector<unsigned int>({0, 0, 1}));
+  ASSERT_EQ(matrix.getIndexes(), std::vector<unsigned int>({0}));
+  ASSERT_EQ(matrix.getValues(), std::vector<double>({1e-12}));
+}
+
 TEST(APIMATTest, SparseMatrixConversionEmpty) {
   const DYN::SparseMatrix sparseMatrix;
   const Matrix matrix = fromSparseMatrix(sparseMatrix);

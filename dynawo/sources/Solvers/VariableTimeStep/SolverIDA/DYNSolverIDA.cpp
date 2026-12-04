@@ -769,7 +769,8 @@ SolverIDA::evalJ(realtype tt, realtype cj,
   smj.init(size, size);
   model.copyContinuousVariables(iyy, iyp);
   model.evalJt(tt, cj, smj);
-  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->linearSolver_, true);
+  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->lastZeroPattern_,
+                                                       solver->linearSolver_, true);
 
   return 0;
 }

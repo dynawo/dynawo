@@ -265,6 +265,7 @@ SolverKINUnknownError         =             unknown error during KINSOL Solve
 SolverKINResidualNorm         =             newton iteration %1% : ||F(y_%1%)*Weight||_Infinity = %2% and ||F(y_%1%)*Weight||_2 = %3%
 SolverKINResidualNormAlg      =             algebraic restoration (%1%): newton iteration %2% : ||F(y_%2%)*Weight||_Infinity = %3% and ||F(y_%2%)*Weight||_2 = %4%
 MatrixStructureChange         =             call of SolverReInit i.e. a new symbolic and numerical factorization will be performed
+MatrixZeroPatternChange       =             zero terms of the jacobian changed: new numerical factorization with pivoting, same symbolic analysis
 KinsolSucceeded               =             KINSOL succeeded
 KinInitialGuessOk             =             the initial user-supplied guess already satisfies the stopping criterion
 KinStepLtStpTol               =             the stopping tolerance on scaled step length was satisfied
