@@ -34,7 +34,7 @@ partial model BasePControl4 "Base active power control module for type 4 wind tu
   Modelica.Blocks.Interfaces.RealOutput ipCmdPu(start = Ip0Pu) "Active current command at converter terminal in pu (base UNom, SNom) (generator convention)" annotation(
     Placement(visible = true, transformation(origin = {170, -100}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
-  Modelica.Blocks.Math.Product product1 annotation(
+  Modelica.Blocks.Math.Product product1(y(start = IpMax0Pu * U0Pu)) annotation(
     Placement(visible = true, transformation(origin = {10, 60}, extent = {{-10, 10}, {10, -10}}, rotation = 0)));
   Modelica.Blocks.Math.Division division annotation(
     Placement(visible = true, transformation(origin = {130, -100}, extent = {{-10, 10}, {10, -10}}, rotation = 0)));
