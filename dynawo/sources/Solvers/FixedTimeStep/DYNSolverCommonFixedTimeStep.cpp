@@ -175,7 +175,7 @@ SolverCommonFixedTimeStep::initCommon(const std::shared_ptr<Model> &model, const
   Trace::debug() << DYNLog(SolverFixedTimeStepInitOK, solverType()) << Trace::endline;
 }
 
-void SolverCommonFixedTimeStep::solveStepCommon(double /*tAim*/, double& tNxt) {
+void SolverCommonFixedTimeStep::solveStepCommon(double tAim, double& tNxt) {
   int counter = 0;
   bool redoStep = false;
 
@@ -186,8 +186,10 @@ void SolverCommonFixedTimeStep::solveStepCommon(double /*tAim*/, double& tNxt) {
     // If we have more than maxNewtonTry consecutive divergence, the simulation is stopped
     handleMaximumTries(counter);
 
-    // New time step value
+    // New time step value, limited so as not to go past tAim (e.g. the next coupling time in interactive mode)
     h_ = hNew_;
+    if (tAim > tSolve_)
+      h_ = min(h_, tAim - tSolve_);
 
     // Call the algebraic solver, analyze the result and detect mode or z change if the algebraic solver has converged
     SolverStatus_t status = CONV;
