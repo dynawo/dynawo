@@ -32,7 +32,6 @@
 #include "TLTimeline.h"
 
 #include "CRVCurvesCollectionFactory.h"
-#include "CRVCurveFactory.h"
 
 #include "FSVFinalStateValuesCollectionFactory.h"
 #include "FSVFinalStateValuesCollection.h"
@@ -92,10 +91,6 @@ using lostEquipments::LostEquipmentsCollectionFactory;
 
 using parameters::ParametersSet;
 using parameters::ParametersSetFactory;
-
-using std::chrono::steady_clock;
-using std::chrono::microseconds;
-using std::chrono::duration_cast;
 
 namespace DYN {
 
@@ -250,10 +245,6 @@ SimulationRT::configureRTCurves() {
   }
   exportCurvesMode_ = EXPORT_CURVES_NONE;
   exportFinalStateValuesMode_ = EXPORT_FINAL_STATE_VALUES_NONE;
-  // Add simulation time to curves
-  constexpr bool sendSimulationMetrics_ = true;
-  if (sendSimulationMetrics_)
-    initComputationTimeCurve();
 }
 
 void
@@ -287,7 +278,6 @@ SimulationRT::simulate() {
   model_->evalCalculatedVariables(tCurrent_, solver_->getCurrentY(), solver_->getCurrentYP(), zCurrent_);
   constexpr bool updateCalculatedVariable = false;
   constexpr bool criteriaChecked = true;
-  initComputationTimeCurve();
   updateCurves(updateCalculatedVariable);  // initial curves
 
   if (outputDispatcher_)
@@ -310,7 +300,11 @@ SimulationRT::simulate() {
     clock_->start(tCurrent_);
 
     double nextOutputT = tCurrent_ + couplingTimeStep_;      // Publish after a first period
-    updateStepStart();
+    // Start of the simulation loop and of the first coupling period: one step duration is recorded per coupling period
+    if (stepDurations_) {
+      stepDurations_->start();
+      stepDurations_->beginStep();
+    }
     double constraintsMinTime = -1;   // Time from which constraints should be exported
 
     while (!end() && !clock_->getStopMessageReceived() && !SignalHandler::gotExitSignal()) {
@@ -340,8 +334,8 @@ SimulationRT::simulate() {
       // If simulated time corresponds to a completed period, publish the results at the end of the step,
       // then wait for trigger and apply actions before next time step simulation
       if (doubleEquals(tCurrent_, nextOutputT) || tCurrent_ > nextOutputT) {
-        // Set up step times
-        updateStepComputationTime();
+        if (stepDurations_)
+          stepDurations_->endStep(tCurrent_);
         updateCurves(true);
 
         outputDispatcher_->publishCurves(curvesCollection_);
@@ -358,7 +352,8 @@ SimulationRT::simulate() {
         }
         nextOutputT += couplingTimeStep_;
         clock_->wait(tCurrent_);
-        updateStepStart();
+        if (stepDurations_)
+          stepDurations_->beginStep();
         actionBuffer_->applyActions();
       }
 
@@ -390,27 +385,6 @@ SimulationRT::simulate() {
     endSimulationWithError(criteriaChecked);
     throw;
   }
-}
-
-void
-SimulationRT::updateStepStart() {
-  stepStart_ = steady_clock::now();
-}
-
-void
-SimulationRT::updateStepComputationTime() {
-  stepComputationTime_ = (1./1000)*static_cast<double>(duration_cast<microseconds>(steady_clock::now() - stepStart_).count());
-}
-
-void
-SimulationRT::initComputationTimeCurve() {
-  std::shared_ptr<curves::Curve> curve = curves::CurveFactory::newCurve();
-  curve->setModelName("Simulation");
-  curve->setVariable("stepDurationMs");
-  curve->setAvailable(true);
-  curve->setBuffer(&stepComputationTime_);
-  curve->setExportType(curves::Curve::EXPORT_AS_FINAL_STATE_VALUE);
-  curvesCollection_->add(curve);
 }
 
 void

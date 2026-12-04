@@ -123,29 +123,12 @@ class SimulationRT: public Simulation {
   void simulate() override;
 
  private:
-   /**
-   * @brief initiate time step value
-   */
-  void updateStepStart();
-
-  /**
-   * @brief update current step time
-   */
-  void updateStepComputationTime();
-
-  /**
-   * @brief add curve for step duration
-   */
-  void initComputationTimeCurve();
-
   /**
    * @brief publish state dump
    */
   void publishStateDump() const;
 
  protected:
-  std::chrono::steady_clock::time_point stepStart_;             ///< Clock time before step (after sleep)
-  double stepComputationTime_;                                  ///< Step computation time in ms
   double couplingTimeStep_;                                     ///< Simulation period to call for wait / output values in seconds
 
   std::shared_ptr<Clock> clock_;                                ///< Clock managing RT pace
