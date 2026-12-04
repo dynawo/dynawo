@@ -43,7 +43,7 @@ model WTG4BCurrentSource "WECC Wind Type 4B Model (including a plant controller)
     DbdPu = 0.01,
     EMaxPu = 0.5,
     EMinPu = -0.5,
-    FDbd1Pu = 0.004,
+    FDbd1Pu = -0.004,
     FDbd2Pu = 1,
     FEMaxPu = 999,
     FEMinPu = -999,

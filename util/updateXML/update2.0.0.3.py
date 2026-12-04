@@ -28,7 +28,7 @@ def update(jobs):
       for bbm in bbms:
         value = bbm.parset.get_param_value(prefix + "_RefFlag")
         bbm.parset.remove_param_or_ref(prefix + "_RefFlag")
-        bbm.parset.add_param("INT", prefix + "_RefFlag", if value = true then 1 else 0)
+        bbm.parset.add_param("INT", prefix + "_RefFlag", if value == True then 1 else 0)
         value2 = bbm.parset.get_param_value(prefix + "_VFrz")
         bbm.parset.remove_param_or_ref(prefix + "_VFrz")
         bbm.parset.add_param("DOUBLE", prefix + "_VFrzPu", value2)

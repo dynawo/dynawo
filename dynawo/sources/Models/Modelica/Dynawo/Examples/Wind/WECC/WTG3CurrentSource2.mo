@@ -45,7 +45,7 @@ model WTG3CurrentSource2 "WECC Wind Type 3 Model (including the plant controller
     Dshaft = 2.7,
     EMaxPu = 0.5,
     EMinPu = -0.5,
-    FDbd1Pu = 0.004,
+    FDbd1Pu = -0.004,
     FDbd2Pu = 1,
     FEMaxPu = 999,
     FEMinPu = -999,

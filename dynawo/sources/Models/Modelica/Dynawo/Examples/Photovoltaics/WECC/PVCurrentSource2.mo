@@ -44,7 +44,7 @@ model PVCurrentSource2 "WECC PV Model on infinite bus"
     DbdPu = 0.01,
     EMaxPu = 999,
     EMinPu = -999,
-    FDbd1Pu = 0.004,
+    FDbd1Pu = -0.004,
     FDbd2Pu = 1,
     FEMaxPu = 999,
     FEMinPu = -999,
@@ -185,7 +185,7 @@ model PVCurrentSource2 "WECC PV Model on infinite bus"
     Placement(transformation(origin = {90, 0}, extent = {{-10, 10}, {10, -10}}, rotation = 180)));
   Modelica.Blocks.Sources.Constant omegaRefPu(k = 1) annotation(
     Placement(transformation(origin = {90, 40}, extent = {{-10, 10}, {10, -10}}, rotation = 180)));
-  Modelica.Blocks.Sources.Constant URefPu(k = PV.URef0Pu) annotation(
+  Modelica.Blocks.Sources.Constant URefPu(k = PV.wecc_repc.URef0Pu) annotation(
     Placement(transformation(origin = {90, 80}, extent = {{-10, 10}, {10, -10}}, rotation = 180)));
   Modelica.Blocks.Sources.Constant PFaRef(k = acos(PV.PF0)) annotation(
     Placement(transformation(origin = {90, -80}, extent = {{-10, 10}, {10, -10}}, rotation = 180)));

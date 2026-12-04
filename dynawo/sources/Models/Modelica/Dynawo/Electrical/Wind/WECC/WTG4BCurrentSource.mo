@@ -50,12 +50,12 @@ model WTG4BCurrentSource "WECC Wind Turbine model with a current source as inter
     QConv0Pu = QConv0Pu,
     QMaxREPCPu = QMaxREPCPu,
     QMinREPCPu = QMinREPCPu,
-    RcPu = RPu,
+    RcPu = RPu * SNom / SystemBase.SnRef,
     RefFlag = RefFlag,
     SNom = SNom,
     VCompFlag = VCompFlag,
     VFrzPu = VFrzPu,
-    XcPu = XPu,
+    XcPu = XPu * SNom / SystemBase.SnRef,
     iControl0Pu = iControl0Pu,
     tFilterPC = tFilterPC,
     tFt = tFt,
@@ -93,7 +93,7 @@ equation
 
   annotation(
     preferredView = "diagram",
-    Documentation(info = "<html><head></head><body><p> This block contains the generic WECC WTG model according to (in case page cannot be found, copy link in browser): <br><a href=\"https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf\">https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf</a> </p>
+    Documentation(info = "<html><head></head><body><p> This block contains the generic WECC WTG model.</p>
 <p>This model could also be used for Photovoltaics current source modeling.</p><p> The overall model is structured as follows:
 </p><ul>
 <li> Main model: WECC_Wind with terminal connection and measurement inputs for P/Q/U/I. </li>

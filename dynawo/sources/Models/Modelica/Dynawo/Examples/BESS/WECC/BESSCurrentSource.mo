@@ -44,7 +44,7 @@ model BESSCurrentSource "WECC BESS with REEC-C and REGC-B with a plant controlle
     DbdPu = 0,
     EMaxPu = 0.1,
     EMinPu = -0.1,
-    FDbd1Pu = 0.00083,
+    FDbd1Pu = -0.00083,
     FDbd2Pu = 0.00083,
     FEMaxPu = 999,
     FEMinPu = -999,

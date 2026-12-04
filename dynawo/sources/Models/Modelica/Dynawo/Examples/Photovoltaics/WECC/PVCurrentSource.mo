@@ -43,7 +43,7 @@ model PVCurrentSource "WECC PV Model on infinite bus"
     DbdPu = 0.01,
     EMaxPu = 999,
     EMinPu = -999,
-    FDbd1Pu = 0.004,
+    FDbd1Pu = -0.004,
     FDbd2Pu = 1,
     FEMaxPu = 999,
     FEMinPu = -999,
