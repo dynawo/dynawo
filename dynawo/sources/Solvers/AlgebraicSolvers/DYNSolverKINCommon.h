@@ -144,6 +144,7 @@ class SolverKINCommon {
   SUNMatrix sundialsMatrix_;  ///< sparse SUNMatrix
   N_Vector sundialsVectorY_;  ///< variables values stored in Sundials structure
   sunindextype* lastRowVals_;  ///< save of last Jacobian structure, to force symbolic factorization if structure change
+  std::vector<bool> lastZeroPattern_;  ///< (almost) zero terms of the last Jacobian, to force a factorization with pivoting if they change
 
   unsigned int numF_;  ///< number of equations to solve
   double t0_;  ///< initial time to use
