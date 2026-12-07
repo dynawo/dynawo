@@ -294,14 +294,16 @@ ModelLine::getY0() {
     y_[ii2YNum_] = ii02_;
   }
   if (dynLineModel_) {
-    y_[irbYNum_] = ir01_;
-    y_[iibYNum_] = ii01_;
-    if (getConnectionState() == CLOSED) {
-      // branch current = current side 1 - current of the shunt admittance side 1
-      const double ur01 = modelBus1_->ur();
-      const double ui01 = modelBus1_->ui();
-      y_[irbYNum_] -= conduct1_ * ur01 - suscept1_ * ui01;
-      y_[iibYNum_] -= conduct1_ * ui01 + suscept1_ * ur01;
+    y_[irbYNum_] = 0.;
+    y_[iibYNum_] = 0.;
+    const double denom = resistance_ * resistance_ + reactance_ * reactance_;
+    if (getConnectionState() == CLOSED && !doubleIsZero(denom)) {
+      // steady state of the branch equations of evalF (dIb/dt = 0, omegaRef = 1): U1 - U2 = (R + j * X) * Ib
+      // computed from the initial bus voltages so that the initial point is an equilibrium of the dynamic line
+      const double dur = modelBus1_->ur() - modelBus2_->ur();
+      const double dui = modelBus1_->ui() - modelBus2_->ui();
+      y_[irbYNum_] = (resistance_ * dur + reactance_ * dui) / denom;
+      y_[iibYNum_] = (resistance_ * dui - reactance_ * dur) / denom;
     }
     y_[omegaRefNum_] = 1;
     yp_[irbYNum_] = 0;
