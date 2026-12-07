@@ -630,9 +630,19 @@ endif()
 unset(OMCompiler CACHE)
 unset(OMDevPackage CACHE)
 
+# Fingerprint of the Dynawo patch of OpenModelica (generated code, structure file...): written next to omcDynawo when it is
+# installed, checked when an existing omcDynawo is reused, so that an OpenModelica built with another patch is detected.
+# Line endings are normalized: the fingerprint must not depend on the git configuration of the checkout.
+set(openmodelica_common_patch ${CMAKE_CURRENT_SOURCE_DIR}/openmodelica/patch/common/openmodelica.patch)
+file(READ ${openmodelica_common_patch} openmodelica_patch_content)
+string(REPLACE "\r\n" "\n" openmodelica_patch_content "${openmodelica_patch_content}")
+string(SHA256 openmodelica_patch_sha256 "${openmodelica_patch_content}")
+set(openmodelica_patch_sha256_file_name omcDynawo.patch.sha256)
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/${openmodelica_patch_sha256_file_name} "${openmodelica_patch_sha256}\n")
+
 find_program(OMCompiler omcDynawo${CMAKE_EXECUTABLE_SUFFIX} PATHS ${OPENMODELICA_INSTALL}/bin NO_DEFAULT_PATH)
 
-# An existing omcDynawo is reused as is: make sure it is the expected version
+# An existing omcDynawo is reused as is: make sure it is the expected version, built with the current patch
 if(OMCompiler)
   execute_process(COMMAND ${OMCompiler} --version
                   OUTPUT_VARIABLE omc_version_output
@@ -640,6 +650,14 @@ if(OMCompiler)
   string(REGEX MATCH "v([0-9]+\\.[0-9]+\\.[0-9]+)" omc_version_match "${omc_version_output}")
   if(NOT "${CMAKE_MATCH_1}" VERSION_EQUAL "${openmodelica_version}")
     message(FATAL_ERROR "${OMCompiler} is '${omc_version_output}' but OpenModelica ${openmodelica_version} is required: "
+                        "remove this installation or set OPENMODELICA_INSTALL to another directory.")
+  endif()
+  set(omc_patch_sha256 "")
+  if(EXISTS ${OPENMODELICA_INSTALL}/bin/${openmodelica_patch_sha256_file_name})
+    file(STRINGS ${OPENMODELICA_INSTALL}/bin/${openmodelica_patch_sha256_file_name} omc_patch_sha256 LIMIT_COUNT 1)
+  endif()
+  if(NOT "${omc_patch_sha256}" STREQUAL "${openmodelica_patch_sha256}")
+    message(FATAL_ERROR "${OMCompiler} was not built with the current Dynawo patch of OpenModelica (${openmodelica_common_patch}): "
                         "remove this installation or set OPENMODELICA_INSTALL to another directory.")
   endif()
 endif()
@@ -703,6 +721,7 @@ if(NOT OMCompiler)
               COMMAND     ${CMAKE_COMMAND} -E copy_directory ${OMDEV_HOME}/tools/msys/mingw64/bin <INSTALL_DIR>/tools/msys/mingw64/bin
               COMMAND     ${CMAKE_COMMAND} -E copy_directory ${OMDEV_HOME}/tools/msys/mingw64/lib/gcc <INSTALL_DIR>/tools/msys/mingw64/lib/gcc
               COMMAND     ${CMAKE_COMMAND} -E copy_if_different ${openmodelica_omdev_extra_dlls} <INSTALL_DIR>/bin
+              COMMAND     ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/${openmodelica_patch_sha256_file_name} <INSTALL_DIR>/bin
     )
   else()
     # Recent compilers turn implicit declarations and other legacy C constructs into errors
@@ -749,6 +768,7 @@ if(NOT OMCompiler)
       BUILD_COMMAND       ${CMAKE_COMMAND} -E env ${openmodelica_cflags} make -j ${CPU_COUNT} omc
       INSTALL_COMMAND     make install
               COMMAND     cd <INSTALL_DIR>/bin && ln -s -f omc omcDynawo
+              COMMAND     ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_BINARY_DIR}/${openmodelica_patch_sha256_file_name} <INSTALL_DIR>/bin
     )
   endif()
   ExternalProject_Get_Property(openmodelica install_dir)

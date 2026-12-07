@@ -91,6 +91,7 @@ MultiIncorrectConnection    =             impossible to connect two elements : %
 MultiSubModelNotFound       =             model %1% named %2% not found (research key %3%)
 UndefJCalculatedVarI        =             getDefJCalculatedVarI is not defined for this variable %1%
 UndefCalculatedVarI         =             evalCalculatedVarI is not defined for this variable %1%
+NoSymbolicJacobianForEquation =           model %1%: no symbolic jacobian for the equation %2%, use jacobianType 'ADEPT'
 NetworkUndefCalculatedVar   =             calculated Variable definition does not exist for variable num %1%
 SubModelUnknownElement      =             element %1% not found in subModel %2% (type %3%)
 SubModelOverridenElement    =             element %1% in subModel %2% is overriden by another model and should not be accessed

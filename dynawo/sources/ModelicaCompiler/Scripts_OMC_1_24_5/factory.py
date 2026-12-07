@@ -2050,10 +2050,10 @@ class Factory:
         return self.list_for_setf
 
     ##
-    # Prepares the lines that compute, once per evalJtTerm call, every jacobian->tmpVars[]
+    # Prepares the lines that compute, once per evalJacobianColumn call, every jacobian->tmpVars[]
     # entry from the *_12jac.c file. These are intermediate derivatives (not tied to any
     # DAE equation) that other jacobian bodies read by index, so they must be refreshed
-    # for the current seed vector before any "if (fIndex == ...)" branch runs.
+    # for the current seed vector before any equation block runs.
     # @param self : object pointer
     # @return list of lines
     def get_body_for_shared_tmp_vars(self):
@@ -2133,13 +2133,12 @@ class Factory:
         return text_to_return
 
     ##
-    # prepare the lines that constitues the body of defineParameters
+    # prepare the symbolic jacobian of each equation, one block "if (fIndex == k) { ... return e; }" per equation
+    # after the shared tmpVars: intermediate text transformed by prepare_for_evaljacobiancolumn
     # @param self : object pointer
     # @return
     def prepare_for_evaljt(self):
         if len(self.get_list_eq_syst()) == 0:
-            # TODO ADD A THROW IN THIS CASE
-            self.list_for_evaljt.append("  return 0.;\n")
             return
         ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
         index = 0
@@ -2152,7 +2151,6 @@ class Factory:
         self.list_for_evaljt.append("  jacobian->seedVars[varIndex] = 1.;\n\n")
         # The calculated variables are read from the cache filled by the residual evaluation: evalCalculatedVarI
         # recomputes all its calculated dependencies recursively without cache, which explodes on deep chains
-        # (evalJtTerm is called for every (equation, variable) pair)
         for line in self.get_body_for_shared_tmp_vars():
             match = ptrn_calc_var.findall(line)
             for name in match:
@@ -2190,9 +2188,6 @@ class Factory:
             self.list_for_evaljt.append("  }")
             self.list_for_evaljt.append("\n\n")
 
-        #TODO PROPER ERROR
-        self.list_for_evaljt.append("  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);\n")
-
         convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], self.list_for_evaljt)
 
         # remove atan3, replace pow by pow_dynawo
@@ -2206,14 +2201,7 @@ class Factory:
             self.list_for_evaljt [index] = line
 
     ##
-    # returns the lines that constitues the body of evalJt
-    # @param self : object pointer
-    # @return list of lines
-    def get_list_for_evaljt(self):
-        return self.list_for_evaljt
-
-    ##
-    # Prepare the bodies of evalJacobianColumn and getJacobianStructure from the body of evalJtTerm:
+    # Prepare the bodies of evalJacobianColumn and getJacobianStructure from the text prepared by prepare_for_evaljt:
     # - evalJacobianColumn computes all the equations for one variable, the shared tmpVars once:
     #   "if (fIndex == k) { ... return e; }" becomes "{ ... dF[k] = e; }"
     # - the structure is read in the very code that is evaluated: an equation depends on the seeds it reads, directly
@@ -2269,15 +2257,13 @@ class Factory:
             resolved[tmp] = seeds
             return seeds
 
-        # an equation block of evalJtTerm: "  {", name, "if (fIndex == k) {", ..., "  }" (closing the if), "  }"
+        # an equation block prepared by prepare_for_evaljt: "  {", name, "if (fIndex == k) {", ..., "  }" (closing the if), "  }"
         structure = {}
         eq_index = None
         eq_lines = []
         nb_returns = 0
         for line in self.list_for_evaljt:
             if eq_index is None:
-                if line.startswith("  throw DYNError(Error::MODELER, UndefCalculatedVarI, 0);") or line == "  return 0.;\n":
-                    continue
                 match = ptrn_eq_start.match(line)
                 if match is not None:
                     eq_index = int(match.group('index'))
