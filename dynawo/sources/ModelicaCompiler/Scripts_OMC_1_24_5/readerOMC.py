@@ -1652,6 +1652,28 @@ class ReaderOMC:
             if to_param_address(var_name) == "constVars" and has_param_address("der("+var_name+")"):
                 set_param_address(var_name, "realVars")
 
+    ##
+    # Check whether a variable is a discrete alias without its own address
+    # @param self : object pointer
+    # @param var : variable to check
+    # @return True if var is a discrete alias that stays an alias
+    def is_discrete_alias_without_address(self, var):
+        return var.get_variability() == "discrete" and "ALIAS VAR" in str(to_param_address(var.get_name()))
+
+    ##
+    # Check whether a variable only depends on fixed variables
+    # @param self : object pointer
+    # @param var_name : name of the variable to check
+    # @return True if var_name has at least one dependency and all of them are known fixed variables
+    def depends_only_on_fixed_vars(self, var_name):
+        deps = self.map_vars_depend_vars[var_name]
+        if len(deps) == 0:
+            return False
+        for dep_name in deps:
+            dep = self.find_variable_from_name(dep_name)
+            if dep is None or not dep.is_fixed():
+                return False
+        return True
 
     def correct_fixed_status(self):
         modified = True
@@ -1689,8 +1711,10 @@ class ReaderOMC:
                                         print_info("Removing fixed flag from alias variable " + var2.get_name())
                                         alias_modified = True
                             break
+                    # a variable computed only from fixed variables stays fixed whatever the status of its aliases
                     for var2 in self.list_vars:
-                        if var2.get_alias_name() == var_name and not var2.is_fixed():
+                        if var2.get_alias_name() == var_name and not var2.is_fixed() \
+                        and not self.depends_only_on_fixed_vars(var_name):
                             print_info("Removing fixed flag from variable " + var.get_name() +" (alias of non fixed variable " + var2.get_name()+")")
                             var.set_fixed(False)
                             modified = True
@@ -1739,7 +1763,9 @@ class ReaderOMC:
                 if var.get_alias_name() != "":
                     alias_var = self.find_variable_from_name(var.get_alias_name())
                     assert(alias_var != None)
-                    if alias_var.is_fixed() and not var.is_fixed():
+                    # a discrete alias without its own address stays an alias
+                    if alias_var.is_fixed() and not var.is_fixed() \
+                    and not self.is_discrete_alias_without_address(var):
                         var.set_fixed(True)
                         print_info("variable " + var.get_name() + " is considered as fixed (alias of fixed variable " + var.get_alias_name()+").")
                         modified = True
