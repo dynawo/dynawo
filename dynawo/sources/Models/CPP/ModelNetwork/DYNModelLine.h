@@ -158,6 +158,44 @@ class ModelLine : public ModelQuadripole {
   double ii2(double ur1, double ui1, double ur2, double ui2) const;
 
   /**
+   * @brief compute the current flowing from the bus into the line on side 1, as injected into the bus:
+   * dynamic line model when the line is dynamic (out of the initialization model), static admittance model otherwise
+   * @param ur1 real part of the voltage on side 1
+   * @param ui1 imaginary part of the voltage on side 1
+   * @param ur2 real part of the voltage on side 2
+   * @param ui2 imaginary part of the voltage on side 2
+   * @param ir real part of the current on side 1
+   * @param ii imaginary part of the current on side 1
+   */
+  void evalCurrentSide1(double ur1, double ui1, double ur2, double ui2, double& ir, double& ii) const;
+
+  /**
+   * @brief compute the current flowing from the bus into the line on side 2, as injected into the bus:
+   * dynamic line model when the line is dynamic (out of the initialization model), static admittance model otherwise
+   * @param ur1 real part of the voltage on side 1
+   * @param ui1 imaginary part of the voltage on side 1
+   * @param ur2 real part of the voltage on side 2
+   * @param ui2 imaginary part of the voltage on side 2
+   * @param ir real part of the current on side 2
+   * @param ii imaginary part of the current on side 2
+   */
+  void evalCurrentSide2(double ur1, double ui1, double ur2, double ui2, double& ir, double& ii) const;
+
+  /**
+   * @brief whether the currents are computed with the dynamic line model (dynamic line, out of the initialization model)
+   * @return @b true if the dynamic line model is used for the currents
+   */
+  bool hasDynamicCurrents() const;
+
+  /**
+   * @brief compute the jacobian of a current-dependent calculated variable of a dynamic line
+   * with respect to (ur1, ui1, ur2, ui2, IBranch_re, IBranch_im, omegaRef)
+   * @param numCalculatedVar index of the calculated variable (current, active or reactive power)
+   * @param res values of the jacobian
+   */
+  void evalJCalculatedVarIDynamicLine(unsigned numCalculatedVar, std::vector<double>& res) const;
+
+  /**
    * @brief get the partial derivative of ir1 with respect to Ur1
    * @return the partial derivative of ir1 with respect to Ur1
    */
