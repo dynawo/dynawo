@@ -11,6 +11,7 @@
 
 /** @file  DYNModelLine.cpp */
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <cassert>
@@ -566,12 +567,56 @@ ModelLine::evalNodeInjection() {
   if (dynLineModel_) {
     if (getConnectionState() != CLOSED)
       return;
-    const double omegaRefVal = omegaRef();
-    modelBus1_->irAdd(conduct1_ * ur1Val + suscept1_ * urp1() / omegaNom_ - suscept1_ * omegaRefVal * ui1Val + y_[irbYNum_]);
-    modelBus1_->iiAdd(conduct1_ * ui1Val + suscept1_ * uip1() / omegaNom_ + suscept1_ * omegaRefVal * ur1Val + y_[iibYNum_]);
-    modelBus2_->irAdd(conduct2_ * ur2Val + suscept2_ * urp2() / omegaNom_ - suscept2_ * omegaRefVal * ui2Val - y_[irbYNum_]);
-    modelBus2_->iiAdd(conduct2_ * ui2Val + suscept2_ * uip2() / omegaNom_ + suscept2_ * omegaRefVal * ur2Val - y_[iibYNum_]);
+    double irVal = 0.;
+    double iiVal = 0.;
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+    modelBus1_->irAdd(irVal);
+    modelBus1_->iiAdd(iiVal);
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+    modelBus2_->irAdd(irVal);
+    modelBus2_->iiAdd(iiVal);
   }
+}
+
+bool
+ModelLine::hasDynamicCurrents() const {
+  return dynLineModel_ && !network_->isInitModel();
+}
+
+void
+ModelLine::evalCurrentSide1(const double ur1Val, const double ui1Val, const double ur2Val, const double ui2Val, double& ir, double& ii) const {
+  if (!hasDynamicCurrents()) {
+    ir = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
+    ii = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
+    return;
+  }
+  if (getConnectionState() != CLOSED) {
+    ir = 0.;
+    ii = 0.;
+    return;
+  }
+  // i1 = G1 * U1 + B1 / omegaNom * dU1/dt + j * omegaRef * B1 * U1 + IBranch
+  const double omegaRefVal = omegaRef();
+  ir = conduct1_ * ur1Val + suscept1_ * urp1() / omegaNom_ - suscept1_ * omegaRefVal * ui1Val + y_[irbYNum_];
+  ii = conduct1_ * ui1Val + suscept1_ * uip1() / omegaNom_ + suscept1_ * omegaRefVal * ur1Val + y_[iibYNum_];
+}
+
+void
+ModelLine::evalCurrentSide2(const double ur1Val, const double ui1Val, const double ur2Val, const double ui2Val, double& ir, double& ii) const {
+  if (!hasDynamicCurrents()) {
+    ir = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
+    ii = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+    return;
+  }
+  if (getConnectionState() != CLOSED) {
+    ir = 0.;
+    ii = 0.;
+    return;
+  }
+  // i2 = G2 * U2 + B2 / omegaNom * dU2/dt + j * omegaRef * B2 * U2 - IBranch
+  const double omegaRefVal = omegaRef();
+  ir = conduct2_ * ur2Val + suscept2_ * urp2() / omegaNom_ - suscept2_ * omegaRefVal * ui2Val - y_[irbYNum_];
+  ii = conduct2_ * ui2Val + suscept2_ * uip2() / omegaNom_ + suscept2_ * omegaRefVal * ur2Val - y_[iibYNum_];
 }
 
 void
@@ -895,10 +940,12 @@ ModelLine::evalCalculatedVars() {
   const double ui1Val = ui1();
   const double ur2Val = ur2();
   const double ui2Val = ui2();
-  const double ir1Val = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ii1Val = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ir2Val = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ii2Val = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+  double ir1Val = 0.;
+  double ii1Val = 0.;
+  double ir2Val = 0.;
+  double ii2Val = 0.;
+  evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, ir1Val, ii1Val);
+  evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, ir2Val, ii2Val);
 
   calculatedVars_[u1Num_] = hypot(ur1Val, ui1Val);  // Voltage amplitude side 1
   calculatedVars_[u2Num_] = hypot(ur2Val, ui2Val);  // Voltage amplitude side 2
@@ -953,8 +1000,9 @@ ModelLine::evalCalculatedVarI(unsigned i) const {
 
   // variables side 1, requiring i only this side
   if (varSide(i) == 1) {
-    double ir1Val = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
-    double ii1Val = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
+    double ir1Val = 0.;
+    double ii1Val = 0.;
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, ir1Val, ii1Val);
 
     if (i == p1Num_)
       return ur1Val * ir1Val + ui1Val * ii1Val;  // Active power side 1
@@ -979,8 +1027,9 @@ ModelLine::evalCalculatedVarI(unsigned i) const {
 
   // variables side 2, requiring i only this side
   if (varSide(i) == 2) {
-    double ir2Val = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
-    double ii2Val = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+    double ir2Val = 0.;
+    double ii2Val = 0.;
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, ir2Val, ii2Val);
 
     if (i == p2Num_)
       return ur2Val * ir2Val + ui2Val * ii2Val;  // Active power side 2
@@ -1047,6 +1096,12 @@ ModelLine::getIndexesOfVariablesUsedForCalculatedVarI(unsigned i, vector<int> & 
     numVars.push_back(ur2YNumGlobal());
     numVars.push_back(ui2YNumGlobal());
   }
+  if (needU1 && needU2 && dynLineModel_) {
+    // the currents of a dynamic line also depend on the branch current and on omegaRef (see evalJCalculatedVarIDynamicLine)
+    numVars.push_back(globalYIndex(irbYNum_));
+    numVars.push_back(globalYIndex(iibYNum_));
+    numVars.push_back(globalYIndex(omegaRefNum_));
+  }
 }
 
 void
@@ -1068,6 +1123,11 @@ ModelLine::evalJCalculatedVarI(unsigned i, vector<double>& res) const {
     double U2 = evalCalculatedVarI(u2Num_);
     res[0] = (doubleIsZero(U2)) ? 0 : ur2() / U2;  // dU2/dUr2
     res[1] = (doubleIsZero(U2)) ? 0 : ui2() / U2;  // dU2/dUi2
+    return;
+  }
+
+  if (dynLineModel_) {
+    evalJCalculatedVarIDynamicLine(i, res);
     return;
   }
 
@@ -1163,6 +1223,92 @@ ModelLine::evalJCalculatedVarI(unsigned i, vector<double>& res) const {
     res[2] = factor * (ii2_dUr2_ * ii2Val + ir2_dUr2_ * ir2Val) / i2Val;   // dI2/dUr2
     res[3] = factor * (ii2_dUi2_ * ii2Val + ir2_dUi2_ * ir2Val) / i2Val;   // dI2/dUi2
   }
+}
+
+void
+ModelLine::evalJCalculatedVarIDynamicLine(const unsigned i, vector<double>& res) const {
+  // variables order, see getIndexesOfVariablesUsedForCalculatedVarI
+  constexpr int ur1Idx = 0;
+  constexpr int ui1Idx = 1;
+  constexpr int ur2Idx = 2;
+  constexpr int ui2Idx = 3;
+  constexpr int irbIdx = 4;
+  constexpr int iibIdx = 5;
+  constexpr int omegaRefIdx = 6;
+  constexpr int nbVars = 7;
+  assert(res.size() == static_cast<size_t>(nbVars) && "ModelLine: unexpected size for the calculated variable jacobian of a dynamic line");
+  std::fill(res.begin(), res.end(), 0.);
+
+  if (getConnectionState() != CLOSED)
+    return;
+
+  const double ur1Val = ur1();
+  const double ui1Val = ui1();
+  const double ur2Val = ur2();
+  const double ui2Val = ui2();
+  const bool side1 = varSide(i) == 1;
+  const double urVal = side1 ? ur1Val : ur2Val;
+  const double uiVal = side1 ? ui1Val : ui2Val;
+  double irVal = 0.;
+  double iiVal = 0.;
+  if (side1)
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+  else
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+
+  // partial derivatives of the current of the side: i = G * U + B / omegaNom * dU/dt + j * omegaRef * B * U +/- IBranch
+  // the term B / omegaNom * dU/dt depends on the derivatives and is not taken into account
+  // (calculated variables are assumed not to depend on the derivatives)
+  const double conduct = side1 ? conduct1_ : conduct2_;
+  const double suscept = side1 ? suscept1_ : suscept2_;
+  const double branchSign = side1 ? 1. : -1.;
+  const int urIdx = side1 ? ur1Idx : ur2Idx;
+  const int uiIdx = side1 ? ui1Idx : ui2Idx;
+  const double omegaRefVal = omegaRef();
+  double dIr[nbVars] = {0.};
+  double dIi[nbVars] = {0.};
+  dIr[urIdx] = conduct;
+  dIr[uiIdx] = - suscept * omegaRefVal;
+  dIr[irbIdx] = branchSign;
+  dIr[omegaRefIdx] = - suscept * uiVal;
+  dIi[urIdx] = suscept * omegaRefVal;
+  dIi[uiIdx] = conduct;
+  dIi[iibIdx] = branchSign;
+  dIi[omegaRefIdx] = suscept * urVal;
+
+  if (i == p1Num_ || i == p2Num_) {
+    // P = ur * ir + ui * ii
+    for (int k = 0; k < nbVars; ++k)
+      res[k] = urVal * dIr[k] + uiVal * dIi[k];
+    res[urIdx] += irVal;
+    res[uiIdx] += iiVal;
+    return;
+  }
+
+  if (i == q1Num_ || i == q2Num_) {
+    // Q = ir * ui - ii * ur
+    for (int k = 0; k < nbVars; ++k)
+      res[k] = uiVal * dIr[k] - urVal * dIi[k];
+    res[uiIdx] += irVal;
+    res[urIdx] -= iiVal;
+    return;
+  }
+
+  // i1Num_, iSide1Num_, iS1ToS2Side1Num_, iS2ToS1Side1Num_ or their side 2 counterparts left
+  const double iVal = hypot(irVal, iiVal);
+  if (doubleIsZero(iVal))
+    return;
+
+  double factor = 1.;
+  if (i != i1Num_ && i != i2Num_) {
+    factor *= factorPuToA_;
+    if (i != iSide1Num_ && i != iSide2Num_)
+      factor *= sign(urVal * irVal + uiVal * iiVal);  // sign(P)
+    if (i == iS2ToS1Side1Num_ || i == iS1ToS2Side2Num_)
+      factor *= -1;
+  }
+  for (int k = 0; k < nbVars; ++k)
+    res[k] = factor * (irVal * dIr[k] + iiVal * dIi[k]) / iVal;
 }
 
 NetworkComponent::StateChange_t
