@@ -49,8 +49,8 @@
     <par type="DOUBLE" name="generator_PMax" value="1000000"/>
     <par type="DOUBLE" name="generator_PNom" value="1"/>
     <par type="DOUBLE" name="generator_KGover" value="1"/>
-    <par name="generator_QMinTableFile" type="STRING" value="nrt/data/DynaFlow/GeneratorPVTfoRpclTimeline/Diagram.txt"/>
-    <par name="generator_QMaxTableFile" type="STRING" value="nrt/data/DynaFlow/GeneratorPVTfoRpclTimeline/Diagram.txt"/>
+    <par name="generator_QMinTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
+    <par name="generator_QMaxTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
     <par name="generator_QMinTableName" type="STRING" value="tableqmin"/>
     <par name="generator_QMaxTableName" type="STRING" value="tableqmax"/>
   </macroParameterSet>

@@ -56,13 +56,13 @@
     <reference name="hvdc_U2Ref0Pu" origData="IIDM" origName="v2_pu" type="DOUBLE"/>
     <reference name="hvdc_Q1Ref0Pu" origData="IIDM" origName="q1_pu" type="DOUBLE"/>
     <reference name="hvdc_Q2Ref0Pu" origData="IIDM" origName="q2_pu" type="DOUBLE"/>
-    <par type="STRING" name="hvdc_QInj1MinTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableK/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj1MinTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj1MinTableName" value="tableqmin"/>
-    <par type="STRING" name="hvdc_QInj2MinTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableK/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj2MinTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj2MinTableName" value="tableqmin"/>
-    <par type="STRING" name="hvdc_QInj1MaxTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableK/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj1MaxTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj1MaxTableName" value="tableqmax"/>
-    <par type="STRING" name="hvdc_QInj2MaxTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableK/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj2MaxTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj2MaxTableName" value="tableqmax"/>
     <par type="DOUBLE" name="hvdc_QInj1Min0Pu" value="-4.7559"/>
     <par type="DOUBLE" name="hvdc_QInj1Max0Pu" value="3.5853"/>
