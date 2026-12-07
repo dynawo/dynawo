@@ -88,6 +88,7 @@ enableSilentZ_(true),
 optimizeReinitAlgebraicResidualsEvaluations_(true),
 minimumModeChangeTypeForAlgebraicRestoration_(ALGEBRAIC_MODE),
 minimumModeChangeTypeForAlgebraicRestorationInit_(NO_MODE),
+algebraicRestorationDisabled_(false),
 printUnstableRoot_(false),
 printReinitResiduals_(false),
 printResiduals_(false),
@@ -554,11 +555,12 @@ void Solver::Impl::setSolverCommonParameters() {
   const ParameterSolver& minimumModeChangeTypeForAlgebraicRestoration = findParameter("minimumModeChangeTypeForAlgebraicRestoration");
   if (minimumModeChangeTypeForAlgebraicRestoration.hasValue()) {
     const std::string value = minimumModeChangeTypeForAlgebraicRestoration.getValue<string>();
+    algebraicRestorationDisabled_ = (value == "NONE");
     if (value == "ALGEBRAIC")
       minimumModeChangeTypeForAlgebraicRestoration_ = ALGEBRAIC_MODE;
     else if (value == "ALGEBRAIC_J_UPDATE")
       minimumModeChangeTypeForAlgebraicRestoration_ = ALGEBRAIC_J_UPDATE_MODE;
-    else
+    else if (!algebraicRestorationDisabled_)
       Trace::warn() << DYNLog(IncoherentParamMinimumModeChangeType, value) << Trace::endline;
   }
   const ParameterSolver& minimumModeChangeTypeForAlgebraicRestorationInit = findParameter("minimumModeChangeTypeForAlgebraicRestorationInit");

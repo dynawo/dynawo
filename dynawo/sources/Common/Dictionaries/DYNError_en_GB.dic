@@ -40,6 +40,7 @@ SolverIDAError              =             IDA fails to solve the equations
 SolverIDAUnstableRoots      =             roots are unstable during the solve of the equation by the solver IDA
 SolverIDAStepZero           =             cj can't be equal to zero
 SolverIDANoContinuousVars   =             solverIDA cannot solve simulated problem without continuous variable. Please use SolverSIM.
+SolverIDAAlgebraicRestorationRequired =     solverIDA needs the algebraic restoration to restart after a mode change, minimumModeChangeTypeForAlgebraicRestoration cannot be NONE. Please use SolverSIM or SolverTRAP.
 SolverCreateKINSOL          =             impossible to create the KINSOL's structure
 SolverInitKINSOL            =             error during the KINSOL's intialization
 SolverFuncErrorKINSOL       =             error during the call of KINSOL's function (%1%)

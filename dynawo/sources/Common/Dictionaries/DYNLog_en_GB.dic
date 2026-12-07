@@ -257,6 +257,7 @@ SolverIDATimeScaledURoundPrecisionNotUsed = parameter timeScaledURoundPrecision 
 // --> DYNSolverFixedTimeStep
 SolverFixedTimeStepInitOK     =             initialization of %1% : ok
 SolverFixedTimeStepInitGuessOK =            initial guess of the algebraic solver is accurate, following %1% iterations will be skipped until the next mode change
+SolverFixedTimeStepAlgebraicRestorationSkipped = algebraic restoration skipped at t = %1% (%2%), the next time step starts from the values of the event time step
 // --> DYNSolverKIN
 SolverKINUnknownError         =             unknown error during KINSOL Solve
 SolverKINResidualNorm         =             newton iteration %1% : ||F(y_%1%)*Weight||_Infinity = %2% and ||F(y_%1%)*Weight||_2 = %3%

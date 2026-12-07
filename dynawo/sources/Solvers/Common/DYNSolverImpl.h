@@ -404,6 +404,8 @@ class Solver::Impl : public Solver, private boost::noncopyable {
   modeChangeType_t minimumModeChangeTypeForAlgebraicRestoration_;  ///< parameter to set the minimum mode level at which algebraic restoration will occur
   modeChangeType_t minimumModeChangeTypeForAlgebraicRestorationInit_;  ///< parameter to set the minimum mode level
                                                                        ///< at which algebraic restoration will occur at init
+  bool algebraicRestorationDisabled_;  ///< minimumModeChangeTypeForAlgebraicRestoration set to NONE: no algebraic restoration after a mode change
+                                       ///< during the simulation (fixed-step solvers only)
   bool printUnstableRoot_;  ///< to print unstable root in logs
   bool printReinitResiduals_;  ///< print reinit residuals in logs
   bool printResiduals_;  ///< print residuals during newton resolution

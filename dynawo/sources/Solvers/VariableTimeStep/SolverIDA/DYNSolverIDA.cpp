@@ -161,6 +161,9 @@ SolverIDA::defineSpecificParameters() {
 
 void
 SolverIDA::setSolverSpecificParameters() {
+  // IDA restarts after a mode change from consistent values, which only the algebraic restoration provides
+  if (algebraicRestorationDisabled_)
+    throw DYNError(Error::GENERAL, SolverIDAAlgebraicRestorationRequired);
   order_ = findParameter("order").getValue<int>();
   initStep_ = findParameter("initStep").getValue<double>();
   minStep_ = findParameter("minStep").getValue<double>();
