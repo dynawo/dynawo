@@ -281,38 +281,61 @@ ModelSwitch::close() {
 
 void
 ModelSwitch::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix& jt) {
-  // Column for node current / real part of the voltage (i depending on re(V))
-  // --------------------------------------------------------------------------
+  // With patternInvariantTopology, outside initialization, each column holds the same three
+  // structural terms in the order bus1, bus2, self, and only their values depend on the switch state:
+  //   closed, normal       : ur1 - ur2 = 0  -> bus entries +1 and -1, self entry 0
+  //   closed, loop-breaking: irsw - 1  = 0  -> self entry +1, bus entries 0
+  //   open (or bus1 off)   : irsw      = 0  -> self entry +1, bus entries 0
+  if (network_->useStructuralTerms()) {
+    const bool busCoupling = (getConnectionState() == CLOSED && !modelBus1_->getSwitchOff() && !inLoop_);
 
-  // Switching column
-  jt.changeCol();
+    // Column for the real part
+    jt.changeCol();
+    jt.addStructuralTerm(modelBus1_->urYNum() + rowOffset, busCoupling ? +1. : 0.);
+    jt.addStructuralTerm(modelBus2_->urYNum() + rowOffset, busCoupling ? -1. : 0.);
+    jt.addStructuralTerm(irYNum_ + rowOffset, busCoupling ? 0. : +1.);
 
-  if (getConnectionState() == CLOSED && !modelBus1_->getSwitchOff()) {  // Close switch
-    if (inLoop_) {  // Switch breaking a loop : irsw - 1 = 0
+    // Column for the imaginary part
+    jt.changeCol();
+    jt.addStructuralTerm(modelBus1_->uiYNum() + rowOffset, busCoupling ? +1. : 0.);
+    jt.addStructuralTerm(modelBus2_->uiYNum() + rowOffset, busCoupling ? -1. : 0.);
+    jt.addStructuralTerm(iiYNum_ + rowOffset, busCoupling ? 0. : +1.);
+  } else {
+    // Only the entries of the active equation are written.
+
+    // Column for node current / real part of the voltage (i depending on re(V))
+    // --------------------------------------------------------------------------
+
+    // Switching column
+    jt.changeCol();
+
+    if (getConnectionState() == CLOSED && !modelBus1_->getSwitchOff()) {  // Close switch
+      if (inLoop_) {  // Switch breaking a loop : irsw - 1 = 0
+        jt.addTerm(irYNum_ + rowOffset, +1);
+      } else {  // "Normal" case : ur1 - ur2 = 0
+        jt.addTerm(modelBus1_->urYNum() + rowOffset, +1.);
+        jt.addTerm(modelBus2_->urYNum() + rowOffset, -1.);
+      }
+    } else {  // Open switch : irsw = 0
       jt.addTerm(irYNum_ + rowOffset, +1);
-    } else {  // "Normal" case : ur1 - ur2 = 0
-      jt.addTerm(modelBus1_->urYNum() + rowOffset, +1.);
-      jt.addTerm(modelBus2_->urYNum() + rowOffset, -1.);
     }
-  } else {  // Open switch : irsw = 0
-    jt.addTerm(irYNum_ + rowOffset, +1);
-  }
 
-  // Column for node current / imaginary part of the voltage (i depending on im(V))
-  // ------------------------------------------------------------------------------
+    // Column for node current / imaginary part of the voltage (i depending on im(V))
+    // ------------------------------------------------------------------------------
 
-  // Switching column
-  jt.changeCol();
+    // Switching column
+    jt.changeCol();
 
-  if (getConnectionState() == CLOSED && !modelBus1_->getSwitchOff()) {  // Close switch
-    if (inLoop_) {  // Switch breaking a loop : iisw -1 = 0
+    if (getConnectionState() == CLOSED && !modelBus1_->getSwitchOff()) {  // Close switch
+      if (inLoop_) {  // Switch breaking a loop : iisw -1 = 0
+        jt.addTerm(iiYNum_ + rowOffset, +1.);
+      } else {  // "Normal" case : ui1 - ui2 = 0
+        jt.addTerm(modelBus1_->uiYNum() + rowOffset, +1.);
+        jt.addTerm(modelBus2_->uiYNum() + rowOffset, -1.);
+      }
+    } else {  // Open switch : iisw = 0
       jt.addTerm(iiYNum_ + rowOffset, +1.);
-    } else {  // "Normal" case : ui1 - ui2 = 0
-      jt.addTerm(modelBus1_->uiYNum() + rowOffset, +1.);
-      jt.addTerm(modelBus2_->uiYNum() + rowOffset, -1.);
     }
-  } else {  // Open switch : iisw = 0
-    jt.addTerm(iiYNum_ + rowOffset, +1.);
   }
 }
 

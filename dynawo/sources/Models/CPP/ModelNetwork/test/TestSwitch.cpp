@@ -37,7 +37,7 @@ using boost::shared_ptr;
 namespace DYN {
 
 static std::shared_ptr<ModelSwitch>
-createModelSwitch(bool open, bool initModel) {
+createModelSwitch(bool open, bool initModel, ModelNetwork** networkOut = nullptr) {
   powsybl::iidm::Network networkIIDM("test", "test");
 
   powsybl::iidm::Substation& s = networkIIDM.newSubstation()
@@ -88,6 +88,8 @@ createModelSwitch(bool open, bool initModel) {
   sw->setNetwork(network);
   bus1->setNetwork(network);
   bus2->setNetwork(network);
+  if (networkOut)
+    *networkOut = network;
   return sw;
 }
 
@@ -518,7 +520,9 @@ TEST(ModelsModelNetwork, ModelNetworkSwitchDefineInstantiate) {
 }
 
 TEST(ModelsModelNetwork, ModelNetworkSwitchJt) {
-  std::shared_ptr<ModelSwitch> sw = createModelSwitch(false, false);
+  ModelNetwork* network = nullptr;
+  std::shared_ptr<ModelSwitch> sw = createModelSwitch(false, false, &network);
+  network->setPatternInvariantTopology(true);
   sw->initSize();
 
   std::shared_ptr<ModelBus> bus1 = sw->getModelBus1();
@@ -545,60 +549,193 @@ TEST(ModelsModelNetwork, ModelNetworkSwitchJt) {
   bus2->setReferenceZ(z2.data(), zConnected2, 0);
   bus2->setReferenceY(y2.data(), yp2.data(), f2.data(), 0, 0);
 
+  // With patternInvariantTopology, every state writes 3 entries per column in
+  // the order bus1, bus2, self; only the values change.
   SparseMatrix smj;
   int size = sw->sizeY();
   smj.init(size, size);
   sw->evalJt(1., 0, smj);
-  ASSERT_EQ(smj.nbElem(), 4);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[0], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[1], -1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[2], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[3], -1.);
+  ASSERT_EQ(smj.nbElem(), 6);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[0], 1.);    // bus1
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[1], -1.);   // bus2
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[2], 0.);    // self (structural zero)
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[3], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[4], -1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[5], 0.);
   ASSERT_EQ(smj.Ap_[0], 0);
-  ASSERT_EQ(smj.Ap_[1], 2);
-  ASSERT_EQ(smj.Ap_[2], 4);
+  ASSERT_EQ(smj.Ap_[1], 3);
+  ASSERT_EQ(smj.Ap_[2], 6);
 
   sw->inLoop(true);
   SparseMatrix smj2;
   smj2.init(size, size);
   sw->evalJt(1., 0, smj2);
-  ASSERT_EQ(smj2.nbElem(), 2);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[0], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[1], 1.);
+  ASSERT_EQ(smj2.nbElem(), 6);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[0], 0.);   // bus1 (structural zero)
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[1], 0.);   // bus2 (structural zero)
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[2], 1.);   // self
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[3], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[4], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj2.Ax_[5], 1.);
   ASSERT_EQ(smj2.Ap_[0], 0);
-  ASSERT_EQ(smj2.Ap_[1], 1);
+  ASSERT_EQ(smj2.Ap_[1], 3);
+  ASSERT_EQ(smj2.Ap_[2], 6);
   sw->inLoop(false);
 
   sw->setConnectionState(OPEN);
   SparseMatrix smj3;
   smj3.init(size, size);
   sw->evalJt(1., 0, smj3);
-  ASSERT_EQ(smj3.nbElem(), 2);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[0], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[1], 1.);
+  ASSERT_EQ(smj3.nbElem(), 6);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[0], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[1], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[2], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[3], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[4], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj3.Ax_[5], 1.);
   ASSERT_EQ(smj3.Ap_[0], 0);
-  ASSERT_EQ(smj3.Ap_[1], 1);
+  ASSERT_EQ(smj3.Ap_[1], 3);
+  ASSERT_EQ(smj3.Ap_[2], 6);
   sw->setConnectionState(CLOSED);
 
   int offset = 3;
   sw->init(offset);
   SparseMatrix smj4;
-  smj4.init(size, size);
+  // init(offset) moves irYNum_ and iiYNum_ to offset and offset + 1, so the matrix
+  // needs size + offset rows for the self entries.
+  smj4.init(size + offset, size);
   sw->evalJt(1., 0, smj4);
-  ASSERT_EQ(smj.nbElem(), 4);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[0], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[1], -1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[2], 1.);
-  ASSERT_DOUBLE_EQUALS_DYNAWO(smj.Ax_[3], -1.);
-  ASSERT_EQ(smj.Ap_[0], 0);
-  ASSERT_EQ(smj.Ap_[1], 2);
-  ASSERT_EQ(smj.Ap_[2], 4);
+  ASSERT_EQ(smj4.nbElem(), 6);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[0], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[1], -1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[2], 0.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[3], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[4], -1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smj4.Ax_[5], 0.);
+  ASSERT_EQ(smj4.Ap_[0], 0);
+  ASSERT_EQ(smj4.Ap_[1], 3);
+  ASSERT_EQ(smj4.Ap_[2], 6);
 
 
   SparseMatrix smjPrime;
   smjPrime.init(size, size);
   sw->evalJtPrim(0, smjPrime);
   ASSERT_EQ(smjPrime.nbElem(), 0);
+
+  // With the parameter off, entries are emitted only for the active form, so the element count
+  // follows the switch state: closed/normal 4, in-loop 2, open 2. The matrices are sized
+  // size + offset rows to hold the self entries the loop and open branches emit; the row count
+  // does not affect nbElem/Ap_/Ax_.
+  network->setPatternInvariantTopology(false);
+
+  SparseMatrix smjDefaultClosed;
+  smjDefaultClosed.init(size + offset, size);
+  sw->evalJt(1., 0, smjDefaultClosed);
+  ASSERT_EQ(smjDefaultClosed.nbElem(), 4);
+  ASSERT_EQ(smjDefaultClosed.Ap_[0], 0);
+  ASSERT_EQ(smjDefaultClosed.Ap_[1], 2);
+  ASSERT_EQ(smjDefaultClosed.Ap_[2], 4);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultClosed.Ax_[0], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultClosed.Ax_[1], -1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultClosed.Ax_[2], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultClosed.Ax_[3], -1.);
+
+  sw->inLoop(true);
+  SparseMatrix smjDefaultLoop;
+  smjDefaultLoop.init(size + offset, size);
+  sw->evalJt(1., 0, smjDefaultLoop);
+  ASSERT_EQ(smjDefaultLoop.nbElem(), 2);
+  ASSERT_EQ(smjDefaultLoop.Ap_[0], 0);
+  ASSERT_EQ(smjDefaultLoop.Ap_[1], 1);
+  ASSERT_EQ(smjDefaultLoop.Ap_[2], 2);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultLoop.Ax_[0], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultLoop.Ax_[1], 1.);
+  sw->inLoop(false);
+
+  sw->setConnectionState(OPEN);
+  SparseMatrix smjDefaultOpen;
+  smjDefaultOpen.init(size + offset, size);
+  sw->evalJt(1., 0, smjDefaultOpen);
+  ASSERT_EQ(smjDefaultOpen.nbElem(), 2);
+  ASSERT_EQ(smjDefaultOpen.Ap_[0], 0);
+  ASSERT_EQ(smjDefaultOpen.Ap_[1], 1);
+  ASSERT_EQ(smjDefaultOpen.Ap_[2], 2);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultOpen.Ax_[0], 1.);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjDefaultOpen.Ax_[1], 1.);
+  sw->setConnectionState(CLOSED);
+
+  delete[] zConnected1;
+  delete[] zConnected2;
+}
+
+TEST(ModelsModelNetwork, ModelNetworkSwitchJtPatternInvariance) {
+  ModelNetwork* network = nullptr;
+  std::shared_ptr<ModelSwitch> sw = createModelSwitch(false, false, &network);
+  network->setPatternInvariantTopology(true);
+  sw->initSize();
+
+  std::shared_ptr<ModelBus> bus1 = sw->getModelBus1();
+  bus1->initSize();
+  std::vector<double> y1(bus1->sizeY(), 0.);
+  std::vector<double> yp1(bus1->sizeY(), 0.);
+  std::vector<double> f1(bus1->sizeF(), 0.);
+  std::vector<double> z1(bus1->sizeZ(), 0.);
+  bool* zConnected1 = new bool[bus1->sizeZ()];
+  for (int i = 0; i < bus1->sizeZ(); ++i)
+    zConnected1[i] = true;
+  bus1->setReferenceZ(&z1[0], zConnected1, 0);
+  bus1->setReferenceY(&y1[0], &yp1[0], &f1[0], 0, 0);
+
+  std::shared_ptr<ModelBus> bus2 = sw->getModelBus2();
+  bus2->initSize();
+  std::vector<double> y2(bus2->sizeY(), 0.);
+  std::vector<double> yp2(bus2->sizeY(), 0.);
+  std::vector<double> f2(bus2->sizeF(), 0.);
+  std::vector<double> z2(bus2->sizeZ(), 0.);
+  bool* zConnected2 = new bool[bus2->sizeZ()];
+  for (int i = 0; i < bus2->sizeZ(); ++i)
+    zConnected2[i] = true;
+  bus2->setReferenceZ(&z2[0], zConnected2, 0);
+  bus2->setReferenceY(&y2[0], &yp2[0], &f2[0], 0, 0);
+
+  const int size = sw->sizeY();
+
+  // Build the Jacobian columns in CLOSED, OPEN, inLoop-CLOSED, and CLOSED again;
+  // Ap_ and Ai_ must be identical in all states (only Ax_ may differ).
+  SparseMatrix smjClosed;
+  smjClosed.init(size, size);
+  sw->evalJt(1., 0, smjClosed);
+
+  sw->setConnectionState(OPEN);
+  SparseMatrix smjOpen;
+  smjOpen.init(size, size);
+  sw->evalJt(1., 0, smjOpen);
+
+  sw->setConnectionState(CLOSED);
+  sw->inLoop(true);
+  SparseMatrix smjLoop;
+  smjLoop.init(size, size);
+  sw->evalJt(1., 0, smjLoop);
+  sw->inLoop(false);
+
+  SparseMatrix smjClosedAgain;
+  smjClosedAgain.init(size, size);
+  sw->evalJt(1., 0, smjClosedAgain);
+
+  ASSERT_EQ(smjClosed.nbElem(), smjOpen.nbElem());
+  ASSERT_EQ(smjClosed.nbElem(), smjLoop.nbElem());
+  ASSERT_EQ(smjClosed.nbElem(), smjClosedAgain.nbElem());
+  for (int i = 0; i < 3; ++i) {
+    ASSERT_EQ(smjClosed.Ap_[i], smjOpen.Ap_[i]);
+    ASSERT_EQ(smjClosed.Ap_[i], smjLoop.Ap_[i]);
+    ASSERT_EQ(smjClosed.Ap_[i], smjClosedAgain.Ap_[i]);
+  }
+  for (int i = 0; i < smjClosed.nbElem(); ++i) {
+    ASSERT_EQ(smjClosed.Ai_[i], smjOpen.Ai_[i]);
+    ASSERT_EQ(smjClosed.Ai_[i], smjLoop.Ai_[i]);
+    ASSERT_EQ(smjClosed.Ai_[i], smjClosedAgain.Ai_[i]);
+    ASSERT_DOUBLE_EQUALS_DYNAWO(smjClosed.Ax_[i], smjClosedAgain.Ax_[i]);
+  }
   delete[] zConnected1;
   delete[] zConnected2;
 }

@@ -33,6 +33,8 @@
 #include "DYNModelVoltageLevel.h"
 #include "DYNModelBusInjected.h"
 #include "DYNModelNetwork.h"
+#include "DYNDerivative.h"
+#include "DYNCommon.h"
 #include "TLTimelineFactory.h"
 #include "DYNSparseMatrix.h"
 #include "DYNVariable.h"
@@ -996,6 +998,141 @@ TEST(ModelsModelNetwork, ModelNetworkTwoWindingsTransformerJt) {
   smjPrime.init(size, size);
   t2w->evalJtPrim(0, smjPrime);
   ASSERT_EQ(smjPrime.nbElem(), 0);
+}
+
+// Collect one bus accumulator's indices and structural marks for both derivative
+// types, so two connection states can be compared entry by entry.
+static void
+collectBusDerivatives(const std::shared_ptr<ModelBus>& bus,
+                      std::vector<int>& indices, std::vector<char>& structural,
+                      std::vector<double>& values) {
+  indices.clear();
+  structural.clear();
+  values.clear();
+  for (const typeDerivative_t type : {IR_DERIVATIVE, II_DERIVATIVE}) {
+    const std::vector<int>& busIndices = bus->derivatives()->getIndices(type);
+    const std::vector<char>& busStructural = bus->derivatives()->getStructural(type);
+    const std::vector<double>& busValues = bus->derivatives()->getValues(type);
+    indices.insert(indices.end(), busIndices.begin(), busIndices.end());
+    structural.insert(structural.end(), busStructural.begin(), busStructural.end());
+    values.insert(values.end(), busValues.begin(), busValues.end());
+  }
+}
+
+TEST(ModelsModelNetwork, ModelNetworkTwoWindingsTransformerDerivativesPatternInvariance) {
+  // A transformer contributes the same set of bus derivative indices whether
+  // it is CLOSED or OPEN, and marks every one of them structural, so with
+  // patternInvariantTopology ModelBusInjected::evalJt keeps them as
+  // structural zeros and the trip changes values but not the pattern.
+  std::pair<std::unique_ptr<ModelTwoWindingsTransformer>, std::shared_ptr<ModelVoltageLevel> > closedPair =
+      createModelTwoWindingsTransformer(false, false, true, false);
+  const std::unique_ptr<ModelTwoWindingsTransformer>& t2wClosed = closedPair.first;
+  ASSERT_EQ(t2wClosed->getConnectionState(), CLOSED);
+  t2wClosed->initSize();
+  t2wClosed->evalYMat();
+  t2wClosed->getModelBus1()->derivatives()->reset();
+  t2wClosed->getModelBus2()->derivatives()->reset();
+  t2wClosed->evalDerivatives(1.);
+
+  std::vector<int> closedIndices1, closedIndices2;
+  std::vector<char> closedStructural1, closedStructural2;
+  std::vector<double> closedValues1, closedValues2;
+  collectBusDerivatives(t2wClosed->getModelBus1(), closedIndices1, closedStructural1, closedValues1);
+  collectBusDerivatives(t2wClosed->getModelBus2(), closedIndices2, closedStructural2, closedValues2);
+
+  // knownBus_ == BUS1_BUS2 emits 8 entries per bus, 4 per derivative type.
+  ASSERT_EQ(closedIndices1.size(), 8);
+  ASSERT_EQ(closedIndices2.size(), 8);
+
+  std::pair<std::unique_ptr<ModelTwoWindingsTransformer>, std::shared_ptr<ModelVoltageLevel> > openPair =
+      createModelTwoWindingsTransformer(true, false, true, false);
+  const std::unique_ptr<ModelTwoWindingsTransformer>& t2wOpen = openPair.first;
+  ASSERT_EQ(t2wOpen->getConnectionState(), OPEN);
+  t2wOpen->initSize();
+  t2wOpen->evalYMat();
+  t2wOpen->getModelBus1()->derivatives()->reset();
+  t2wOpen->getModelBus2()->derivatives()->reset();
+  t2wOpen->evalDerivatives(1.);
+
+  std::vector<int> openIndices1, openIndices2;
+  std::vector<char> openStructural1, openStructural2;
+  std::vector<double> openValues1, openValues2;
+  collectBusDerivatives(t2wOpen->getModelBus1(), openIndices1, openStructural1, openValues1);
+  collectBusDerivatives(t2wOpen->getModelBus2(), openIndices2, openStructural2, openValues2);
+
+  ASSERT_EQ(closedIndices1, openIndices1);
+  ASSERT_EQ(closedIndices2, openIndices2);
+
+  // The CLOSED values are not all zero and every OPEN value is zero.
+  bool closedHasNonZero = false;
+  for (unsigned int i = 0; i < closedValues1.size(); ++i) {
+    if (!doubleIsZero(closedValues1[i]))
+      closedHasNonZero = true;
+    ASSERT_DOUBLE_EQUALS_DYNAWO(openValues1[i], 0.);
+  }
+  for (unsigned int i = 0; i < closedValues2.size(); ++i) {
+    if (!doubleIsZero(closedValues2[i]))
+      closedHasNonZero = true;
+    ASSERT_DOUBLE_EQUALS_DYNAWO(openValues2[i], 0.);
+  }
+  ASSERT_TRUE(closedHasNonZero);
+
+  // Every entry is marked structural in both states.
+  for (unsigned int i = 0; i < closedStructural1.size(); ++i) {
+    ASSERT_TRUE(closedStructural1[i]);
+    ASSERT_TRUE(openStructural1[i]);
+  }
+  for (unsigned int i = 0; i < closedStructural2.size(); ++i) {
+    ASSERT_TRUE(closedStructural2[i]);
+    ASSERT_TRUE(openStructural2[i]);
+  }
+}
+
+// With a bus interface on one side only (knownBus_ BUS1 or BUS2), compare the
+// known bus's derivative entries of a connected and an OPEN transformer.
+static void
+checkSingleBusDerivativesPatternInvariance(const bool side1) {
+  std::pair<std::unique_ptr<ModelTwoWindingsTransformer>, std::shared_ptr<ModelVoltageLevel> > connectedPair =
+      createModelTwoWindingsTransformer(false, false, true, false, true, side1, !side1);
+  const std::unique_ptr<ModelTwoWindingsTransformer>& t2wConnected = connectedPair.first;
+  ASSERT_NE(t2wConnected->getConnectionState(), OPEN);
+  const std::shared_ptr<ModelBus> connectedBus = side1 ? t2wConnected->getModelBus1() : t2wConnected->getModelBus2();
+  t2wConnected->initSize();
+  t2wConnected->evalYMat();
+  connectedBus->derivatives()->reset();
+  t2wConnected->evalDerivatives(1.);
+
+  std::pair<std::unique_ptr<ModelTwoWindingsTransformer>, std::shared_ptr<ModelVoltageLevel> > openPair =
+      createModelTwoWindingsTransformer(true, false, true, false, true, side1, !side1);
+  const std::unique_ptr<ModelTwoWindingsTransformer>& t2wOpen = openPair.first;
+  ASSERT_EQ(t2wOpen->getConnectionState(), OPEN);
+  const std::shared_ptr<ModelBus> openBus = side1 ? t2wOpen->getModelBus1() : t2wOpen->getModelBus2();
+  t2wOpen->initSize();
+  t2wOpen->evalYMat();
+  openBus->derivatives()->reset();
+  t2wOpen->evalDerivatives(1.);
+
+  std::vector<int> connectedIndices, openIndices;
+  std::vector<char> connectedStructural, openStructural;
+  std::vector<double> connectedValues, openValues;
+  collectBusDerivatives(connectedBus, connectedIndices, connectedStructural, connectedValues);
+  collectBusDerivatives(openBus, openIndices, openStructural, openValues);
+
+  // One bus known: 4 entries, 2 per derivative type.
+  ASSERT_EQ(connectedIndices.size(), 4);
+  ASSERT_EQ(connectedIndices, openIndices);
+  for (unsigned int i = 0; i < connectedStructural.size(); ++i) {
+    ASSERT_TRUE(connectedStructural[i]);
+    ASSERT_TRUE(openStructural[i]);
+    ASSERT_DOUBLE_EQUALS_DYNAWO(openValues[i], 0.);
+  }
+}
+
+TEST(ModelsModelNetwork, ModelNetworkTwoWindingsTransformerSingleBusDerivativesPatternInvariance) {
+  // knownBus_ is fixed at construction, so a transformer known on one side
+  // only also emits the same index set in every connection state.
+  checkSingleBusDerivativesPatternInvariance(true);
+  checkSingleBusDerivativesPatternInvariance(false);
 }
 
 }  // namespace DYN

@@ -280,6 +280,33 @@ class ModelNetwork : public ModelCPP, private boost::noncopyable {
   }
 
   /**
+   * @brief get whether the switch and branch Jacobian entries are written as structural terms
+   * @return whether the switch and branch Jacobian entries are written as structural terms
+   */
+  inline bool getPatternInvariantTopology() const {
+    return patternInvariantTopology_;
+  }
+
+  /**
+   * @brief set whether the switch and branch Jacobian entries are written as structural terms
+   *
+   * The value is normally read from the "patternInvariantTopology" parameter.
+   *
+   * @param patternInvariantTopology whether the switch and branch Jacobian entries are written as structural terms
+   */
+  inline void setPatternInvariantTopology(const bool patternInvariantTopology) {
+    patternInvariantTopology_ = patternInvariantTopology;
+  }
+
+  /**
+   * @brief whether Jacobian entries marked structural are written even when their value is zero
+   * @return true when patternInvariantTopology is set and the network is not in initialization
+   */
+  inline bool useStructuralTerms() const {
+    return patternInvariantTopology_ && !isInitModel_ && !getIsInitProcess();
+  }
+
+  /**
    * @copydoc ModelCPP::initParams()
    */
   void initParams() override;
@@ -413,6 +440,7 @@ class ModelNetwork : public ModelCPP, private boost::noncopyable {
   bool withNodeBreakerTopology_;  ///< whether at least one voltageLevel has node breaker topology view
   bool deactivateZeroCrossingFunctions_;  ///< whether we use root functions
   std::string simulatedSubnetworkMustInclude_;  ///< optional bus name to decide which connex component is to be simulated
+  bool patternInvariantTopology_;  ///< whether the switch and branch Jacobian entries are written in every connection state, as structural terms
 
   std::unique_ptr<ModelBusContainer> busContainer_;  ///< all network buses
   std::vector<std::shared_ptr<ModelVoltageLevel> > vLevelComponents_;  ///< all voltage level components

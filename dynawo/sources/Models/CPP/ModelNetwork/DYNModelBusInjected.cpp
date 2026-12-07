@@ -612,14 +612,22 @@ ModelBusInjected::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix&
     jt.changeCol();
     jt.changeCol();
   } else {
+    // With patternInvariantTopology, outside initialization, the derivative entries marked
+    // structural are written even when their value is zero; every other zero-valued entry is dropped.
+    const bool structuralTerms = network_->useStructuralTerms();
+
     // Column for the real part of the node current
     // ----------------------------------
     // Switching column
     jt.changeCol();
     const auto& irDerivativesValues = derivatives_->getValues(IR_DERIVATIVE);
     const auto& irDerivativesIndices = derivatives_->getIndices(IR_DERIVATIVE);
+    const auto& irDerivativesStructural = derivatives_->getStructural(IR_DERIVATIVE);
     for (unsigned int i = 0 ; i < irDerivativesIndices.size(); ++i) {
-      jt.addTerm(irDerivativesIndices[i] + rowOffset, irDerivativesValues[i]);
+      if (structuralTerms && irDerivativesStructural[i])
+        jt.addStructuralTerm(irDerivativesIndices[i] + rowOffset, irDerivativesValues[i]);
+      else
+        jt.addTerm(irDerivativesIndices[i] + rowOffset, irDerivativesValues[i]);
     }
 
     // Column for the imaginary part of the node current
@@ -628,8 +636,12 @@ ModelBusInjected::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix&
     jt.changeCol();
     const auto& iiDerivativesValues = derivatives_->getValues(II_DERIVATIVE);
     const auto& iiDerivativesIndices = derivatives_->getIndices(II_DERIVATIVE);
+    const auto& iiDerivativesStructural = derivatives_->getStructural(II_DERIVATIVE);
     for (unsigned int i = 0 ; i < iiDerivativesIndices.size(); ++i) {
-      jt.addTerm(iiDerivativesIndices[i] + rowOffset, iiDerivativesValues[i]);
+      if (structuralTerms && iiDerivativesStructural[i])
+        jt.addStructuralTerm(iiDerivativesIndices[i] + rowOffset, iiDerivativesValues[i]);
+      else
+        jt.addTerm(iiDerivativesIndices[i] + rowOffset, iiDerivativesValues[i]);
     }
   }
 }

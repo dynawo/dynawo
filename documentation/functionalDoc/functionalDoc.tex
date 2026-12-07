@@ -264,7 +264,7 @@ Each component is described with more details in the next parts. \\
 
 Each component type accepts a set of \textit{generic} parameters (e.g. \texttt{bus\_uMax}), applied to all components of that type, and \textit{component-specific} parameters whose name is prefixed by the component identifier (e.g. \texttt{BUS1\_uMax}). When both are provided, the component-specific value takes precedence. Parameters are provided in a \textit{.par} file associated to the network model in the \textit{.dyd} file. \\
 
-The following three parameters apply to the network model as a whole:
+The following four parameters apply to the network model as a whole:
 \begin{table}[H]
 \center
 \begin{tabular}{ p{4cm} | c | p{6cm} | c }
@@ -277,12 +277,16 @@ The following three parameters apply to the network model as a whole:
 \pname{deactivate\_zero\_crossing\_functions} & \small{BOOL} & \small{If true, deactivates zero-crossing detection in the network model} & \small{false} \\
 \rowcolor{white}
 \pname{simulated\_subnetwork\_must\_include} & \small{STRING} & \small{In case of a network with more than one connex component, only the one containing the bus or busbar section named as this value will be simulated. If not set, the largest connex component will be simulated instead.} & \small{none} \\
+\rowcolor{gray!10}
+\pname{patternInvariantTopology} & \small{BOOL} & \small{If true, the Jacobian entries of switches, static lines and two-winding transformers are kept in the sparsity pattern in every connection state, with a zero value when inactive} & \small{false} \\
 \bottomrule
 \end{tabular}
 \caption{Global network parameters}
 \end{table}
 
 \textbf{Note on \texttt{deactivate\_zero\_crossing\_functions}:} when set to \texttt{true}, this parameter disables the current limit automata and other protection mechanisms embedded in the network model (overload tripping for lines and transformers, transformer tap changer actions, shunt reclosing delays, etc.). This is intended for use cases such as DynaSwing simulations, where the studied phenomena (transient stability, inter-area oscillations) take place on a timescale much shorter than the operating time of protections: activating protections in this context would be physically irrelevant and would only slow down the simulation. \\
+
+\textbf{Note on \texttt{patternInvariantTopology}:} by default, a Jacobian entry whose value is zero (to within the numerical precision) is left out of the sparse matrix, so opening or closing a switch, a line or a two-winding transformer changes the sparsity pattern of the Jacobian, and the linear solver then repeats its symbolic analysis. When set to \texttt{true}, a switch writes the entries of both its open and closed equations in every state, and static lines and two-winding transformers write their contributions to the equations of their buses even when the branch is open, so the pattern does not depend on the connection state of these components. Only zero-valued entries are added: the nonzero Jacobian entries are the same as with the parameter set to \texttt{false}. The option has no effect during the initialization. \\
 
 \paragraph{Bus}
 ~~\\

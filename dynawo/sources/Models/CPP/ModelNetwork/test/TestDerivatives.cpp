@@ -12,6 +12,7 @@
 //
 #include "gtest_dynawo.h"
 #include "DYNDerivative.h"
+#include <algorithm>
 
 namespace DYN {
 
@@ -52,6 +53,48 @@ TEST(ModelsModelNetwork, ModelNetworkDerivative) {
   derivatives.reset();
   ASSERT_EQ(derivatives.getValues().size(), 2);
   ASSERT_EQ(derivatives.empty(), false);
+}
+
+TEST(ModelsModelNetwork, ModelNetworkDerivativeStructural) {
+  // Several components add to the same bus entry: once one of them marks the
+  // entry structural, it stays structural until reset().
+  Derivatives derivatives;
+  derivatives.addValue(42, 5., true);
+  derivatives.addValue(8, 3., false);
+  ASSERT_EQ(derivatives.getValues().size(), 2);
+  ASSERT_EQ(derivatives.getIndices().size(), 2);
+  ASSERT_EQ(derivatives.getStructural().size(), 2);
+
+  auto& indices = derivatives.getIndices();
+  auto& structural = derivatives.getStructural();
+  auto it42 = std::find(indices.begin(), indices.end(), 42);
+  auto index42 = it42 - indices.begin();
+  auto it8 = std::find(indices.begin(), indices.end(), 8);
+  auto index8 = it8 - indices.begin();
+  ASSERT_EQ(structural[index42], true);
+  ASSERT_EQ(structural[index8], false);
+
+  // Adding a non-structural contribution to an already-structural index must OR the
+  // flag rather than overwrite it.
+  derivatives.addValue(42, 1., false);
+  ASSERT_EQ(structural[index42], true);
+
+  // Adding a structural contribution to a not-yet-structural index must set the flag.
+  derivatives.addValue(8, 1., true);
+  ASSERT_EQ(structural[index8], true);
+
+  // values_, indices_ and structural_ stay the same length.
+  ASSERT_EQ(derivatives.getValues().size(), derivatives.getIndices().size());
+  ASSERT_EQ(derivatives.getIndices().size(), derivatives.getStructural().size());
+
+  // reset() clears the structural flags along with the values, without
+  // shrinking any of the three vectors.
+  derivatives.reset();
+  ASSERT_EQ(structural[index42], false);
+  ASSERT_EQ(structural[index8], false);
+  ASSERT_EQ(derivatives.getValues().size(), 2);
+  ASSERT_EQ(derivatives.getIndices().size(), 2);
+  ASSERT_EQ(derivatives.getStructural().size(), 2);
 }
 
 TEST(ModelsModelNetwork, ModelNetworkBusDerivative) {

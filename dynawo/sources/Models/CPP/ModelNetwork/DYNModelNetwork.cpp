@@ -133,7 +133,8 @@ calculatedVarBuffer_(NULL),
 isInit_(false) ,
 isInitModel_(false),
 withNodeBreakerTopology_(false),
-deactivateZeroCrossingFunctions_(false) {
+deactivateZeroCrossingFunctions_(false),
+patternInvariantTopology_(false) {
   busContainer_.reset(new ModelBusContainer());
 }
 
@@ -1269,6 +1270,7 @@ ModelNetwork::defineParameters(vector<ParameterModeler>& parameters) {
   parameters.push_back(ParameterModeler("startingPointMode", VAR_TYPE_STRING, EXTERNAL_PARAMETER));
   parameters.push_back(ParameterModeler("deactivate_zero_crossing_functions", VAR_TYPE_BOOL, EXTERNAL_PARAMETER));
   parameters.push_back(ParameterModeler("simulated_subnetwork_must_include", VAR_TYPE_STRING, EXTERNAL_PARAMETER));
+  parameters.push_back(ParameterModeler("patternInvariantTopology", VAR_TYPE_BOOL, EXTERNAL_PARAMETER));
 
   for (const auto& component : getComponents()) {
     component->defineNonGenericParameters(parameters);
@@ -1344,6 +1346,11 @@ ModelNetwork::setSubModelParameters() {
   const auto& param2 = findParameter("simulated_subnetwork_must_include", false);
   if (param2.hasValue())
     simulatedSubnetworkMustInclude_ = param2.getValue<string>();
+
+  patternInvariantTopology_ = false;
+  const auto& param3 = findParameter("patternInvariantTopology", false);
+  if (param3.hasValue())
+    patternInvariantTopology_ = param3.getValue<bool>();
 
   for (const auto& component : getComponents())
     component->setSubModelParameters(parametersDynamic_);
