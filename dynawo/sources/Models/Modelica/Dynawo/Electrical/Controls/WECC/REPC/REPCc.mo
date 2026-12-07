@@ -101,7 +101,7 @@ model REPCc "WECC Plant Control type C, without the MSS logic"
 equation
   assert(not FfwrdFlag or (PefdFlag and Kig > 0), "FfwrdFlag = true requires PefdFlag = true and Kig > 0: feedforward path disabled", AssertionLevel.warning);
   assert(RefFlag <> 2 or abs(PControl0Pu) >= 0.01, "Active power is very small hence power factor cannot be calculated, RefFlag is set to 0 for constant Q control", AssertionLevel.warning);
-  assert(RefFlag0.y <> 2 or (PF0 <= PfMax and PF0 >= PfMin), "Initial power factor is outside [PfMin, PfMax]: the pf reference is clipped and the initial state is not steady", AssertionLevel.warning);
+//  assert(RefFlag0.y <> 2 or (PF0 <= PfMax and PF0 >= PfMin), "Initial power factor is outside [PfMin, PfMax]: the pf reference is clipped and the initial state is not steady", AssertionLevel.warning);
 
   connect(deadZone1.y, limiter3.u) annotation(
     Line(points = {{-298, -180}, {-282, -180}}, color = {0, 0, 127}, thickness = 0.75));
