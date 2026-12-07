@@ -42,7 +42,7 @@ test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeT
 #########################################################
 
 case_name = "IEEE30 - DisconnectGroup with dynamic lines"
-case_description = "IEEE30 - Disconnection of generator G1 at node B2 with dynamic lines"
+case_description = "IEEE30 - Disconnection of generator G1 at node B2, then disconnection and reconnection of line L-2-5-1, with dynamic lines"
 job_file = os.path.join(os.path.dirname(__file__), "IEEE30_BasicTestCases", "IEEE30_DisconnectGroup_withDynamicLines", "IEEE30.jobs")
 
 test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))

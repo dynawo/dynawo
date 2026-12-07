@@ -12,8 +12,8 @@
     of simulation tools for power systems.
 -->
 <dyn:jobs xmlns:dyn="http://www.rte-france.com/dynawo">
-  <dyn:job name="IEEE30 - Disconnection of generator G1 at node B2 with dynamic lines">
-    <dyn:solver lib="dynawo_SolverSIM" parFile="IEEE30.par" parId="SimplifiedSolver"/>
+  <dyn:job name="IEEE30 - Disconnection of generator G1 at node B2, then disconnection and reconnection of line L-2-5-1, with dynamic lines">
+    <dyn:solver lib="dynawo_SolverIDA" parFile="IEEE30.par" parId="IDAOrder2"/>
     <dyn:modeler compileDir="outputs/compilation">
       <dyn:network iidmFile="IEEE30.iidm" parFile="IEEE30.par" parId="Network"/>
       <dyn:dynModels dydFile="IEEE30.dyd"/>
