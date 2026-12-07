@@ -164,7 +164,7 @@
     <par type="BOOL" name="WT3_PPCLocal" value="true"/>
     <par type="BOOL" name="WT3_ConverterLVControl" value="true"/>
     <!-- LHVRT parameters -->
-    <par type="STRING" name="lhvrt_TablesFile" value="examples/DynaSwing/WECC/Wind/WECCWT3CurrentSource2/LHVRT.txt"/>
+    <par type="STRING" name="lhvrt_TablesFile" value="@PAR_PATH@/LHVRT.txt"/>
     <par type="BOOL" name="lhvrt_TablesOnFile" value="true"/>
     <par type="STRING" name="lhvrt_TabletUoverUfilt" value="hvrt"/>
     <par type="STRING" name="lhvrt_TabletUunderUfilt" value="lvrt"/>

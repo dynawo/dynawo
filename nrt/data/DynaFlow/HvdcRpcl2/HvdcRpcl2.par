@@ -76,13 +76,13 @@
   </set>
   <set id="Hvdc2">
     <macroParSet id="macro_hvdc"/>
-    <par name="hvdc_QInj1MinTableFile" type="STRING" value="nrt/data/DynaFlow/HvdcRpcl2/Diagram.txt"/>
+    <par name="hvdc_QInj1MinTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
     <par name="hvdc_QInj1MinTableName" type="STRING" value="tableqmin"/>
-    <par name="hvdc_QInj2MinTableFile" type="STRING" value="nrt/data/DynaFlow/HvdcRpcl2/Diagram.txt"/>
+    <par name="hvdc_QInj2MinTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
     <par name="hvdc_QInj2MinTableName" type="STRING" value="tableqmin"/>
-    <par name="hvdc_QInj1MaxTableFile" type="STRING" value="nrt/data/DynaFlow/HvdcRpcl2/Diagram.txt"/>
+    <par name="hvdc_QInj1MaxTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
     <par name="hvdc_QInj1MaxTableName" type="STRING" value="tableqmax"/>
-    <par name="hvdc_QInj2MaxTableFile" type="STRING" value="nrt/data/DynaFlow/HvdcRpcl2/Diagram.txt"/>
+    <par name="hvdc_QInj2MaxTableFile" type="STRING" value="@PAR_PATH@/Diagram.txt"/>
     <par name="hvdc_QInj2MaxTableName" type="STRING" value="tableqmax"/>
     <par type="DOUBLE" name="hvdc_QInj1Min0Pu" value="-2"/>
     <par type="DOUBLE" name="hvdc_QInj1Max0Pu" value="2"/>

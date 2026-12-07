@@ -187,7 +187,7 @@
   </set>
   <set id="VariableImpedantFault">
     <par type="STRING" name="variableImpedantFault_ImpedanceTimeTable" value="ImpedanceTable"/>
-    <par type="STRING" name="variableImpedantFault_ImpedanceTableFile" value="examples/DynaSwing/IEC/Wind/Neplan/WPP4ACurrentSource2020UDip/TableVariableImpedance.txt"/>
+    <par type="STRING" name="variableImpedantFault_ImpedanceTableFile" value="@PAR_PATH@/TableVariableImpedance.txt"/>
   </set>
   <set id="Line1">
     <par type="DOUBLE" name="line_RPu" value="0.01"/>

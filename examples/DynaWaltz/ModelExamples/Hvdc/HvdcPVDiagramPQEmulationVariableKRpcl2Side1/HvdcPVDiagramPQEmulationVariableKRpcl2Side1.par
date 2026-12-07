@@ -78,13 +78,13 @@
   <!-- Model under test: PQ diagram and AC emulation with variable gain -->
   <set id="Hvdc2">
     <macroParSet id="macro_hvdc"/>
-    <par type="STRING" name="hvdc_QInj1MinTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableKRpcl2Side1/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj1MinTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj1MinTableName" value="tableqmin"/>
-    <par type="STRING" name="hvdc_QInj2MinTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableKRpcl2Side1/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj2MinTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj2MinTableName" value="tableqmin"/>
-    <par type="STRING" name="hvdc_QInj1MaxTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableKRpcl2Side1/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj1MaxTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj1MaxTableName" value="tableqmax"/>
-    <par type="STRING" name="hvdc_QInj2MaxTableFile" value="examples/DynaWaltz/ModelExamples/Hvdc/HvdcPVDiagramPQEmulationVariableKRpcl2Side1/Diagram.txt"/>
+    <par type="STRING" name="hvdc_QInj2MaxTableFile" value="@PAR_PATH@/Diagram.txt"/>
     <par type="STRING" name="hvdc_QInj2MaxTableName" value="tableqmax"/>
     <par type="DOUBLE" name="hvdc_QInj1Min0Pu" value="-2"/>
     <par type="DOUBLE" name="hvdc_QInj1Max0Pu" value="2"/>
