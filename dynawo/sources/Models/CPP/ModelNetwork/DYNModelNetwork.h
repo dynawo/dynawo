@@ -376,7 +376,8 @@ class ModelNetwork : public ModelCPP, private boost::noncopyable {
   void computeSwitchesCurrent();
 
   /**
-   * @brief reset the differential state of the buses and let each component flag its differential buses
+   * @brief reset the differential state of the buses, let each component flag its differential buses
+   * and store whether at least one bus has differential voltages
    */
   void flagDifferentialBuses();
 
@@ -427,6 +428,7 @@ class ModelNetwork : public ModelCPP, private boost::noncopyable {
   std::string simulatedSubnetworkMustInclude_;  ///< optional bus name to decide which connex component is to be simulated
   int nbQuasiStaticLines_ = 0;  ///< number of dynamic lines with a quasi-static series branch, counted during the type evaluation
   int nbQuasiStaticLinesLogged_ = 0;  ///< number of dynamic lines with a quasi-static series branch at the last log
+  bool hasDifferentialVoltages_ = false;  ///< true if at least one bus has differential voltages (updated in flagDifferentialBuses)
 
   std::unique_ptr<ModelBusContainer> busContainer_;  ///< all network buses
   std::vector<std::shared_ptr<ModelVoltageLevel> > vLevelComponents_;  ///< all voltage level components
