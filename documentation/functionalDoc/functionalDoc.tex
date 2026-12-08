@@ -984,8 +984,8 @@ One can expect that symbolical decomposition is required only in the case of imp
 
 The non-zero structure of the matrix depends on how each model fills its Jacobian:
 \begin{itemize}
-\item the terms written by the C++ models are considered as zero, and thus not stored, when their absolute value is lower than or equal to the simulation precision divided by 5 (parameter \textit{precision} of the \textit{.jobs} file);
-\item the terms of the Modelica models, computed by automatic differentiation, are stored as soon as they are not exactly zero, whatever their value. A small derivative may indeed be a genuine term of the problem, for instance a conversion between a small nominal power and the system base power: dropping it could leave an empty row or column in the matrix and make it singular.
+\item the C++ models write their Jacobian by hand, term by term, so the developer decides which terms exist. A term whose absolute value is lower than or equal to the simulation precision divided by 5 (parameter \textit{precision} of the \textit{.jobs} file) is considered as zero and not stored: this threshold removes the round-off noise (a term such as $ab - cd$ may be either zero or $10^{-17}$ depending on the values), which would otherwise make the structure change from one evaluation to another and trigger new symbolical decompositions. When a small or zero term must be kept in the structure, the model stores it explicitly whatever its value;
+\item the Modelica models get a dense Jacobian block from the automatic differentiation, so no developer decides which terms exist. Their terms are stored as soon as they are not exactly zero, whatever their value: a threshold would also drop genuine terms of the problem, for instance a ratio between a small nominal power and the system base power, which could leave an empty column in the matrix and make it singular.
 \end{itemize}
 
 \subparagraph{LU decomposition libraries}
