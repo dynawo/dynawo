@@ -1225,6 +1225,9 @@ TEST(ModelsModelNetwork, ModelNetworkDynamicLine) {
   ASSERT_NO_THROW(dl->evalNodeInjection());
 
   // test evalJt, evalJtPrim, evalDerivatives and evalDerivativesPrim
+  // non-zero branch currents, so that the omegaRef terms (proportional to the branch currents) are present in the Jacobian
+  y[0] = 0.5;
+  y[1] = -0.3;
   SparseMatrix smj;
   int size = dl->sizeY() + 1;
   smj.init(size, size);
