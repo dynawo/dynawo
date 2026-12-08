@@ -982,6 +982,12 @@ After a call to the Jacobian evaluation method in \Dynawo, a method is called to
 
 One can expect that symbolical decomposition is required only in the case of important change in the system such as topological change, running status of generators changes, etc. In practice, due to some numerical noises, the number of non-zero elements in the matrix in large test cases often varies from one decomposition to another. Complementary studies on this point will be done in the next few months to try to detect the origin of these numerical noises and decrease their impact on the computation time.
 
+The non-zero structure of the matrix depends on how each model fills its Jacobian:
+\begin{itemize}
+\item the terms written by the C++ models are considered as zero, and thus not stored, when their absolute value is lower than or equal to the simulation precision divided by 5 (parameter \textit{precision} of the \textit{.jobs} file);
+\item the terms of the Modelica models, computed by automatic differentiation, are stored as soon as they are not exactly zero, whatever their value. A small derivative may indeed be a genuine term of the problem, for instance a conversion between a small nominal power and the system base power: dropping it could leave an empty row or column in the matrix and make it singular.
+\end{itemize}
+
 \subparagraph{LU decomposition libraries}
 ~~\\
 

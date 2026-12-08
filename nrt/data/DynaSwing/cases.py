@@ -610,6 +610,16 @@ job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.
 test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
 
 ###############################################
+#     ENTSO-E Test Case 3 PlayBack - H = 3 s  #
+###############################################
+
+case_name = "DynaSwing - ENTSO-E - Test Case 3 - PlayBack - H = 3 s"
+case_description = "Bolted three-phase short circuit at the high-level side of the transformer played back using an infinite bus with table data, generator inertia H = 3 s"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "nrt", "data", "DynaSwing", "EntsoeTestCase3PlayBackH", "TestCase3H.jobs")
+
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+
+###############################################
 #  Single machine system with electronic load #
 ###############################################
 

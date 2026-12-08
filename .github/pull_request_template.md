@@ -9,3 +9,4 @@
 - [ ] the corresponding milestone was added in the ticket and in this PR
 - [ ] if this PR requires to update dyd or par files of existing simulations: the corresponding python was added in util/updateXML and platform DB were updated
 - [ ] if this PR modifies a dictionary: the corresponding french dictionary was updated
+- [ ] if this PR modifies Modelica models (parameters added, removed, renamed or given a default value, including in base classes): the corresponding .mandatoryParam files were updated
