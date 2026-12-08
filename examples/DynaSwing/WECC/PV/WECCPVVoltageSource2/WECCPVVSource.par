@@ -126,7 +126,7 @@
     <par type="DOUBLE" name="photovoltaics_XSourcePu" value="0.1"/>
     <par type="DOUBLE" name="photovoltaics_tE" value="0.005"/>
     <!-- LHVRT parameters -->
-    <par type="STRING" name="lhvrt_TablesFile" value="examples/DynaSwing/WECC/PV/WECCPVVoltageSource2/LHVRT.txt"/>
+    <par type="STRING" name="lhvrt_TablesFile" value="@PAR_PATH@/LHVRT.txt"/>
     <par type="BOOL" name="lhvrt_TablesOnFile" value="true"/>
     <par type="STRING" name="lhvrt_TabletUoverUfilt" value="hvrt"/>
     <par type="STRING" name="lhvrt_TabletUunderUfilt" value="lvrt"/>
