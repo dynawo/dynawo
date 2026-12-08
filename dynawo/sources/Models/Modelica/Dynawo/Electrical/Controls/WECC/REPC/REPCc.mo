@@ -45,9 +45,9 @@ model REPCc "WECC Plant Control type C, without the MSS logic"
     Placement(visible = true, transformation(origin = {30, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Continuous.FirstOrder firstOrder3(T = tFrq, y_start = SystemBase.omegaRef0Pu) annotation(
     Placement(transformation(origin = {-510, -220}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Continuous.FirstOrder firstOrder4(T = tFilterPC, y_start = ComplexMath.'abs'(uControl0Pu + iControl0Pu * Complex(RcPu, XcPu))) annotation(
+  Modelica.Blocks.Continuous.FirstOrder firstOrder4(T = tFilterPC, y_start = ComplexMath.abs(uControl0Pu + iControl0Pu * Complex(RcPu, XcPu))) annotation(
     Placement(visible = true, transformation(origin = {-350, 220}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Modelica.Blocks.Continuous.FirstOrder firstOrder5(T = tFilterPC, y_start = ComplexMath.'abs'(uControl0Pu)) annotation(
+  Modelica.Blocks.Continuous.FirstOrder firstOrder5(T = tFilterPC, y_start = ComplexMath.abs(uControl0Pu)) annotation(
     Placement(visible = true, transformation(origin = {-470, 120}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Continuous.FirstOrder firstOrder6(T = tC, y_start = Kc * QControl0Pu) annotation(
     Placement(visible = true, transformation(origin = {-350, 80}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
