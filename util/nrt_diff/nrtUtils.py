@@ -266,7 +266,7 @@ class TestCase:
         print (self.name_)
 
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-        dynastream_job = os.path.join(root, "examples", "DynaStream", "Nordic", "Nordic_nrt.jobs")
+        dynastream_job = os.path.join(root, "examples", "DynaStream", "Nordic", "Nordic_external_clock_nrt.jobs")
         if os.path.realpath(self.jobs_file_) == os.path.realpath(dynastream_job):
             code, output, errors = self.launch_dynastream(command, root, timeout)
         else:
