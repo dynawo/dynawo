@@ -54,6 +54,11 @@ class TestPar(unittest.TestCase):
         update_XML_script = os.path.join(test_dir_path, "remove_parameter_and_reference.py")
         launch_test(self, test_dir_path, update_XML_script, test_dir_path)
 
+    def test_shared_parset(self):
+        test_dir_path = os.path.join(parent_dir, "res/shared_parset")
+        update_XML_script = os.path.join(test_dir_path, "shared_parset.py")
+        launch_test(self, test_dir_path, update_XML_script, test_dir_path)
+
     def test_check_if_param_exists(self):
         job_parent_dir = os.path.join(parent_dir, "res/check_if_param_exists")
         dyd_path = os.path.join(job_parent_dir, "fic_DYD.xml")

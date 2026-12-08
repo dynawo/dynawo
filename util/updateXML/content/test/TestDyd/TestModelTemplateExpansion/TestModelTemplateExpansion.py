@@ -67,6 +67,6 @@ class TestModelTemplateExpansion(unittest.TestCase):
         self.assertEqual(gen_connect_1.attrib['var2'], '@_GEN____1_SM@@NODE@_ACPIN')
         gen_connect_2 = gen_connects[1]
         self.assertEqual(gen_connect_2.attrib['id1'], 'NETWORK')
-        self.assertEqual(gen_connect_2.attrib['var1'], '@_GEN____1_SM@@NODE@_switchOff')
+        self.assertEqual(gen_connect_2.attrib['var1'], '@_GEN____1_SM@@NODE@_switchOff_value')
         self.assertEqual(gen_connect_2.attrib['id2'], 'GEN____1_SM')
         self.assertEqual(gen_connect_2.attrib['var2'], 'generator_switchOffSignal1')
