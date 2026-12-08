@@ -193,14 +193,17 @@ model PVCurrentSource2Freeze "WECC PV Model on infinite bus"
     Placement(transformation(origin = {-30, 40}, extent = {{-10, -10}, {10, 10}})));
   Modelica.ComplexBlocks.Sources.ComplexConstant complexConst(k = Complex(1, 0)) annotation(
     Placement(transformation(origin = {-50, -80}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-//  Dynawo.Electrical.Controls.Machines.Protections.LHVRT lhvrt(
-//    tLagAction = 0.05,
-//    tUFilt = 0.01,
-//    UOverPu = 1.1,
-//    UUnderPu = 0.9,
-//    TablesOnFile = false,
-//    UMonitored0Pu = PV.UControl0Pu) annotation(
-//    Placement(transformation(origin = {4, -50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+  Dynawo.Electrical.Controls.Machines.Protections.LHVRT lhvrt(
+    tLagAction = 0.05,
+    tUFilt = 0.01,
+    UOverPu = 1.1,
+    UUnderPu = 0.9,
+    TablesFile = "/home/guicharderw/Projects/dynawo/dynawo/examples/DynaSwing/WECC/PV/WECCPVCurrentSource2/LHVRT.txt",
+    TablesOnFile = true,
+    TabletUoverUfilt = "hvrt",
+    TabletUunderUfilt = "lvrt",
+    UMonitored0Pu = PV.UControl0Pu) annotation(
+    Placement(transformation(origin = {4, -50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Initialization
   Dynawo.Electrical.Controls.WECC.BaseClasses_INIT.WECCPlantCurrentSource_INIT weccPlantCurrentSource_INIT(
@@ -255,7 +258,6 @@ equation
   line.switchOffSignal2 = false;
   PV.switchOffSignal1 = false;
   PV.switchOffSignal2 = false;
-  PV.switchOffSignal3 = false;
 
   connect(line.terminal2, PV.terminal) annotation(
     Line(points = {{-20, 0}, {0, 0}}, color = {0, 0, 255}));
@@ -281,10 +283,10 @@ equation
     Line(points = {{-19, 40}, {34, 40}, {34, 22}}, color = {0, 0, 127}));
   connect(complexConst.y, PV.uPccPu) annotation(
     Line(points = {{-39, -80}, {-10, -80}, {-10, -14}, {-2, -14}}, color = {85, 170, 255}));
-//  connect(PV.UControlPu, lhvrt.UMonitoredPu) annotation(
-//    Line(points = {{4, -22}, {4, -38}}, color = {0, 0, 127}));
-//  connect(lhvrt.fOCB, PV.switchOffSignal3) annotation(
-//    Line(points = {{4, -60}, {4, -70}, {28, -70}, {28, -22}}, color = {255, 0, 255}));
+  connect(PV.UControlPu, lhvrt.UMonitoredPu) annotation(
+    Line(points = {{4, -22}, {4, -38}}, color = {0, 0, 127}));
+  connect(lhvrt.fOCB, PV.switchOffSignal3) annotation(
+    Line(points = {{4, -60}, {4, -70}, {28, -70}, {28, -22}}, color = {255, 0, 255}));
 
   annotation(
     preferredView = "diagram",
