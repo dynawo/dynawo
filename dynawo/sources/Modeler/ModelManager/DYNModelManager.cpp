@@ -362,7 +362,10 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
           throw DYNError(Error::MODELER, JacobianWithNanInf, name(), modelType(), staticId(), i, getFequationByLocalIndex(i), j);   // i is local index
         }
 #endif
-        Jt.addTerm(j + rowOffset, term);
+        // Only exact zeros are skipped: a small derivative may be a genuine term of the problem
+        // (e.g. 1/68135), dropping it below the simulation precision may make the Jacobian singular
+        if (term != 0.)
+          Jt.addStructuralTerm(j + rowOffset, term);
       }
     }
 

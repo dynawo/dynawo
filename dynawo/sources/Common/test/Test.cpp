@@ -454,6 +454,51 @@ TEST(CommonTest, testSparseMatrix) {
   ASSERT_EQ(1, check_status.info);
 }
 
+TEST(CommonTest, testSparseMatrixStructuralTerm) {
+  const double previousPrecision = getCurrentPrecision();
+  setCurrentPrecision(1e-4);
+  const double smallValue = 1e-5;  // below the zero threshold precision / 5
+
+  SparseMatrix smj;
+  smj.init(3, 3);
+  smj.changeCol();
+  smj.addTerm(0, smallValue);  // considered as zero: ignored
+  smj.addStructuralTerm(1, smallValue);  // stored
+  smj.changeCol();
+  smj.addStructuralTerm(0, 0.);  // structural zero: stored
+  smj.addTerm(2, 3.);
+  smj.changeCol();
+  const double zero = 0.;
+  smj.addStructuralTerm(1, 1. / zero);
+  ASSERT_EQ(smj.nbElem(), 4);
+  ASSERT_EQ(smj.Ap_[1], 1);
+  ASSERT_EQ(smj.Ai_[0], 1);
+  ASSERT_DOUBLE_EQ(smj.Ax_[0], smallValue);
+  ASSERT_EQ(smj.Ai_[1], 0);
+  ASSERT_DOUBLE_EQ(smj.Ax_[1], 0.);
+  ASSERT_EQ(smj.withoutNan(), true);
+  ASSERT_EQ(smj.withoutInf(), false);
+  ASSERT_EQ(smj.check().code, SparseMatrix::CHECK_OK);
+
+  // erase keeps the stored terms, whatever their value
+  std::unordered_set<int> rows;
+  rows.insert(2);
+  std::unordered_set<int> columns;
+  columns.insert(2);
+  SparseMatrix M;
+  M.init(2, 2);
+  smj.erase(rows, columns, M);
+  ASSERT_EQ(M.nbElem(), 2);
+  ASSERT_EQ(M.Ap_[1], 1);
+  ASSERT_EQ(M.Ap_[2], 2);
+  ASSERT_EQ(M.Ai_[0], 1);
+  ASSERT_DOUBLE_EQ(M.Ax_[0], smallValue);
+  ASSERT_EQ(M.Ai_[1], 0);
+  ASSERT_DOUBLE_EQ(M.Ax_[1], 0.);
+
+  setCurrentPrecision(previousPrecision);
+}
+
 
 TEST(CommonTest, testEnumUtils) {
   ASSERT_EQ(modeChangeType2Str(NO_MODE), "No mode change");

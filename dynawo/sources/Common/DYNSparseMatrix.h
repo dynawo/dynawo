@@ -101,12 +101,22 @@ class SparseMatrix {
   void changeCol();
 
   /**
-   * @brief add a new term in the matrix
+   * @brief add a new term in the matrix, ignored if its value is considered as zero (see doubleIsZero)
    *
    * @param row row of the term in the matrix
    * @param val new value to add in the matrix
    */
   void addTerm(const int row, const double val);
+
+  /**
+   * @brief add a new term in the matrix whatever its value
+   *
+   * To be used for a structural dependency: the term is stored even if its value is small or zero
+   *
+   * @param row row of the term in the matrix
+   * @param val new value to add in the matrix
+   */
+  void addStructuralTerm(const int row, const double val);
 
   /**
    * @brief print the Frobenius norm of the matrix
