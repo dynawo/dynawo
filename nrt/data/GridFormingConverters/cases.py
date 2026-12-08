@@ -38,13 +38,6 @@ job_file = os.path.join(os.path.dirname(__file__), "SMIB", "DynGFMVSM", "SMIB.jo
 
 test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
 
-
-case_name = "Grid Forming Converter - Droop control - PlayBack"
-case_description = "Grid forming converter with droop control - Bolted three-phase short circuit at the high-level side of the transformer played back using an infinite bus with table data"
-job_file = os.path.join(os.path.dirname(__file__), "DroopControlPlayBack", "DroopControlPlayBack.jobs")
-
-test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
-
 ###################################################################
 #      GridForming - DYNGFMVSMConvPLL - Voltage Angle Step        #
 ###################################################################

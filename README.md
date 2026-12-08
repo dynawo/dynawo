@@ -59,8 +59,6 @@ Dyna&omega;o is an open-source project and as such, questions, discussions, feed
 
 For further informations about contributing guidelines, please refers to the [contributing documentation](https://github.com/dynawo/.github/blob/master/CONTRIBUTING.md).
 
-Questions, proposals and announcements are posted in [GitHub Discussions](https://github.com/dynawo/dynawo/discussions). GitHub does not notify you of new discussions by default: to be notified, click on **Watch** at the top of the repository page, then **Custom** and check **Discussions**.
-
 <a name="about"></a>
 ## About Dyna&omega;o
 
