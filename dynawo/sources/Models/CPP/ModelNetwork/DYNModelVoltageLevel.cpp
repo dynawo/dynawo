@@ -187,12 +187,20 @@ ModelVoltageLevel::findClosestBBS(const unsigned int node, vector<string>& short
   unsigned int nodeClosestBBS = std::numeric_limits<unsigned>::max();
   for (const auto& busWithBBS : busesWithBBS_) {
     const unsigned int nodeBBS = busWithBBS->getBusIndex();
+
+    if (node == nodeBBS) {
+      nodeClosestBBS = nodeBBS;
+      shortestPath = vector<string>();
+      break;
+    }
+
     vector<string> ret = graph_->shortestPath(node, nodeBBS, graph_->getAllEdges());
     if (!ret.empty() && ((ret.size() < shortestPath.size()) || shortestPath.empty())) {
       nodeClosestBBS = nodeBBS;
       shortestPath = ret;
     }
   }
+
   ClosestBBS_[node] = std::make_pair(nodeClosestBBS, shortestPath);
   return nodeClosestBBS;
 }
