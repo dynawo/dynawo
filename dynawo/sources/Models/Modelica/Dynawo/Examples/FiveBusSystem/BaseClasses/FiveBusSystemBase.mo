@@ -37,10 +37,6 @@ partial model FiveBusSystemBase "Five-bus system base class"
   parameter Real Alpha = 2;
   parameter Real Beta = 2;
 
-  // Grid
-  Dynawo.Electrical.Buses.InfiniteBusWithVariations infiniteBusWithVariations(U0Pu = 1.02, UPhase = 0, omega0Pu = 1, omegaEvtPu = 1, tOmegaEvtEnd = 0, tOmegaEvtStart = 0) annotation(
-    Placement(visible = true, transformation(origin = {-196, 60}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
-
   // Buses
   Dynawo.Electrical.Buses.Bus bus_1(UNom = 225) annotation(
     Placement(visible = true, transformation(origin = {-140, 60}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
@@ -64,10 +60,7 @@ partial model FiveBusSystemBase "Five-bus system base class"
     Placement(visible = true, transformation(origin = {10, 40}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // Tap Changer Transformer
-  /*Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTap tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false))) annotation(
-    Placement(visible = true, transformation(origin = {-40, 10}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
-  Dynawo.Electrical.Controls.Transformers.TapChanger tap_changer(regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, tap0 = 14, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true);*/
-  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapControlled tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 14, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false)), regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true) annotation(
+  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapControlled tfo(B = 0, G = 0, NbTap = 33, P10Pu(fixed = false), Q10Pu(fixed = false), R = 0, SNom = 250, Tap0 = 13, U10Pu(fixed = false), U20Pu(fixed = false), X = 0.15 * 100, i10Pu(re(fixed = false), im(fixed = false)), i20Pu(re(fixed = false), im(fixed = false)), rTfo0Pu = 1.01, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, u10Pu(re(fixed = false), im(fixed = false)), u20Pu(re(fixed = false), im(fixed = false)), regulating0 = true, t1st = 25., tNext = 10., tapMax = 32, tapMin = 0, UDeadBand = 0.01, UTarget = 1.0038, U0 = 1.0038, state0 = Dynawo.Electrical.Controls.Transformers.BaseClasses.TapChangerPhaseShifterParams.State.Standard, increaseTapToIncreaseValue = true) annotation(
     Placement(visible = true, transformation(origin = {-40, 10}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Load
@@ -79,7 +72,7 @@ partial model FiveBusSystemBase "Five-bus system base class"
     Placement(visible = true, transformation(origin = {80, 50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Generator
-  Dynawo.Examples.BaseClasses.InitializedGeneratorSynchronousFourWindings gen(DPu = 0, ExcitationPu = Dynawo.Electrical.Machines.OmegaRef.BaseClasses.GeneratorSynchronousParameters.ExcitationPuType.NoLoad, H = 4, PNomAlt = 460, PNomTurb = 460, RTfPu = 0, RaPu = 0, SNom = 500, SnTfo = 500, Tpd0 = 7, Tppd0 = 0.05, Tppq0 = 0.05, Tpq0 = 1.5, UBaseHV = 225, UBaseLV = 15, UNom = 15, UNomHV = 231.75, UNomLV = 15, XTfPu = 0, XdPu = 2.2, XlPu = 0.15, XpdPu = 0.3, XppdPu = 0.2, XppqPu = 0.2, XpqPu = 0.4, XqPu = 2, md = 0.1, mq = 0.1, nd = 6.0257, nq = 6.0257, MdPuEfd = 0, UseApproximation = false) annotation(
+  Dynawo.Examples.BaseClasses.InitializedGeneratorSynchronousFourWindings gen(DPu = 0, ExcitationPu = Dynawo.Electrical.Machines.OmegaRef.BaseClasses.GeneratorSynchronousParameters.ExcitationPuType.NoLoad, H = 4, PNomAlt = 460, PNomTurb = 460, RTfPu = 0, RaPu = 0, SNom = 500, SnTfo = 500, Tpd0 = 7, Tppd0 = 0.05, Tppq0 = 0.05, Tpq0 = 1.5, UBaseHV = 225, UBaseLV = 15, UNom = 15, UNomHV = 231.75, UNomLV = 15, XTfPu = 0, XdPu = 2.2, XlPu = 0.15, XpdPu = 0.3, XppdPu = 0.2, XppqPu = 0.2, XpqPu = 0.4, XqPu = 2, md = 0., mq = 0., nd = 6.0257, nq = 6.0257, MdPuEfd = 0, UseApproximation = false) annotation(
     Placement(visible = true, transformation(origin = {80, -20}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // SetPoints
@@ -96,58 +89,16 @@ partial model FiveBusSystemBase "Five-bus system base class"
   // Voltage Regulator
   Dynawo.Electrical.Controls.Machines.VoltageRegulators.Simplified.VoltageRegulatorPssOel voltageRegulatorPssOel(VPssMaxPu = 0.06, Efd0Pu = gen.Efd0Pu, EfdMaxPu = 5, EfdMinPu = 0, G = 70, If0Pu = gen.IRotor0Pu, KOel = 2, KPss = 50, VOel1MinPu = -1.1, VOel1MaxPu = 0.1, VOel2MaxPu = 0.2, Us0Pu = gen.UStator0Pu, ifLim1Pu = 2.9, ifLim2Pu = 1, t1 = 0.323, t2 = 0.0138, t3 = 0.323, t4 = 0.0138, tA = 1, tB = 1, tE = 0.4, tOel = 8, tOmega = 5) annotation(
     Placement(visible = true, transformation(origin = {50, -50}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  // Plot
-  /*Dynawo.Types.VoltageModulePu uBus1;
-                  Dynawo.Types.VoltageModulePu uBus2;
-                  Dynawo.Types.VoltageModulePu uBus3;
-                  Dynawo.Types.VoltageModulePu uBus4;
-                  Dynawo.Types.VoltageModulePu uBus5;
-                  Real phaseBus1;
-                  Real phaseBus2;
-                  Real phaseBus3;
-                  Real phaseBus4;
-                  Real phaseBus5;
-                  Dynawo.Types.ActivePower PBus13;
-                  Dynawo.Types.ActivePower PBus31;
-                  Dynawo.Types.ActivePower PBus43;
-                  Dynawo.Types.ActivePower PBusLoad;
-                  Dynawo.Types.ActivePower PBusGen;
-                  Dynawo.Types.ReactivePower QBus13;
-                  Dynawo.Types.ReactivePower QBus31;
-                  Dynawo.Types.ReactivePower QBus43;
-                  Dynawo.Types.ReactivePower QBusLoad;
-                  Dynawo.Types.ReactivePower QBusGen;*/
+
+  // Thevenin equivalent
+  Dynawo.Electrical.Buses.InfiniteBusWithVariations infiniteBusWithVariations(U0Pu = 1.02743, UPhase = -0.04696, omega0Pu = 1, omegaEvtPu = 1, tOmegaEvtEnd = 0, tOmegaEvtStart = 0) annotation(
+    Placement(visible = true, transformation(origin = {-196, 60}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+  Dynawo.Electrical.Lines.Line line(RPu = 0, XPu = 0.01667, GPu = 0, BPu = 0) annotation(
+    Placement(transformation(origin = {-170, 60}, extent = {{-10, -10}, {10, 10}})));
 
 equation
-  // Tap Changer Automaton
-  //connect(tap_changer.UMonitored, load.UPu);
-
-  // Tap Changer Transformer
-  /*when tap_changer.tap <> pre(tap_changer.tap) then
-    tfo.tap = tap_changer.tap;
-  end when;*/
-
-  // Plot
-/*uBus1 = bus_1.UPu;
-  uBus2 = bus_2.UPu;
-  uBus3 = bus_3.UPu;
-  uBus4 = bus_4.UPu;
-  uBus5 = gen.UStatorPu.value;
-  phaseBus1 = bus_1.UPhase * 360 / (2 * Modelica.Constants.pi);
-  phaseBus2 = bus_2.UPhase * 360 / (2 * Modelica.Constants.pi);
-  phaseBus3 = bus_3.UPhase * 360 / (2 * Modelica.Constants.pi);
-  phaseBus4 = bus_4.UPhase * 360 / (2 * Modelica.Constants.pi);
-  phaseBus5 = Modelica.ComplexMath.arg(gen.uStatorPu) * 360 / (2 * Modelica.Constants.pi);
-  PBus13 = (line1_3.P1Pu + line1_3b.P1Pu) * Dynawo.Electrical.SystemBase.SnRef;
-  PBus31 = line1_3.P2Pu * Dynawo.Electrical.SystemBase.SnRef;
-  PBus43 = line3_4.P2Pu * Dynawo.Electrical.SystemBase.SnRef;
-  PBusGen = gen.sStatorPu.re * Dynawo.Electrical.SystemBase.SnRef;
-  PBusLoad = load.PPu * Dynawo.Electrical.SystemBase.SnRef;
-  QBus13 = (line1_3.Q1Pu + line1_3b.Q1Pu) * Dynawo.Electrical.SystemBase.SnRef;
-  QBus31 = line1_3.Q2Pu * Dynawo.Electrical.SystemBase.SnRef;
-  QBus43 = line3_4.Q2Pu * Dynawo.Electrical.SystemBase.SnRef;
-  QBusGen = gen.sStatorPu.im * Dynawo.Electrical.SystemBase.SnRef;
-  QBusLoad = load.QPu * Dynawo.Electrical.SystemBase.SnRef;*/
+  line.switchOffSignal1 = false;
+  line.switchOffSignal2 = false;
 
   connect(load.terminal, bus_2.terminal) annotation(
     Line(points = {{-40, -70}, {-40, -40}}, color = {0, 0, 255}));
@@ -191,16 +142,17 @@ equation
     Line(points = {{-100, 40}, {-120, 40}, {-120, 60}, {-140, 60}}, color = {0, 0, 255}));
   connect(tfo.terminal2, bus_2.terminal) annotation(
     Line(points = {{-40, 0}, {-40, -40}}, color = {0, 0, 255}));
-  connect(infiniteBusWithVariations.terminal, bus_1.terminal) annotation(
-    Line(points = {{-196, 60}, {-140, 60}}, color = {0, 0, 255}));
   connect(Omega0Pu.setPoint, gen.omegaRefPu) annotation(
     Line(points = {{-159, -62}, {-65.75, -62}, {-65.75, -50}, {1.5, -50}, {1.5, -16}, {70, -16}}, color = {0, 0, 127}, pattern = LinePattern.Dash));
   connect(Omega0Pu.setPoint, load.omegaRefPu) annotation(
     Line(points = {{-159, -62}, {-50, -62}}, color = {0, 0, 127}));
+  connect(infiniteBusWithVariations.terminal, line.terminal1) annotation(
+    Line(points = {{-196, 60}, {-180, 60}}, color = {0, 0, 255}));
+  connect(line.terminal2, bus_1.terminal) annotation(
+    Line(points = {{-160, 60}, {-140, 60}}, color = {0, 0, 255}));
 
   annotation(
     preferredView = "diagram",
-    experiment(StartTime = 0, StopTime = 120, Tolerance = 1e-06),
     __OpenModelica_commandLineOptions = "--matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian --daeMode",
     __OpenModelica_simulationFlags(initialStepSize = "0.001", lv = "LOG_NLS", nls = "kinsol", s = "ida", nlsLS = "klu", maxIntegrationOrder = "2", maxStepSize = "10", emit_protected = "()"),
     Diagram(coordinateSystem(extent = {{-200, -100}, {200, 100}})),

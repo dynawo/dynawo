@@ -12,31 +12,31 @@ within Dynawo.Examples.FiveBusSystem.BaseClasses;
 * This file is part of Dynawo, an hybrid C++/Modelica open source suite of simulation tools for power systems.
 */
 
-partial model FiveBussystemOpt2
-extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P0Gen2Pu, gen.Q0Pu = Q0Gen2Pu, gen.U0Pu = U0Gen2Pu, gen.UPhase0 = UPhase0Gen2, infiniteBusWithVariations.UPhase = UPhaseGrid2, infiniteBusWithVariations.UPu = UGrid2Pu);
+partial model FiveBussystemOpt2 "Five-bus system operating point 2"
+  extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P0Gen2Pu, gen.Q0Pu = Q0Gen2Pu, gen.U0Pu = U0Gen2Pu, gen.UPhase0 = UPhase0Gen2, infiniteBusWithVariations.U0Pu = UGrid2Pu, infiniteBusWithVariations.UPhase = UPhaseGrid2, tfo.SNom = SNomTfo2, tfo.UTarget = U0Load2Pu, tfo.U0 = U0Load2Pu);
 
-  // Operating point 2 : TO DO
-  parameter Types.PerUnit P0Gen2Pu = -4.5;
-  parameter Types.PerUnit Q0Gen2Pu = -0.68;
-  parameter Types.PerUnit U0Gen2Pu = 1;
-  parameter Types.PerUnit UPhase0Gen2 = 0.2844;
-  parameter Types.ActivePowerPu P0Load2Pu = 1.5;
-  parameter Types.ReactivePowerPu Q0Load2Pu = 0.3;
-  parameter Types.VoltageModulePu U0Load2Pu = 1.038;
-  parameter Types.Angle UPhase0Load2 = 0.0314;
-  parameter Types.ActivePowerPu P10TapTfo2Pu = 1.52;
-  parameter Types.ReactivePowerPu Q10TapTfo2Pu = 0.5;
-  parameter Types.VoltageModulePu U10TapTfo2Pu = 1.0154;
-  parameter Types.Angle U1Phase0TapTfo2 = 0.1204;
-  parameter Types.VoltageModulePu UGrid2Pu = 1.02;
-  parameter Types.Angle UPhaseGrid2 = 0;
+  // Operating point 2 (STEPSS load flow lf2solv.dat: load 400 MW / 80 Mvar, generator 300 MW, U1 = 1.05 pu, transformer 2-3 rated 600 MVA)
+  parameter Types.ActivePowerPu P0Gen2Pu = -3.0;
+  parameter Types.ReactivePowerPu Q0Gen2Pu = -0.5256134;
+  parameter Types.VoltageModulePu U0Gen2Pu = 1.0;
+  parameter Types.Angle UPhase0Gen2 = 0.073513478;
+  parameter Types.ActivePowerPu P0Load2Pu = 4.0;
+  parameter Types.ReactivePowerPu Q0Load2Pu = 0.8;
+  parameter Types.VoltageModulePu U0Load2Pu = 0.9999196;
+  parameter Types.Angle UPhase0Load2 = -0.1336106;
+  parameter Types.ActivePowerPu P10TapTfo2Pu = 4.0;
+  parameter Types.ReactivePowerPu Q10TapTfo2Pu = 1.2161;
+  parameter Types.VoltageModulePu U10TapTfo2Pu = 1.014562;
+  parameter Types.Angle U1Phase0TapTfo2 = -0.035866514;
+  parameter Types.VoltageModulePu UGrid2Pu = 1.0597 "Thevenin voltage of the external grid behind 6000 MVA";
+  parameter Types.Angle UPhaseGrid2 = 0.015157 "Thevenin voltage angle of the external grid";
+  parameter Types.ApparentPowerModule SNomTfo2 = 600 "Nominal apparent power of the transformer 2-3 in MVA";
 
-  // Load
-  //Dynawo.Electrical.Loads.LoadAlphaBetaMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu, P0Pu = P0Load2Pu, Q0Pu = Q0Load2Pu, U0Pu = U0Load2Pu, UPhase0 = UPhase0Load2);
+  // Load initialization model
   Dynawo.Electrical.Loads.LoadAlphaBetaMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu);
+
   // Tap changer transformer initialization model
-  //Dynawo.Electrical.Transformers.TransformersVariableTap.TransformerVariableTapPQ_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88);
-  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapPQControlled_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, UDeadBand = 0.01, UTarget = 1.0038, regulating0 = true);
+  Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapPQControlled_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo2Pu, Q10Pu = Q10TapTfo2Pu, U10Pu = U10TapTfo2Pu, U1Phase0 = U1Phase0TapTfo2, NbTap = 33, SNom = SNomTfo2, Uc20Pu = U0Load2Pu, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, UDeadBand = 0.01, UTarget = U0Load2Pu, regulating0 = true);
 
 initial algorithm
   load.ir0Pu[1].re := load_INIT.ir0Pu[1].re;
@@ -72,33 +72,27 @@ initial algorithm
   load.s0Pu.im := load_INIT.s0Pu.im;
   tfo.i10Pu.re := tfo_INIT.i10Pu.re;
   tfo.i10Pu.im := tfo_INIT.i10Pu.im;
-  //tfo.i20Pu.re := tfo_INIT.i20Pu.re;
-  //tfo.i20Pu.im := tfo_INIT.i20Pu.im;
+  tfo.i20Pu.re := tfo_INIT.i20Pu.re;
+  tfo.i20Pu.im := tfo_INIT.i20Pu.im;
   tfo.u10Pu.re := tfo_INIT.u10Pu.re;
   tfo.u10Pu.im := tfo_INIT.u10Pu.im;
-  //tfo.u20Pu.re := tfo_INIT.u20Pu.re;
-  //tfo.u20Pu.im := tfo_INIT.u20Pu.im;
+  tfo.u20Pu.re := tfo_INIT.u20Pu.re;
+  tfo.u20Pu.im := tfo_INIT.u20Pu.im;
   tfo.P10Pu := tfo_INIT.P10Pu;
-  tfo.P10Pu := tfo_INIT.Q10Pu;
+  tfo.Q10Pu := tfo_INIT.Q10Pu;
   tfo.U10Pu := tfo_INIT.U10Pu;
   tfo.U20Pu := tfo_INIT.U20Pu;
-//tfo.rTfo0Pu := tfo_INIT.rTfo0Pu;
 
 equation
-connect(tfo_INIT.terminal20, load_INIT.terminal0);
-  // Lines
-  line1_3.switchOffSignal1 = false;
-  line1_3.switchOffSignal2 = false;
+  connect(tfo_INIT.terminal20, load_INIT.terminal0);
+
+  // Lines (line1_3 switch-off signals are set in each test case)
   line1_3b.switchOffSignal1 = false;
   line1_3b.switchOffSignal2 = false;
   line3_4.switchOffSignal1 = false;
   line3_4.switchOffSignal2 = false;
   line3_4b.switchOffSignal1 = false;
   line3_4b.switchOffSignal2 = false;
-
-  // Tap Changer Automaton
-  //tap_changer.switchOffSignal1 = false;
-  //tap_changer.switchOffSignal2 = false;
 
   // Tap Changer Transformer
   tfo.switchOffSignal1 = false;
@@ -108,17 +102,15 @@ connect(tfo_INIT.terminal20, load_INIT.terminal0);
   // Load
   load.switchOffSignal1 = false;
   load.switchOffSignal2 = false;
-  load.PRefPu = 1.5;
-  load.QRefPu = 0.3;
+  load.PRefPu = load.s0Pu.re;
+  load.QRefPu = load.s0Pu.im;
   load.deltaP = 0;
   load.deltaQ = 0;
-  //load.omegaRefPu = Omega0Pu.setPoint;
 
   // Generator and regulations
   gen.switchOffSignal1 = false;
   gen.switchOffSignal2 = false;
   gen.switchOffSignal3 = false;
-  //gen.omegaRefPu = Omega0Pu.setPoint;
 
   // Generator Transformer
   generatorTransformer.switchOffSignal1 = false;

@@ -61,7 +61,7 @@ model VoltageRegulatorPssOel "Voltage regulator with power system stabilizer and
     Placement(visible = true, transformation(origin = {140, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Math.Sum sum1(k = {1, -1, 1, -1}, nin = 4) annotation(
     Placement(visible = true, transformation(origin = {10, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
-  Modelica.Blocks.Continuous.Derivative derivative(T = tOmega, k = KPss) annotation(
+  Modelica.Blocks.Continuous.Derivative derivative(T = tOmega, k = KPss, initType = Modelica.Blocks.Types.Init.InitialOutput, x_start = SystemBase.omega0Pu) annotation(
     Placement(visible = true, transformation(origin = {-230, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Dynawo.NonElectrical.Blocks.Continuous.TransferFunction transferFunction1(a = {t2, 1}, b = {t1, 1}) annotation(
     Placement(visible = true, transformation(origin = {-190, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
