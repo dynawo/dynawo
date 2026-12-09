@@ -145,20 +145,8 @@ def pre_compil():
     lines = f.readlines()
     f.close()
 
-    # Temporary A/B test switch (2026-07-24): USE_DUMMY_EXTERNAL_VARS toggles between the new
-    # opaque-dummy-function mechanism and the old plain der(var)=0, to check whether the dummy
-    # mechanism is responsible for the IEEE14 IDA divergence regression. Revert to True once
-    # confirmed either way.
-    USE_DUMMY_EXTERNAL_VARS = True
-    if USE_DUMMY_EXTERNAL_VARS:
-        functions_lines, equations_lines = build_dummy_equations(liste_var_ext_continuous + liste_var_optional_ext_continuous)
-        lines = functions_lines + lines
-    else:
-        equations_lines = []
-        for var, default_value in liste_var_ext_continuous:
-            equations_lines.append('der(' + str(var) + ') =' + default_value + ';\n')
-        for var, default_value in liste_var_optional_ext_continuous:
-            equations_lines.append('der(' + str(var) + ') =' + default_value + ';\n')
+    functions_lines, equations_lines = build_dummy_equations(liste_var_ext_continuous + liste_var_optional_ext_continuous)
+    lines = functions_lines + lines
 
     for il in lines:
         line = il.rstrip('\n\r\t') # delete end of line characters

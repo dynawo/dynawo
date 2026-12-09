@@ -555,7 +555,7 @@ class SubModel {
    *
    * @return value of the calculated variable
    */
-  double getCalculatedVar(int indexCalculatedVar) const;
+  virtual double getCalculatedVar(int indexCalculatedVar) const;
 
   /**
    * @brief set the value of a given calculated variable
@@ -563,7 +563,7 @@ class SubModel {
    * @param indexCalculatedVar index of the calculated variable to set
    * @param value value to store
    */
-  void setCalculatedVar(int indexCalculatedVar, double value);
+  virtual void setCalculatedVar(int indexCalculatedVar, double value);
 
   /**
    * @brief get the values of all variables at the initial time

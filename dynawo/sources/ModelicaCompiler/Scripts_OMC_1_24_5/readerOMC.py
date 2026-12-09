@@ -1905,7 +1905,6 @@ class ReaderOMC:
         index_string_param= 0
         index_aux_var= 0
         index_integer_double = 0
-        index_seed_var = 0
         alternative_way_to_declare_der = "$DER."
         for var in self.list_vars:
             name = var.get_name()
@@ -2068,7 +2067,6 @@ class ReaderOMC:
         if self.disable_generate_calc_vars:
             print_info("Automatic generation of calculated variables is disabled")
             return
-        map_dep = self.get_map_dep_vars_for_func()
         map_num_eq_vars_defined = self.get_map_num_eq_vars_defined()
         name_func_to_search = {}
         for func in self.list_omc_functions:
@@ -2076,10 +2074,6 @@ class ReaderOMC:
             and "omc_Modelica_Blocks_Tables_Internal_getTimeTable" not in func.get_name(): continue
             if "array_alloc_scalar_real_array" in func.get_name(): continue
             name_func_to_search[func.get_name()] = func
-
-        # dictionary that stores the number of equations that depends on a specific variable
-        variable_to_equation_dependencies = {}
-        function_to_eval_variable = {}
 
         eval_var_name_to_jacobian_func = {}
         for f in self.list_func_12jac_c:
