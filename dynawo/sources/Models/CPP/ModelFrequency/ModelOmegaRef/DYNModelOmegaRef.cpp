@@ -178,7 +178,7 @@ ModelOmegaRef::evalF(double /*t*/, const propertyF_t type) {
     if (toNativeBool(runningGrp_[k])) {
       fLocal_[nbMaxCC + k] = yLocal_[numCCNode_[k]] - yLocal_[nbMaxCC + nbOmega_ + k];
     } else {
-      fLocal_[nbMaxCC + k] = 1 - yLocal_[nbMaxCC + nbOmega_ + k];
+      fLocal_[nbMaxCC + k] = yLocal_[numCCNode_[k]] - yLocal_[nbMaxCC + nbOmega_ + k];  // 1 - yLocal_[nbMaxCC + nbOmega_ + k];
     }
   }
 }
@@ -227,6 +227,7 @@ ModelOmegaRef::evalJt(const double /*t*/, const double /*cj*/, const int rowOffs
       jt.addTerm(col1stOmegaRef_ + numCCNode_[i] + rowOffset, dPOne);   // d(f)/d(omegaRef[0]) = 1:
       jt.addTerm(i + col1stOmegaRefGrp_ + rowOffset, dMOne);   // d(f)/d(omegaRefGrp[i]) = -1
     } else {
+      jt.addTerm(col1stOmegaRef_ + numCCNode_[i] + rowOffset, dPOne);   // d(f)/d(omegaRef[0]) = 1:
       jt.addTerm(i + col1stOmegaRefGrp_ + rowOffset, dMOne);   // d(f)/d(omegaRefGrp[i]) = -1
     }
   }
