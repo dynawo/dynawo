@@ -93,6 +93,8 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   parameter Types.PerUnit Cos2Eta0 "Start value of the common flux of direct axis contribution to the total air gap flux in pu";
   parameter Types.PerUnit Sin2Eta0 "Start value of the common flux of quadrature axis contribution to the total air gap flux in pu";
   parameter Types.PerUnit Mi0Pu "Start value of intermediate axis saturated mutual inductance in pu";
+  parameter Types.Time tTrack = 0.5 "Tracking time constant of the rotor states while disconnected in s";
+  parameter Real KTheta = 2 "Gain of the rotor angle tracking while disconnected in 1/s";
 
   // d-q axis pu variables (base UNom, SNom)
   Types.PerUnit udPu(start = Ud0Pu) "Voltage of direct axis in pu";
@@ -129,8 +131,11 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   Types.PerUnit sin2Eta(start = Sin2Eta0) "Common flux of quadrature axis contribution to the total air gap flux in pu";
   Types.PerUnit miPu(start = Mi0Pu) "Intermediate axis saturated mutual inductance in pu";
 
+  Types.VoltageModulePu UBusPu(start = U0Pu) "Bus voltage magnitude used for tracking in pu (base UNom)";
+
 equation
   assert(SNom <> PNomAlt, "The alternator nominal active power should be different from the nominal apparent power");
+  UBusPu = max(Modelica.ComplexMath.'abs'(terminal.V), 1e-3);
 
   if running then
     // Park's transformations
@@ -172,37 +177,80 @@ equation
     MdSatPPu = miPu + MsalPu * sin2Eta;
     MqSatPPu = miPu - MsalPu * cos2Eta;
   else
-    udPu = 0;
-    uqPu = 0;
-    terminal.i = Complex(0,0);
+    // open circuit: no stator or damper currents, no torque
+    terminal.i = Complex(0, 0);
     idPu = 0;
     iqPu = 0;
-    ifPu = 0;
     iDPu = 0;
     iQ1Pu = 0;
     iQ2Pu = 0;
-    lambdadPu = 0;
-    lambdaqPu = 0;
-    der(lambdafPu) = 0;
-    der(lambdaDPu) = 0;
-    der(lambdaQ1Pu) = 0;
-    der(lambdaQ2Pu) = 0;
-    der(theta) = 0;
-    der(omegaPu) = 0;
     cePu = 0;
     PePu = 0;
     cmPu = 0;
-    ufPu = 0;
-    lambdaADPu = 0;
+
+    // no-load magnetic state at the bus voltage (only the field current flows)
+    // uq = omega * lambdad and ud = 0 at no load; terminal.V maps directly to ud/uq
+    lambdaAirGapPu = UBusPu / omegaPu;
+    lambdaADPu = lambdaAirGapPu;
     lambdaAQPu = 0;
-    lambdaAirGapPu = 0;
-    mdsPu = 0;
-    mqsPu = 0;
-    cos2Eta = 0;
+    cos2Eta = 1;
     sin2Eta = 0;
-    miPu = 0;
-    MdSatPPu = MdPPu;
-    MqSatPPu = MqPPu;
+    mdsPu = MdPPu / (1 + md * lambdaAirGapPu ^ nd);
+    mqsPu = MqPPu / (1 + mq * lambdaAirGapPu ^ nq);
+    miPu = mdsPu;
+    MdSatPPu = miPu + MsalPu * sin2Eta;  // = miPu at no load
+    MqSatPPu = miPu - MsalPu * cos2Eta;
+    ifPu = lambdaADPu / MdSatPPu;
+    lambdadPu = lambdaADPu;
+    lambdaqPu = 0;
+    udPu = 0;
+    uqPu = omegaPu * lambdadPu;
+    ufPu = RfPPu * ifPu;  // steady no-load field voltage (Efd_noload = ufPu / (Kuf * rTfoPu))
+
+    // differential states follow their no-load targets (first-order tracking)
+    der(lambdafPu) = ((MdSatPPu + LfPPu + MrcPPu) * ifPu - lambdafPu) / tTrack;
+    der(lambdaDPu) = ((MdSatPPu + MrcPPu) * ifPu - lambdaDPu) / tTrack;   // check against the lambdaDPu equation of the running branch
+    der(lambdaQ1Pu) = -lambdaQ1Pu / tTrack;
+    der(lambdaQ2Pu) = -lambdaQ2Pu / tTrack;
+    der(omegaPu) = (omegaRefPu - omegaPu) / tTrack;
+
+    // rotor angle follows the bus voltage angle (no-load: theta = arg(terminal.V))
+    // sin(thetaV - theta) = (V.im * cos(theta) - V.re * sin(theta)) / |V|  -> no wrapping at +/- pi
+    der(theta) = (omegaPu - omegaRefPu) * SystemBase.omegaNom
+                 + KTheta * (terminal.V.im * cos(theta) - terminal.V.re * sin(theta)) / UBusPu;
+
+    // ------------------------- original section ----------------------------------------------------------------
+    // udPu = 0;
+    // uqPu = 0;
+    // terminal.i = Complex(0,0);
+    // idPu = 0;
+    // iqPu = 0;
+    // ifPu = 0;
+    // iDPu = 0;
+    // iQ1Pu = 0;
+    // iQ2Pu = 0;
+    // lambdadPu = 0;
+    // lambdaqPu = 0;
+    // der(lambdafPu) = 0;
+    // der(lambdaDPu) = 0;
+    // der(lambdaQ1Pu) = 0;
+    // der(lambdaQ2Pu) = 0;
+    // der(theta) = 0;
+    // der(omegaPu) = 0;
+    // cePu = 0;
+    // PePu = 0;
+    // cmPu = 0;
+    // ufPu = 0;
+    // lambdaADPu = 0;
+    // lambdaAQPu = 0;
+    // lambdaAirGapPu = 0;
+    // mdsPu = 0;
+    // mqsPu = 0;
+    // cos2Eta = 0;
+    // sin2Eta = 0;
+    // miPu = 0;
+    // MdSatPPu = MdPPu;
+    // MqSatPPu = MqPPu;
   end if;
 
   annotation(preferredView = "text");
