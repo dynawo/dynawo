@@ -1,7 +1,7 @@
 within Dynawo.Electrical.Machines.Motors.BaseClasses_INIT;
 
 /*
-* Copyright (c) 2024, RTE (http://www.rte-france.com)
+* Copyright (c) 2026, RTE (http://www.rte-france.com)
 * See AUTHORS.txt
 * All rights reserved.
 * This Source Code Form is subject to the terms of the Mozilla Public

@@ -10,6 +10,7 @@ LoadAlphaBetaRestorativeReset
 LoadAlphaBetaFrequencyDependent
 LoadAlphaBetaMotorSimplified
 LoadAlphaBetaMotorSimplified_INIT
+LoadAlphaBetaMotorSimplifiedConnect_INIT
 LoadAlphaBetaTwoMotorSimplified
 LoadAlphaBetaTwoMotorSimplified_INIT
 LoadAlphaBetaMotorFifthOrder
@@ -24,4 +25,3 @@ LoadPQ
 LoadPF_INIT
 LoadZIP
 LoadZIPFrequencyDependent
-LoadAlphaBetaMotorSimplifiedConnect_INIT

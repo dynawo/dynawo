@@ -19,22 +19,12 @@ model LoadConnect_INIT "Initialization for load where u0Pu and i0Pu need to be c
   Types.ComplexApparentPowerPu s0Pu "Start value of complex apparent power in pu (base SnRef) (receptor convention)";
   Types.ComplexCurrentPu i0Pu "Start value of complex current at load terminal in pu (base UNom, SnRef) (receptor convention)";
 
-  Types.ActivePowerPu P0Pu "Start value of active power in pu (base SnRef) (receptor convention)";
-  Types.ReactivePowerPu Q0Pu "Start value of reactive power in pu (base SnRef) (receptor convention)";
-  Types.VoltageModulePu U0Pu "Start value of voltage amplitude at load terminal in pu (base UNom)";
-  Types.Angle UPhase0 "Start value of voltage angle at load terminal (in rad)";
-
   Dynawo.Connectors.ACPower terminal0 "Connector at initialization";
 
 equation
   s0Pu = u0Pu * ComplexMath.conj(i0Pu);
-
   u0Pu = terminal0.V;
   i0Pu = terminal0.i;
-
-  s0Pu = Complex(P0Pu, Q0Pu);
-  U0Pu = Modelica.ComplexMath.'abs'(u0Pu);
-  UPhase0 = Modelica.ComplexMath.arg(u0Pu);
 
   annotation(preferredView = "text");
 end LoadConnect_INIT;
