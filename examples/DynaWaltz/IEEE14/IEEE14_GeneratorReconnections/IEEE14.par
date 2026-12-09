@@ -12,11 +12,22 @@
     simulation tool for power systems.
 -->
 <parametersSet xmlns="http://www.rte-france.com/dynawo">
-  <set id="PmRef">
+  <set id="G2_AFR">
+    <par type="STRING" name="booleanTable_FileName" value="/home/slohr/twineu/260904_reinit/dynawo/examples/DynaWaltz/IEEE14/IEEE14_GeneratorReconnections/AutomaticFrequencyRegulation.txt"/>
+    <par type="STRING" name="booleanTable_TableName" value="afr"/>
+    <par type="INT" name="booleanTable_Extrapolation" value="1"/>  <!-- copy the setting from your CombiTimeTable -->
+</set>
+  <set id="PmRefPuRamp">
     <par type="INT" name="combiTimeTable_Extrapolation" value="1"/>
-    <par type="STRING" name="combiTimeTable_FileName" value="/home/slohr/twineu/260904_reinit/dynawo/examples/DynaWaltz/IEEE14/IEEE14_GeneratorReconnections/PRef.txt"/>
+    <par type="STRING" name="combiTimeTable_FileName" value="/home/slohr/twineu/260904_reinit/dynawo/examples/DynaWaltz/IEEE14/IEEE14_GeneratorReconnections/Ramp.txt"/>
     <par type="INT" name="combiTimeTable_Smoothness" value="1"/>
-    <par type="STRING" name="combiTimeTable_TableName" value="PRef"/>
+    <par type="STRING" name="combiTimeTable_TableName" value="PmRefPuRamp"/>
+  </set>
+  <set id="UsRefPuRamp">
+    <par type="INT" name="combiTimeTable_Extrapolation" value="1"/>
+    <par type="STRING" name="combiTimeTable_FileName" value="/home/slohr/twineu/260904_reinit/dynawo/examples/DynaWaltz/IEEE14/IEEE14_GeneratorReconnections/Ramp.txt"/>
+    <par type="INT" name="combiTimeTable_Smoothness" value="1"/>
+    <par type="STRING" name="combiTimeTable_TableName" value="UsRefPuRamp"/>
   </set>
   <set id="Network">
     <par type="DOUBLE" name="capacitor_no_reclosing_delay" value="300"/>

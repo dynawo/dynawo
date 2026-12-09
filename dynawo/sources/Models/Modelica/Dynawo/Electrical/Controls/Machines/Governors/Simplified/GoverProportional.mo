@@ -25,7 +25,8 @@ model GoverProportional "Keeps the mechanical power as a constant modulated by t
     Placement(transformation(origin = {40, 0}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {70, 0}, extent = {{-20, -20}, {20, 20}})));
   Modelica.Blocks.Interfaces.RealInput deltaPmRefPu(start = 0) "Additional reference mechanical power in pu (base PNom)" annotation(
     Placement(transformation(origin = {-180, -20}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-120, 80}, extent = {{-20, -20}, {20, 20}})));
-  Modelica.Blocks.Interfaces.RealInput omegaPu(start = SystemBase.omega0Pu) "Angular frequency in pu (base omegaNom)" annotation(
+  // No start value: omegaPu is connected to the generator speed, whose start value (Omega0Pu) must not be overridden by a constant here
+  Modelica.Blocks.Interfaces.RealInput omegaPu "Angular frequency in pu (base omegaNom)" annotation(
     Placement(transformation(origin = {-180, 20}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-120, -80}, extent = {{-20, -20}, {20, 20}})));
   Modelica.Blocks.Interfaces.RealInput PmRefPu(start = Pm0Pu) "Reference mechanical power in pu (base PNom)" annotation(
     Placement(transformation(origin = {-180, -60}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-120, 0}, extent = {{-20, -20}, {20, 20}})));

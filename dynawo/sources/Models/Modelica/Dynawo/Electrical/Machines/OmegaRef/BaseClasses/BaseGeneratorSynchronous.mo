@@ -23,13 +23,13 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   // Input variables
   Dynawo.Connectors.VoltageModulePuInput efdPu(start = Efd0Pu) "Input voltage of exciter winding in pu (user-selected base voltage)" annotation(
     Placement(transformation(extent = {{0, 0}, {0, 0}}), iconTransformation(origin = {-20, 0}, extent = {{-120, 50}, {-100, 30}}, rotation = 90)));
-  Dynawo.Connectors.AngularVelocityPuInput omegaRefPu(start = SystemBase.omegaRef0Pu) "Reference frequency in pu (base omegaNom)" annotation(
+  Dynawo.Connectors.AngularVelocityPuInput omegaRefPu(start = Omega0Pu) "Reference frequency in pu (base omegaNom)" annotation(
     Placement(transformation(extent = {{0, 0}, {0, 0}}), iconTransformation(origin = {0, -20}, extent = {{-120, 50}, {-100, 70}})));
   Dynawo.Connectors.ActivePowerPuInput PmPu(start = Pm0Pu) "Mechanical power in pu (base PNomTurb)" annotation(
     Placement(transformation(extent = {{0, 0}, {0, 0}}), iconTransformation(origin = {140, 0}, extent = {{-120, 90}, {-100, 70}}, rotation = 90)));
 
   // Output variable
-  Dynawo.Connectors.AngularVelocityPuOutput omegaPu(start = SystemBase.omega0Pu) "Angular frequency in pu (base omegaNom)" annotation(
+  Dynawo.Connectors.AngularVelocityPuOutput omegaPu(start = Omega0Pu) "Angular frequency in pu (base omegaNom)" annotation(
     Placement(transformation(origin = {90, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(extent = {{80, -40}, {100, -20}}, rotation = 0)));
 
   // Internal parameters of the synchronous machine in pu (base UNom, SNom)
@@ -77,7 +77,7 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   Dynawo.Connectors.AngleOutput theta(start = Theta0) "Rotor angle: angle between machine rotor frame and port phasor frame";
   Types.PerUnit cmPu(start = Cm0Pu) "Mechanical torque in pu (base PNomTurb/OmegaNom)";
   Types.PerUnit cePu(start = Ce0Pu) "Electrical torque in pu (base SNom/OmegaNom)";
-  Types.PerUnit PePu(start = Ce0Pu * SystemBase.omega0Pu) "Electrical active power in pu (base SNom)";
+  Types.PerUnit PePu(start = Ce0Pu * Omega0Pu) "Electrical active power in pu (base SNom)";
 
   // Saturated mutual inductances and related variables
   Types.PerUnit MdSatPPu(start = MdSat0PPu) "Direct axis saturated mutual inductance in pu";

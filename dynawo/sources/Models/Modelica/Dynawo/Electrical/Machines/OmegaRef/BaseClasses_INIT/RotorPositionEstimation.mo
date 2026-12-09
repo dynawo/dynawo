@@ -31,6 +31,7 @@ function RotorPositionEstimation "Rotor position estimation and saturation initi
   input Real mq "Parameter for quadrature axis mutual inductance saturation modelling";
   input Real nd "Parameter for direct axis mutual inductance saturation modelling";
   input Real nq "Parameter for quadrature axis mutual inductance saturation modelling";
+  input Types.AngularVelocityPu Omega0Pu = SystemBase.omega0Pu "Start value of angular frequency in pu (base omegaNom)";
 
   output Types.PerUnit MsalPu "Constant difference between direct and quadrature axis saturated mutual inductances in pu";
   output Types.Angle Theta0 "Start value of rotor angle: angle between machine rotor frame and port phasor frame";
@@ -86,7 +87,7 @@ algorithm
   while iterate loop
     // Theta calculation
     XqPPu := MqSat0PPu + (LqPPu + XTfoPu);
-    Theta0 := ComplexMath.arg(u0Pu - Complex(RaPPu + RTfoPu, XqPPu) * i0Pu * SystemBase.SnRef/SNom);
+    Theta0 := ComplexMath.arg(u0Pu - Complex(RaPPu + RTfoPu, Omega0Pu * XqPPu) * i0Pu * SystemBase.SnRef/SNom);
 
     // Park's transformations
     Ud0Pu := sin(Theta0) * u0Pu.re - cos(Theta0) * u0Pu.im;
@@ -95,8 +96,8 @@ algorithm
     Iq0Pu := cos(Theta0) * i0Pu.re * SystemBase.SnRef/SNom + sin(Theta0) * i0Pu.im * SystemBase.SnRef/SNom;
 
     // Common flux calculations
-    LambdaAD0Pu := Uq0Pu - (RaPPu + RTfoPu) * Iq0Pu - (LdPPu + XTfoPu) * Id0Pu;
-    LambdaAQ0Pu := - Ud0Pu + (RaPPu + RTfoPu) * Id0Pu - (LqPPu + XTfoPu) * Iq0Pu;
+    LambdaAD0Pu := (Uq0Pu - (RaPPu + RTfoPu) * Iq0Pu) / Omega0Pu - (LdPPu + XTfoPu) * Id0Pu;
+    LambdaAQ0Pu := (- Ud0Pu + (RaPPu + RTfoPu) * Id0Pu) / Omega0Pu - (LqPPu + XTfoPu) * Iq0Pu;
     LambdaAirGap0Pu := sqrt(LambdaAD0Pu^2 + LambdaAQ0Pu^2);
 
     // Saturation part
