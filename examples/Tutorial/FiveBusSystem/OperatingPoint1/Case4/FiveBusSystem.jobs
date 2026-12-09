@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!--
-    Copyright (c) 2015-2020, RTE (http://www.rte-france.com)
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
     See AUTHORS.txt
     All rights reserved.
     This Source Code Form is subject to the terms of the Mozilla Public
@@ -12,14 +12,14 @@
     simulation tool for power systems.
 -->
 <dyn:jobs xmlns:dyn="http://www.rte-france.com/dynawo">
-  <dyn:job name="FiveBusSystem">
+  <dyn:job name="FiveBusSystem - operating point 1 - case 4 (fault at bus 3, line 1-3 opened)">
     <dyn:solver lib="dynawo_SolverIDA" parFile="FiveBusSystem.par" parId="IDA"/>
     <dyn:modeler compileDir="outputs/compilation">
       <dyn:dynModels dydFile="FiveBusSystem.dyd"/>
       <dyn:precompiledModels useStandardModels="true"/>
       <dyn:modelicaModels useStandardModels="true"/>
     </dyn:modeler>
-    <dyn:simulation startTime="0" stopTime="20"/>
+    <dyn:simulation startTime="0" stopTime="14"/>
     <dyn:outputs directory="outputs">
       <dyn:curves inputFile="FiveBusSystem.crv" exportMode="CSV"/>
       <dyn:logs>

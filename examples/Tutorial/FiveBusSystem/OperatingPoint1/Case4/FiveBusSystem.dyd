@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, an hybrid C++/Modelica open source time domain
+    simulation tool for power systems.
+-->
+<!-- Five-bus system, operating point 1, test case 4: solid fault at bus 3 at t = 1 s, cleared at t = 1.08 s by opening line 1-3 (line13a) -->
+<dyn:dynamicModelsArchitecture xmlns:dyn="http://www.rte-france.com/dynawo">
+  <dyn:blackBoxModel id="synchronousGenerator" lib="GeneratorSynchronousFourWindingsGovSteamVoltageRegulator" parFile="FiveBusSystem.par" parId="Generator"/>
+  <dyn:blackBoxModel id="UsRef" lib="Ramp" parFile="FiveBusSystem.par" parId="UsRef"/>
+  <dyn:blackBoxModel id="OmegaRef" lib="SetPoint" parFile="FiveBusSystem.par" parId="OmegaRef"/>
+  <dyn:blackBoxModel id="infiniteBus" lib="InfiniteBus" parFile="FiveBusSystem.par" parId="InfiniteBus"/>
+  <dyn:blackBoxModel id="lineThevenin" lib="Line" parFile="FiveBusSystem.par" parId="LineThevenin"/>
+  <dyn:blackBoxModel id="line13a" lib="Line" parFile="FiveBusSystem.par" parId="Line13"/>
+  <dyn:blackBoxModel id="line13b" lib="Line" parFile="FiveBusSystem.par" parId="Line13"/>
+  <dyn:blackBoxModel id="line34a" lib="Line" parFile="FiveBusSystem.par" parId="Line34"/>
+  <dyn:blackBoxModel id="line34b" lib="Line" parFile="FiveBusSystem.par" parId="Line34"/>
+  <dyn:blackBoxModel id="loadTransformer" lib="LoadAlphaBetaTwoMotorOneTransformerTapChanger" parFile="FiveBusSystem.par" parId="LoadTransformer"/>
+  <dyn:blackBoxModel id="faultBus3" lib="NodeFault" parFile="FiveBusSystem.par" parId="FaultBus3"/>
+  <dyn:blackBoxModel id="disconnectLine13a" lib="EventSetPointBoolean" parFile="FiveBusSystem.par" parId="DisconnectLine13a"/>
+
+  <!-- Bus 1 -->
+  <dyn:connect id1="infiniteBus" var1="infiniteBus_terminal" id2="lineThevenin" var2="line_terminal1"/>
+  <dyn:connect id1="lineThevenin" var1="line_terminal2" id2="line13a" var2="line_terminal1"/>
+  <dyn:connect id1="lineThevenin" var1="line_terminal2" id2="line13b" var2="line_terminal1"/>
+  <!-- Bus 3 -->
+  <dyn:connect id1="line13a" var1="line_terminal2" id2="line13b" var2="line_terminal2"/>
+  <dyn:connect id1="line13a" var1="line_terminal2" id2="line34a" var2="line_terminal1"/>
+  <dyn:connect id1="line13a" var1="line_terminal2" id2="line34b" var2="line_terminal1"/>
+  <dyn:connect id1="line13a" var1="line_terminal2" id2="loadTransformer" var2="transformerVariableTapControlled_terminal1"/>
+  <dyn:connect id1="line13b" var1="line_terminal2" id2="faultBus3" var2="fault_terminal"/>
+  <!-- Bus 4 -->
+  <dyn:connect id1="line34a" var1="line_terminal2" id2="line34b" var2="line_terminal2"/>
+  <dyn:connect id1="line34a" var1="line_terminal2" id2="synchronousGenerator" var2="generator_terminal"/>
+  <!-- Opening of line 1-3 -->
+  <dyn:connect id1="disconnectLine13a" var1="event_state1" id2="line13a" var2="line_switchOffSignal2"/>
+  <!-- Set-points -->
+  <dyn:connect id1="UsRef" var1="ramp_y" id2="synchronousGenerator" var2="voltageRegulatorPssOel_UsRefPu"/>
+  <dyn:connect id1="OmegaRef" var1="setPoint_setPoint" id2="synchronousGenerator" var2="generator_omegaRefPu"/>
+  <dyn:connect id1="OmegaRef" var1="setPoint_setPoint" id2="loadTransformer" var2="load_omegaRefPu"/>
+</dyn:dynamicModelsArchitecture>

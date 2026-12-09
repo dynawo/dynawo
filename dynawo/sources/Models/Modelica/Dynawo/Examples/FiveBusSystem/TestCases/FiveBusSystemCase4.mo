@@ -12,7 +12,7 @@ within Dynawo.Examples.FiveBusSystem.TestCases;
 * This file is part of Dynawo, an hybrid C++/Modelica open source time domain simulation tool for power systems.
 */
 
-model FiveBusSystemCase4 "Test case 4 : solid fault on line 1-3"
+model FiveBusSystemCase4 "Test case 4 : solid fault at bus 3"
   extends Icons.Example;
   extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemOpt1(infiniteBusWithVariations.tUEvtStart = 0, infiniteBusWithVariations.tUEvtEnd = 0, infiniteBusWithVariations.UEvtPu = 1.02);
 

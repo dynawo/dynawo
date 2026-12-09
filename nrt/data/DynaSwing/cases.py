@@ -638,3 +638,33 @@ case_description = "Load disconnection on a single machine case"
 job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaSwing", "SingleMachineSystem", "SynchronousMachineI8", "I8.jobs")
 
 test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+
+################################################################
+#  Five Bus System Operating point 1 Case 2  : UsRef variation #
+################################################################
+
+case_name = "Five Bus - Opt1 - Case 2 : UsRef Variation"
+case_description = "Variation of UsRef in Five bus system"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "Tutorial", "FiveBusSystem", "OperatingPoint1", "Case2", "FiveBusSystem.jobs")
+
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+
+################################################################
+#  Five Bus System Operating point 1 Case 3  : Voltage dip     #
+################################################################
+
+case_name = "Five Bus - Opt1 - Case 3 : Voltage dip"
+case_description = "Voltage dip in Five bus system"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "Tutorial", "FiveBusSystem", "OperatingPoint1", "Case3", "FiveBusSystem.jobs")
+
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+
+#######################################################################
+#  Five Bus System Operating point 1 Case 4  : solid fault at bus 3   #
+#######################################################################
+
+case_name = "Five Bus - Opt1 - Case 4 : solid fault at bus 3"
+case_description = "Solid fault at bus 3 in Five bus system"
+job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "Tutorial", "FiveBusSystem", "OperatingPoint1", "Case4", "FiveBusSystem.jobs")
+
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
