@@ -16,7 +16,7 @@ within Dynawo.Electrical.Controls.Machines.VoltageRegulators.Simplified;
 model VoltageRegulatorPssOel_INIT "Voltage regulator initialization model for the Nordic 32 test system used for voltage stability studies"
   extends Dynawo.Electrical.Controls.Machines.VoltageRegulators.Exciter_INIT;
 
-  Types.CurrentModulePu If0Pu "Initial rotor current in pu (base SNom, UNom)";
+  Dynawo.Connectors.CurrentModulePuInput If0Pu "Initial rotor current in pu (base SNom, UNom)";
 
   annotation(preferredView = "text");
 end VoltageRegulatorPssOel_INIT;
