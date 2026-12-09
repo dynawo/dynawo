@@ -21,12 +21,12 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
     Placement(visible = true, transformation(origin = {0, 98}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {0, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   // Input variables
-  Dynawo.Connectors.AngularVelocityPuInput omegaRefPu(start = SystemBase.omegaRef0Pu) "Reference frequency in pu";
+  Dynawo.Connectors.AngularVelocityPuInput omegaRefPu(start = Omega0Pu) "Reference frequency in pu";
   Dynawo.Connectors.ActivePowerPuInput PmPu(start = Pm0Pu) "Mechanical power in pu (base PNomTurb)";
   Dynawo.Connectors.VoltageModulePuInput efdPu(start = Efd0Pu) "Input voltage of exciter winding in pu (user-selected base voltage)";
 
   // Output variable
-  Dynawo.Connectors.AngularVelocityPuOutput omegaPu(start = SystemBase.omega0Pu) "Angular frequency in pu";
+  Dynawo.Connectors.AngularVelocityPuOutput omegaPu(start = Omega0Pu) "Angular frequency in pu";
 
   // Internal parameters of the synchronous machine in pu (base UNom, SNom)
   // These parameters are calculated at the initialization stage from the inputs parameters (internal or external)
@@ -115,7 +115,7 @@ partial model BaseGeneratorSynchronous "Synchronous machine - Base dynamic model
   Dynawo.Connectors.AngleOutput theta(start = Theta0) "Rotor angle: angle between machine rotor frame and port phasor frame";
   Types.PerUnit cmPu(start = Cm0Pu) "Mechanical torque in pu (base PNomTurb/OmegaNom)";
   Types.PerUnit cePu(start = Ce0Pu) "Electrical torque in pu (base SNom/OmegaNom)";
-  Types.PerUnit PePu(start = Ce0Pu * SystemBase.omega0Pu) "Electrical active power in pu (base SNom)";
+  Types.PerUnit PePu(start = Ce0Pu * Omega0Pu) "Electrical active power in pu (base SNom)";
 
   // Saturated mutual inductances and related variables
   Types.PerUnit MdSatPPu(start = MdSat0PPu) "Direct axis saturated mutual inductance in pu";

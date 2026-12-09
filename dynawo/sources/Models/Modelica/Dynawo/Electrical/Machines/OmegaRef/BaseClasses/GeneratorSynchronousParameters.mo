@@ -25,6 +25,7 @@ record GeneratorSynchronousParameters "Synchronous machine record: Common parame
   parameter ExcitationPuType ExcitationPu "Choice of excitation base voltage";
   parameter Types.Time H "Kinetic constant = kinetic energy / rated power";
   parameter Types.PerUnit DPu "Damping coefficient of the swing equation in pu";
+  parameter Types.AngularVelocityPu Omega0Pu = SystemBase.omega0Pu "Start value of angular frequency in pu (base omegaNom), e.g. system frequency at reinitialization";
 
   // Transformer input parameters
   parameter Types.ApparentPowerModule SnTfo "Nominal apparent power of the generator transformer in MVA";

@@ -996,14 +996,14 @@ Simulation::calculateICForSubModel(const boost::shared_ptr<SubModel>& subModel) 
   const boost::shared_ptr<SubModel> omegaRefModel = modelMulti->findSubModelByName("OMEGA_REF");
 
   // Read
-  const int sysRefIdx = omegaRefModel->getVariableIndexGlobal(omegaRefModel->getVariable("omegaRef_0_value"));
+  const int sysRefIdx = omegaRefModel->getVariableIndexGlobal(omegaRefModel->getVariable("omegaRef_0_"));
   const int vReIdx = networkSubModel->getVariableIndexGlobal(networkSubModel->getVariable(kBusStaticID + "_ACPIN_V_re"));
   const int vImIdx = networkSubModel->getVariableIndexGlobal(networkSubModel->getVariable(kBusStaticID + "_ACPIN_V_im"));
   const double omegaRefNow = solver_->getCurrentY()[sysRefIdx];
   // const double busUPu = networkSubModel->getVariableValue(kBusStaticID + "_Upu_value");
   // const double busPhi = networkSubModel->getVariableValue(kBusStaticID + "_phi_value") * DEG_TO_RAD;
 
-  constexpr int kMaxIter = 12;
+  constexpr int kMaxIter = 1;
   constexpr double kTol = 1e-9;
   double urPrev = 0.;
   double uiPrev = 0.;
@@ -1022,18 +1022,23 @@ Simulation::calculateICForSubModel(const boost::shared_ptr<SubModel>& subModel) 
 
     // Set parameters for synchronization
     subModel->clearParameterOrigin(FINAL, true);
-    subModel->setParameterValue<double>("generator_U0Pu", IIDM,
-      uPu
-      /*busUPu*/
-       / omegaRefNow,
-      /*isInitParam=*/true);
+    subModel->setParameterValue<double>("generator_U0Pu", IIDM, uPu, /*isInitParam=*/true);
+    // Initial speed = current system frequency: the INIT computes fluxes, UStator0Pu (-> AVR UsRef0Pu) and Pm0 with it,
+    // the dynamic model uses it as start value for omegaPu / omegaRefPu.
+    if (subModel->hasParameterInit("generator_Omega0Pu"))
+      subModel->setParameterValue<double>("generator_Omega0Pu", IIDM, omegaRefNow, /*isInitParam=*/true);
+    if (subModel->hasParameterDynamic("generator_Omega0Pu"))
+      subModel->setParameterValue<double>("generator_Omega0Pu", IIDM, omegaRefNow, /*isInitParam=*/false);
     subModel->setParameterValue<double>("generator_UPhase0", IIDM,
       phi
       /*busPhi*/
       , /*isInitParam=*/true);
     subModel->setParameterValue<double>("generator_P0Pu", IIDM, 0.0, /*isInitParam=*/true);
     subModel->setParameterValue<double>("generator_Q0Pu", IIDM, 0.0, /*isInitParam=*/true);
-    // subModel->setParameterValue<double>("governor_PMin", IIDM, 0.1, /*isInitParam=*/false);
+    // Shift the droop reference of the governor to the current frequency so that Pm = PmRef at reconnection
+    // (otherwise Pm = PmRef + KGover * (1 - omega) and the unit picks up load immediately) while keeping droop active.
+    // if (subModel->hasParameterDynamic("governor_omegaRefPu_k"))
+    //   subModel->setParameterValue<double>("governor_omegaRefPu_k", IIDM, omegaRefNow, /*isInitParam=*/false);
 
 
     const double U0Pu = subModel->findParameterInit("generator_UPhase0").getValue<double>();
@@ -1071,14 +1076,7 @@ Simulation::calculateICForSubModel(const boost::shared_ptr<SubModel>& subModel) 
     subModel->getY0();
     subModel->printModelValues(localModelDir, "dumpValuesAfterReinit");
 
-    subModel->setYLocalStartValue("generator_omegaPu", omegaRefNow);
-    subModel->setYLocalStartValue("generator_omegaRefPu", omegaRefNow);
-    // const double usInit = subModel->findParameterDynamic("generator_UStator0Pu").getDoubleValue();
-    // const double gain = subModel->findParameterDynamic("voltageRegulator_Gain").getDoubleValue();
-    // const double efd0 = subModel->findParameterDynamic("voltageRegulator_Efd0Pu").getDoubleValue();
-    // // use ustator because this includes the impedances of the generator/transformer
-    // const double usForRef = usInit * omegaRefNow;
-    // subModel->setYLocalStartValue("voltageRegulator_UsRefPu", usForRef + efd0 / gain);
+    // No more omega / AVR start-value patches: with generator_Omega0Pu the INIT models provide consistent values.
 
     subModel->evalCalculatedVariablesSub(tCurrent_);
     Trace::info() << "pre-resync PGen = " << subModel->getVariableValue(subModel->getVariable("generator_PGen")) << Trace::endline;
@@ -1161,23 +1159,23 @@ Simulation::simulate() {
         model_->notifyTimeStep();
         Trace::info() << DYNLog(NewStartPoint) << Trace::endline;
         // ----- Synchronization for Reconnection
-        const std::shared_ptr<ModelMulti> modelMulti = std::dynamic_pointer_cast<ModelMulti>(model_);
-        const boost::shared_ptr<SubModel> subModel = modelMulti->findSubModelByName("GEN____2_SM");
+        // const std::shared_ptr<ModelMulti> modelMulti = std::dynamic_pointer_cast<ModelMulti>(model_);
+        // const boost::shared_ptr<SubModel> subModel = modelMulti->findSubModelByName("GEN____2_SM");
 
-        std::vector<double> zNew(model_->sizeZ());
-        model_->getCurrentZ(zNew);
+        // std::vector<double> zNew(model_->sizeZ());
+        // model_->getCurrentZ(zNew);
 
-        std::vector<boost::shared_ptr<SubModel> > changedSubModels;
-        modelMulti->getSubModelsWithModeChange(changedSubModels);
-        for (const auto& sub : changedSubModels) {
-          Trace::info() << "Model Changed: " << sub->name() << Trace::endline;
-          if (!sub->hasVariable("generator_running"))
-            continue;
-          Trace::info() << "Has generator_running: " << sub->name() << Trace::endline;  // TODO(slohr): find prefix(es) of model
-          const int idx = sub->getVariableIndexGlobal(sub->getVariable("generator_running"));
-          if (zCurrent_[idx] <= 0.5 && zNew[idx] > 0.5)
-            calculateICForSubModel(sub);
-        }
+        // std::vector<boost::shared_ptr<SubModel> > changedSubModels;
+        // modelMulti->getSubModelsWithModeChange(changedSubModels);
+        // for (const auto& sub : changedSubModels) {
+        //   Trace::info() << "Model Changed: " << sub->name() << Trace::endline;
+        //   if (!sub->hasVariable("generator_running"))
+        //     continue;
+        //   Trace::info() << "Has generator_running: " << sub->name() << Trace::endline;  // TODO(slohr): find prefix(es) of model
+        //   const int idx = sub->getVariableIndexGlobal(sub->getVariable("generator_running"));
+        //   if (zCurrent_[idx] <= 0.5 && zNew[idx] > 0.5)
+        //     calculateICForSubModel(sub);
+        // }
 
         // for (const auto& pair : submodel->getVariableByName()) {
         //   const auto& name = pair.first;
@@ -1192,12 +1190,12 @@ Simulation::simulate() {
         solver_->reinit();
 
 
-        if ((tCurrent_ - 59) > 0.001 && (61 - tCurrent_) > 0.001) {
-          const string localModelDir = createAbsolutePath("modelValues", outputsDirectory_);
-          subModel->printModelValues(localModelDir, "dumpValuesAfterReinit");
-          subModel->evalCalculatedVariablesSub(tCurrent_);
-          Trace::info() << "post-reinit fresh PGen = " << subModel->getVariableValue(subModel->getVariable("generator_PGen")) << Trace::endline;
-        }
+        // if ((tCurrent_ - 59) > 0.001 && (61 - tCurrent_) > 0.001) {
+        //   const string localModelDir = createAbsolutePath("modelValues", outputsDirectory_);
+        //   subModel->printModelValues(localModelDir, "dumpValuesAfterReinit");
+        //   subModel->evalCalculatedVariablesSub(tCurrent_);
+        //   Trace::info() << "post-reinit fresh PGen = " << subModel->getVariableValue(subModel->getVariable("generator_PGen")) << Trace::endline;
+        // }
         model_->getCurrentZ(zCurrent_);
         solver_->printSolve();
         printHighestDerivativesValues();

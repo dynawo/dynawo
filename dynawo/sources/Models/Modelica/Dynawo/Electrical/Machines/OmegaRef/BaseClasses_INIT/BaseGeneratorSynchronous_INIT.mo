@@ -113,15 +113,15 @@ equation
   LambdaQ20Pu =           MqSat0PPu            * Iq0Pu;
 
   // Equivalent circuit equations in Park's coordinates
-  Ud0Pu = (RaPPu + RTfoPu) * Id0Pu - SystemBase.omega0Pu * Lambdaq0Pu;
-  Uq0Pu = (RaPPu + RTfoPu) * Iq0Pu + SystemBase.omega0Pu * Lambdad0Pu;
+  Ud0Pu = (RaPPu + RTfoPu) * Id0Pu - Omega0Pu * Lambdaq0Pu;
+  Uq0Pu = (RaPPu + RTfoPu) * Iq0Pu + Omega0Pu * Lambdad0Pu;
   Uf0Pu = RfPPu * If0Pu;
   Efd0Pu = Uf0Pu/(Kuf*rTfoPu);
 
   // Mechanical equations
   Ce0Pu = Lambdaq0Pu*Id0Pu - Lambdad0Pu*Iq0Pu;
   Cm0Pu = Ce0Pu/PNomTurb*SNom;
-  Pm0Pu = Cm0Pu*SystemBase.omega0Pu;
+  Pm0Pu = Cm0Pu*Omega0Pu;
 
   // Output variables for external controlers
   UStator0Pu = ComplexMath.'abs'(uStator0Pu);
