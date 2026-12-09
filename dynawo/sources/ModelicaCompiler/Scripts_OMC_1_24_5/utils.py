@@ -114,8 +114,6 @@ def to_compile_name(var_name):
 # @return the variable name
 def jacobian_name_to_variable_name(jac_var_name):
     name = jac_var_name.replace(".$pDERA.dummyVarA","")
-    #name = re.sub(r'\.\$pDERNLSJac\d+\.dummyVarNLSJac\d+', '', name)
-    #name = re.sub(r'\.SeedNLSJac\d+', '', name)
     return name
 
 ##
@@ -209,7 +207,6 @@ def replace_var_names(line):
     data_simulation_info = "data->simulationInfo->"
     dummy_der_var = re.compile(r'data->localData\[(?P<localDataIdx>[0-9]+)\]->(?P<var>[\w\[\]]+)[ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) DUMMY_DER \*\/')
     state_var = re.compile(    r'data->localData\[(?P<localDataIdx>[0-9]+)\]->(?P<var>[\w\[\]]+)[ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) STATE\(.*\) \*\/')
-    residual_var = re.compile(r'[ \(]*data->simulationInfo->daeModeData->(?P<var>[\w\[\]]+)[ \)]*\/\*\s*(?P<varName>[ \w\$\.()\[\],]*) DAE_RESIDUAL_VAR\s*\*\/')
     residual_var = re.compile(r'[ \(]*data->simulationInfo->daeModeData->(?P<var>[\w\[\]]+)[ \)]*\/\*\s*(?P<varName>[ \w\$\.()\[\],]*) DAE_RESIDUAL_VAR\s*\*\/')
     seed_var = re.compile(r'jacobian->seedVars\[(?P<seedIndex>[0-9]+)\][ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) SEED_VAR \*\/')
     map_to_replace = {}

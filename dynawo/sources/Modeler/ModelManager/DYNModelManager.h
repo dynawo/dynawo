@@ -384,25 +384,24 @@ class ModelManager : public SubModel, public ConstraintSource, private boost::no
   /**
    * @brief retrieve a calculated variable's cached value
    *
-   * Hides SubModel::getCalculatedVar(int) const: reads from whichever of calculatedVars_ /
-   * calculatedVarsInit_ matches the model currently in use (modelInitUsed_), since the two hold
-   * different variable counts and are populated independently.
+   * Reads from whichever of calculatedVars_ / calculatedVarsInit_ matches the model currently in use
+   * (modelInitUsed_), since the two hold different variable counts and are populated independently.
    *
    * @param indexCalculatedVar index of the calculated variable
    *
    * @return the calculated variable's cached value
    */
-  double getCalculatedVar(int indexCalculatedVar) const;
+  double getCalculatedVar(int indexCalculatedVar) const final;
 
   /**
    * @brief set a calculated variable's cached value
    *
-   * Hides SubModel::setCalculatedVar(int, double), mirroring getCalculatedVar() above.
+   * Writes to the same cache as getCalculatedVar() above.
    *
    * @param indexCalculatedVar index of the calculated variable
    * @param value value to store
    */
-  void setCalculatedVar(int indexCalculatedVar, double value);
+  void setCalculatedVar(int indexCalculatedVar, double value) final;
 
   /**
    * @copydoc SubModel::hasDataCheckCoherence() const override

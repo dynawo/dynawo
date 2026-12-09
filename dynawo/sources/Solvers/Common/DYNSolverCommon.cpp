@@ -73,15 +73,13 @@ void SolverCommon::propagateMatrixStructureChangeToKINSOL(const SparseMatrix& sm
 
   // terms written although they are (almost) zero (structural terms of the symbolic jacobian): the pivots chosen when
   // they were not zero may be wrong now, as with a structure change for the jacobians that drop these terms (Adept)
-  const std::size_t nnz = static_cast<std::size_t>(SM_NNZ_S(JJ));
-  bool zeroPatternChange = lastZeroPattern.size() != nnz;
-  for (std::size_t i = 0; i < nnz && !zeroPatternChange; ++i)
-    zeroPatternChange = doubleIsZero(SM_DATA_S(JJ)[i]) != lastZeroPattern[i];
-  if (zeroPatternChange) {
-    lastZeroPattern.resize(nnz);
-    for (std::size_t i = 0; i < nnz; ++i)
-      lastZeroPattern[i] = doubleIsZero(SM_DATA_S(JJ)[i]);
-  }
+  const realtype* values = SM_DATA_S(JJ);
+  std::vector<bool> zeroPattern(static_cast<std::size_t>(SM_NNZ_S(JJ)));
+  for (std::size_t i = 0; i < zeroPattern.size(); ++i)
+    zeroPattern[i] = doubleIsZero(values[i]);
+  const bool zeroPatternChange = zeroPattern != lastZeroPattern;
+  if (zeroPatternChange)
+    lastZeroPattern.swap(zeroPattern);
 
   if (matrixStructChange) {
     SUNLinSol_KLUReInit(LS, JJ, SM_NNZ_S(JJ), 2);  // reinit symbolic factorisation
