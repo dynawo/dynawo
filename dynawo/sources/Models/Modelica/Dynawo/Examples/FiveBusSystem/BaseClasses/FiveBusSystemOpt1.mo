@@ -32,7 +32,7 @@ partial model FiveBusSystemOpt1 "Five-bus system operating point 1"
   parameter Types.Angle UPhaseGrid1 = 0;
 
   // Load initialization model
-  Dynawo.Electrical.Loads.LoadAlphaBetaMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu);
+  Dynawo.Electrical.Loads.LoadAlphaBetaTwoMotorSimplifiedConnect_INIT load_INIT(ActiveMotorShare = ActiveMotorShare, RsPu = RsPu, RrPu = RrPu, XsPu = XsPu, XrPu = XrPu, XmPu = XmPu);
 
   // Tap changer transformer initialization model
   Dynawo.Electrical.Transformers.TransformersVariableTapControlled.TransformerVariableTapPQControlled_INIT tfo_INIT(R = 0, X = 0.15 * 100, G = 0, B = 0, P10Pu = P10TapTfo1Pu, Q10Pu = Q10TapTfo1Pu, U10Pu = U10TapTfo1Pu, U1Phase0 = U1Phase0TapTfo1, NbTap = 33, SNom = 250, Uc20Pu = 1.0038, rTfoMaxPu = 1.2, rTfoMinPu = 0.88, UDeadBand = 0.01, UTarget = 1.0038, regulating0 = true)annotation(
