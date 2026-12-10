@@ -26,6 +26,15 @@
 \pgfplotsset{/pgfplots/warning/empty column name/.code={}} % Dynawo curves end each line with ';'
 \usepackage[margin=2.5cm]{geometry}
 
+% Size and style of all the curves
+\pgfplotsset{every axis/.append style={
+  width=\textwidth, height=6.5cm,
+  xlabel={time (s)}, grid=major, grid style={gray!30},
+  scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=4},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\small}
+}}
+
 % Reference curves (Dynawo CSV outputs) and one-line diagram (in the same folder as this file)
 \newcommand{\CaseTwoCurves}{../OperatingPoint1/Case2/reference/outputs/curves/curves.csv}
 \newcommand{\CaseThreeCurves}{../OperatingPoint1/Case3/reference/outputs/curves/curves.csv}
@@ -181,17 +190,18 @@ The higher transmission voltage pushes the voltage at bus 2 above the upper limi
 \subfigure[Voltage at bus 3 (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U1Pu]
         {\CaseTwoCurves};
     \end{axis}
   \end{tikzpicture}
 }
+\\
 \subfigure[Voltage at bus 2 (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U2Pu]
         {\CaseTwoCurves};
@@ -205,17 +215,18 @@ The higher transmission voltage pushes the voltage at bus 2 above the upper limi
 \subfigure[Generator active power (MW)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=synchronousGenerator_generator_PGen]
         {\CaseTwoCurves};
     \end{axis}
   \end{tikzpicture}
 }
+\\
 \subfigure[Generator reactive power (Mvar)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=synchronousGenerator_generator_QGen]
         {\CaseTwoCurves};
@@ -227,7 +238,7 @@ The higher transmission voltage pushes the voltage at bus 2 above the upper limi
 
 \begin{figure}[H]
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50, const plot]
         table[x=time,y=loadTransformer_transformerVariableTapControlled_tapChanger_tap]
         {\CaseTwoCurves};
@@ -253,7 +264,7 @@ With the PSS, the first backswing is halved and the oscillation is damped within
 \subfigure[Generator speed (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=synchronousGenerator_generator_omegaPu]
         {\CaseThreeCurves};
@@ -264,10 +275,11 @@ With the PSS, the first backswing is halved and the oscillation is damped within
     \end{axis}
   \end{tikzpicture}
 }
+\\
 \subfigure[Voltage at bus 3 (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U1Pu]
         {\CaseThreeCurves};
@@ -298,17 +310,18 @@ The generator remains in synchronism. The rotor oscillates with a period of abou
 \subfigure[Generator speed (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=synchronousGenerator_generator_omegaPu]
         {\CaseFourCurves};
     \end{axis}
   \end{tikzpicture}
 }
+\\
 \subfigure[Generator terminal voltage (pu)]
 {%
   \begin{tikzpicture}
-    \begin{axis}[height = 2in]
+    \begin{axis}
         \addplot[color=blue!50]
         table[x=time,y=synchronousGenerator_generator_UStatorPu]
         {\CaseFourCurves};
