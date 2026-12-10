@@ -14,6 +14,8 @@ set(MODEL_FILES
   package.mo
   package.order
   DynCurrentLoop.mo
+  DynCurrentLoopDelay.mo
+  InverseCurrentLoop.mo
   )
 
 #
