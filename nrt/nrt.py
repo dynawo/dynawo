@@ -12,13 +12,16 @@
 # simulation tool for power systems.
 
 import datetime
+import html
 import json
 import sys
 import multiprocessing as mp
 from optparse import OptionParser
 import os
 import re
+import shlex
 import shutil
+import subprocess
 import time
 import threading
 
@@ -28,6 +31,51 @@ import nrtDiff
 import nrtUtils
 
 import psutil
+
+##
+# Return codes of the extra reference check command
+EXTRA_CHECK_OK, EXTRA_CHECK_DIFFERENT, EXTRA_CHECK_NOTHING_TO_CHECK = range(3)
+
+##
+# Run an extra reference check command on a case and update the diff status of the case
+# The command is called with the case directory as last argument and its return code means:
+# 0: OK, 1: differences (the case comparison becomes KO), 2: nothing to check; any other value is reported as a failure of the check
+# @param case : the case to check (its reference comparison has already been done)
+# @param command : the command to run, as a string
+def runExtraReferenceCheck(case, command):
+    case_dir = os.path.dirname(case.jobs_file_)
+    try:
+        process = subprocess.Popen(shlex.split(command) + [case_dir], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        output = process.communicate()[0].decode("utf-8", errors="replace")
+        return_code = process.returncode
+    except OSError as exc:
+        output = str(exc)
+        return_code = None
+
+    if return_code in [EXTRA_CHECK_OK, EXTRA_CHECK_NOTHING_TO_CHECK]:
+        return
+    if case.diff_messages_ is None:
+        case.diff_messages_ = []
+    lines = [html.escape(line) for line in output.splitlines() if line.strip() != ""]
+    if return_code == EXTRA_CHECK_DIFFERENT:
+        case.diff_ = nrtDiff.DIFFERENT
+        case.diff_messages_.append("<font color=\"red\">extra reference check:</font> " + "<br/>".join(lines))
+    else:
+        case.diff_messages_.append("<font color=\"red\">extra reference check failed (return code " + str(return_code) + "):</font> " + "<br/>".join(lines))
+
+##
+# Conduct the reference comparison of a case then the extra reference check if any, in a multithreading environment
+# @param case : the case to analyse
+# @param index : index of the case
+# @param nbCases : number of cases
+# @param semaphore : the semaphore used for multi-thread
+# @param pool : the pool used for multi-thread
+# @param extra_reference_check : the extra reference check command (None if there is none)
+def diffReferenceDataJobMultiThread(case, index, nbCases, semaphore, pool, extra_reference_check):
+    nrtDiff.DirectoryDiffReferenceDataJobMultiThread(case, index, nbCases, semaphore, pool)
+    if extra_reference_check is not None:
+        with semaphore:
+            runExtraReferenceCheck(case, extra_reference_check)
 
 ##
 # Get the process id of the last child of a given process
@@ -591,6 +639,10 @@ def main():
     options[('-f', '--failed')] = { 'action' : 'store_true', 'dest': 'failed', 'default':'False',
                                     'help': 'Only run failed non-regression tests'}
 
+    options[('-e', '--extra-reference-check')] = {'dest': 'extra_reference_check',
+                                    'help': 'command run on each case directory (given as last argument) after the reference comparison: '
+                                            'return code 0 if OK, 1 if differences (comparison KO), 2 if nothing to check'}
+
     parser = OptionParser(usage)
     for param, option in options.items():
         parser.add_option(*param, **option)
@@ -750,7 +802,7 @@ def main():
                 case_dir = os.path.dirname (case.jobs_file_)
                 if case_dir in dir_list: continue
                 dir_list.append(case_dir)
-                thread = threading.Thread (target = nrtDiff.DirectoryDiffReferenceDataJobMultiThread, name = case_dir, args = (case, index, len(NRT.test_cases_)+1, semaphore, pool))
+                thread = threading.Thread (target = diffReferenceDataJobMultiThread, name = case_dir, args = (case, index, len(NRT.test_cases_)+1, semaphore, pool, options.extra_reference_check))
                 thread.daemon = True
                 threads_list.append(thread)
                 thread.start()

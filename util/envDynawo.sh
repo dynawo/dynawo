@@ -1484,7 +1484,7 @@ nrt() {
   fi
   export_var_env_force DYNAWO_LOGS_NO_TIMESTAMP=YES
   pushd "$DYNAWO_HOME" > /dev/null
-  $DYNAWO_PYTHON_COMMAND -u $DYNAWO_NRT_DIR/nrt.py $@
+  $DYNAWO_PYTHON_COMMAND -u $DYNAWO_NRT_DIR/nrt.py "$@"
   FAILED_CASES_NUM=$?
   popd > /dev/null
 
