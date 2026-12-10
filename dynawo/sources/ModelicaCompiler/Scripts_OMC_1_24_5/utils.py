@@ -108,6 +108,47 @@ def to_compile_name(var_name):
     name = name.replace("]","_")
     name = name.replace(",","_")
     return name
+##
+# get the state variable name from the jacobian variable name
+# @param var_name : jacobian name of the variable
+# @return the variable name
+def jacobian_name_to_variable_name(jac_var_name):
+    name = jac_var_name.replace(".$pDERA.dummyVarA","")
+    return name
+
+##
+# Check whether a 12jac.c raw function's own output is a jacobian->resultVars[] entry
+# (a genuine analytic jacobian result) rather than a jacobian->tmpVars[] scratch entry
+# (an intermediate value only used to chain other jacobian computations)
+# @param f : RawFunc read from the _12jac.c file
+# @return whether f's own assignment target is jacobian->resultVars[]
+def is_result_var_jacobian_func(f):
+    ptrn_result_assign = re.compile(r'[\( ]*jacobian->resultVars\[[0-9]+\][ \)]*/\*.*JACOBIAN_VAR\s*\*/[\) ]*=')
+    return any(re.match(ptrn_result_assign, line) is not None for line in f.get_body())
+
+##
+# Rewrite jacobian->tmpVars[N] operand references (not the line's own assignment target)
+# by jacobian->seedVars[k], since a variable tagged .$pDERA.dummyVarA always has its own
+# DAE equation and its own seedVars slot
+# @param line : line to rewrite
+# @return the rewritten line
+def rewrite_tmp_operand_refs(line):
+    ptrn_tmp_ref = re.compile(r'jacobian->tmpVars\[[0-9]+\][ \)]*/\*\s*(?P<varName>[ \w\$\.()\[\],]*)\.\$pDERA\.dummyVarA JACOBIAN_TMP_VAR\s*\*/')
+    ptrn_tmp_assign = re.compile(r'^(?P<target>[\( ]*jacobian->tmpVars\[[0-9]+\][ \)]*/\*.*\.\$pDERA\.dummyVarA JACOBIAN_TMP_VAR\s*\*/[\) ]*=[ ]*)(?P<rhs>.*)$')
+
+    def replace_operand(m):
+        address = to_param_address(m.group('varName'))
+        if address is None or not address.startswith("data->localData[0]->realVars["):
+            # the variable became a calculated var (no longer has its own seedVars slot):
+            # chaining through the jacobian->tmpVars[] formula is the correct behavior.
+            return m.group(0)
+        return "jacobian->seedVars[" + address.replace("data->localData[0]->realVars[", "") \
+            + "/* " + m.group('varName') + " SEED_VAR */"
+
+    assign_match = ptrn_tmp_assign.match(line)
+    if assign_match is not None:
+        return assign_match.group('target') + ptrn_tmp_ref.sub(replace_operand, assign_match.group('rhs'))
+    return ptrn_tmp_ref.sub(replace_operand, line)
 
 nb_braces_opened = 0
 stop_at_next_call = False
@@ -167,6 +208,7 @@ def replace_var_names(line):
     dummy_der_var = re.compile(r'data->localData\[(?P<localDataIdx>[0-9]+)\]->(?P<var>[\w\[\]]+)[ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) DUMMY_DER \*\/')
     state_var = re.compile(    r'data->localData\[(?P<localDataIdx>[0-9]+)\]->(?P<var>[\w\[\]]+)[ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) STATE\(.*\) \*\/')
     residual_var = re.compile(r'[ \(]*data->simulationInfo->daeModeData->(?P<var>[\w\[\]]+)[ \)]*\/\*\s*(?P<varName>[ \w\$\.()\[\],]*) DAE_RESIDUAL_VAR\s*\*\/')
+    seed_var = re.compile(r'jacobian->seedVars\[(?P<seedIndex>[0-9]+)\][ ]*\/\* (?P<varName>[ \w\$\.()\[\],]*) SEED_VAR \*\/')
     map_to_replace = {}
     pattern_index  = 0
     match = dummy_der_var.findall(line)
@@ -223,10 +265,51 @@ def replace_var_names(line):
         line = line.replace(data_simulation_info+ "daeModeData->"+idx, replacement_string)
         map_to_replace[replacement_string] = to_param_address(name)
         pattern_index +=1
+    match = residual_var.findall(line)
+    for idx, name in match:
+        test_param_address(name)
+        replacement_string = "@@@" + str(pattern_index) + "@@@"
+        line = line.replace(data_simulation_info+ "daeModeData->"+idx, replacement_string)
+        map_to_replace[replacement_string] = to_param_address(name)
+        pattern_index +=1
+    match = seed_var.findall(line)
+    for idx, name in match:
+        test_param_address(name)
+        replacement_string = "@@@" + str(pattern_index) + "@@@"
+        line = line.replace("jacobian->seedVars["+idx+"]", replacement_string)
+        map_to_replace[replacement_string] = to_param_address(name)
+        pattern_index +=1
+    ptrn_der_record = re.compile(r'_omcQ_[0-9]+DER(?:\._\w+)+')
+    for full_match in ptrn_der_record.findall(line):
+        segments = [s for s in full_match.split('._')[1:] if s]
+        name = "der(" + '.'.join(segments) + ")"
+        test_param_address(name)
+        replacement_string = "@@@" + str(pattern_index) + "@@@"
+        line = line.replace(full_match, replacement_string)
+        map_to_replace[replacement_string] = to_param_address(name)
+        pattern_index +=1
 
     for pattern_to_replace in map_to_replace:
         line = line.replace(pattern_to_replace, map_to_replace[pattern_to_replace])
     return line
+
+##
+# Dynawo stores some DISCRETE variables (e.g. a MultiSwitch's firstActiveIndex) in its
+# own double-backed "integerDoubleVars"/"discreteVars" arrays rather than a true integer
+# array, even though their Modelica type is Integer -- fine for arithmetic/comparisons
+# (double == int, double - int, ... all compile), but a raw C array subscript requires an
+# integral type, so "arr[integerDoubleVars[N] - 1]" (as emitted by the dynamic-index
+# jacobian codegen, see #3874 bug1 upstream fix) fails to compile. Wrap such a subscript's
+# content in an explicit (modelica_integer) cast.
+# @param line: line to analyse
+# @return line to use
+ptrn_double_backed_index_subscript = re.compile(
+    r'\[(?P<content>\(data->localData\[[0-9]+\]->(?:integerDoubleVars|discreteVars)\[[0-9]+\]'
+    r'\s*/\*.*?\*/\)(?:\s*[-+]\s*(?:\(\(modelica_integer\)\s*[0-9]+\)|[0-9]+))*)\]')
+
+def cast_double_backed_index_for_array_subscript(line):
+    return ptrn_double_backed_index_subscript.sub(r'[(modelica_integer)(\g<content>)]', line)
+
 ##
 # Replace all relation indexes by their dynawo index
 # @param line: line to analyse
@@ -387,13 +470,180 @@ def get_argument(line, start_pos):
 
 
 ##
+# Canonical form of the operands compared in an OpenModelica function body: addresses are replaced by the variable names
+# (they differ between the *_16dae.c and *_12jac.c files) and the temporaries by their definition
+class OperandResolver:
+    ptrn_named = re.compile(r'(?:data->localData\[\d+\]|data->simulationInfo|jacobian)->\w+(?:->\w+)*\[\d+\]\s*/\*\s*(?P<name>[^*]*?)\s+(?:variable|PARAM|DISCRETE|STATE\([^*]*\)|STATE_DER|DUMMY_STATE|DUMMY_DER|JACOBIAN_TMP_VAR)\s*\*/')
+    ptrn_tmp_def = re.compile(r'(?:^|[;{}])\s*(?P<tmp>tmp\d+)\s*=\s*(?P<rhs>[^;]*);')
+    ptrn_cse_def = re.compile(r'^\s*\(?\s*V<(?P<cse>\$cse\d+)>\s*\)?\s*=\s*(?P<rhs>[^;]*);')
+    ptrn_tmp = re.compile(r'\btmp\d+\b')
+    ptrn_cse = re.compile(r'V<(\$cse\d+)>')
+
+    ##
+    # default constructor
+    # @param self : object pointer
+    # @param functions : functions of the file (RawFunc), which may define common subexpressions ($cse)
+    def __init__(self, functions):
+        self.cse = {}
+        for func in functions:
+            tmps = self.get_tmp_definitions(func.body)
+            for line in func.body:
+                match = self.ptrn_cse_def.search(self.name_operands(line))
+                if match is not None:
+                    self.cse[match.group('cse')] = self.canonical(match.group('rhs'), tmps)
+
+    ##
+    # Replace the addresses by the variable names
+    # @param line : line to analyze
+    # @return the line with the variable names
+    def name_operands(self, line):
+        line = self.ptrn_named.sub(lambda m: "V<" + m.group('name').replace('(', '[').replace(')', ']').replace(',', ';') + ">", line)
+        return re.sub(r'/\*.*?\*/', '', line)
+
+    ##
+    # Get the definition of the temporaries of a body
+    # @param body : lines of the function
+    # @return temporary name -> definition (None if it is assigned several times, e.g. in the branches of an if)
+    def get_tmp_definitions(self, body):
+        definitions = {}
+        for line in body:
+            for match in self.ptrn_tmp_def.finditer(self.name_operands(line)):
+                tmp = match.group('tmp')
+                definitions[tmp] = None if tmp in definitions else match.group('rhs')
+        return definitions
+
+    ##
+    # Canonical form of an expression
+    # @param expression : expression to transform
+    # @param tmps : definition of the temporaries
+    # @return the canonical form, None if it cannot be resolved
+    def canonical(self, expression, tmps):
+        expression = self.name_operands(expression)
+        for _ in range(20):
+            for tmp in set(self.ptrn_tmp.findall(expression)):
+                if tmps.get(tmp) is None:
+                    return None
+            for cse in set(self.ptrn_cse.findall(expression)):
+                if self.cse.get(cse) is None:
+                    return None
+            expanded = self.ptrn_tmp.sub(lambda m: "(" + tmps[m.group(0)] + ")", expression)
+            expanded = self.ptrn_cse.sub(lambda m: "(" + self.cse[m.group(1)] + ")", expanded)
+            if expanded == expression or len(expanded) > 20000:
+                break
+            expression = expanded
+        if self.ptrn_tmp.search(expression) is not None or self.ptrn_cse.search(expression) is not None:
+            return None
+        expression = re.sub(r'\s', '', expression)
+        while True:
+            simplified = re.sub(r'(?<!\w)\((V<[^<>]*>|[\w.]+)\)', r'\1', expression)
+            simplified = re.sub(r'(?<!\w)\((\([^()]*\))\)', r'\1', simplified)
+            # parentheses around the whole expression
+            if simplified.startswith('(') and get_argument(simplified, 1) == (simplified[1:-1], len(simplified) - 1):
+                simplified = simplified[1:-1]
+            if simplified == expression:
+                return expression
+            expression = simplified
+
+    ##
+    # Get the operator calls of a body
+    # @param body : lines of the function
+    # @param ptrn : regular expression of the operator names
+    # @return list of (line index, start, end, operator, first operand, second operand, first canonical, second canonical)
+    def get_calls(self, body, ptrn):
+        tmps = self.get_tmp_definitions(body)
+        calls = []
+        for index, line in enumerate(body):
+            for match in ptrn.finditer(line):
+                arg1, end1 = get_argument(line, match.end())
+                arg2, end2 = get_argument(line, end1 + 1)
+                if end1 >= len(line) or end2 >= len(line) or line[end1] != ',' or line[end2] != ')':
+                    continue
+                calls.append((index, match.start(), end2 + 1, match.group(1), arg1, arg2, self.canonical(arg1, tmps), self.canonical(arg2, tmps)))
+        return calls
+
+##
+# Pattern of the assignment of a variable with a field of a record: (... /* u.re variable */) = tmp3._re;
+ptrn_var_set_from_record = re.compile(r'^\s*\(?\s*data->localData\[0\]->realVars\[[0-9]+\]\s*/\*\s*(?P<name>[\w\$\.\[\],]+)\s[^*]*\*/\s*\)?\s*=\s*tmp[0-9]+\._\w+\s*;')
+
+##
+# Get the variables set by a function whose outputs are records: OpenModelica stores the records in temporaries, the
+# variables are then set with their fields
+# @param body : lines of the OpenModelica function
+# @param function_names : names of the Modelica functions
+# @return names of the variables, empty if no temporary is set by a call to a Modelica function
+def get_vars_set_from_records(body, function_names):
+    ptrn_call = re.compile(r'^\s*tmp[0-9]+\s*=\s*(?P<function>\w+)\s*\(')
+    matches_call = [ptrn_call.match(line) for line in body]
+    if not any(match is not None and match.group('function') in function_names for match in matches_call):
+        return []
+    matches_var = [ptrn_var_set_from_record.match(line) for line in body]
+    return [match.group('name') for match in matches_var if match is not None]
+
+##
+# Get the variables read by the body of an OpenModelica function
+# @param body : lines of the OpenModelica function
+# @return names of the variables, without the ones that are set with the fields of a record
+def get_vars_read(body):
+    ptrn_var = re.compile(r'data->localData\[0\]->realVars\[[0-9]+\]\s*/\*\s*(?P<name>[\w\$\.\[\],]+)\s[^*]*\*/')
+    names = []
+    for line in body:
+        if ptrn_var_set_from_record.match(line) is not None:
+            continue
+        for match in ptrn_var.finditer(line):
+            if match.group('name') not in names:
+                names.append(match.group('name'))
+    return names
+
+##
+# Get the comparisons of each function, in their order of appearance
+# @param functions : functions of the file (RawFunc)
+# @return function name -> list of (operator, first canonical operand, second canonical operand)
+def get_comparisons_by_function(functions):
+    ptrn_comparison = re.compile(r'\b((?:Less|Greater)(?:Eq)?)\(')
+    resolver = OperandResolver(functions)
+    return {func.get_name() : [(call[3], call[6], call[7]) for call in resolver.get_calls(func.body, ptrn_comparison)]
+            for func in functions}
+
+##
+# The derivative of min(a, b) (resp. max) is generated by OpenModelica as Less(a, b) ? da : db (resp. Greater), whereas
+# the residuals (fmin/fmax) and adept compare a and b exactly: within the Dynawo precision, Less/Greater select another
+# branch than the one evaluated. These comparisons are made exact, with the convention of adept at a tie (a <= b for min,
+# a > b for max). Comparisons that are not recognized, or that also exist as such in the residuals, are left unchanged.
+# @param functions_dae : functions of the *_16dae.c file
+# @param functions_jac : functions of the *_12jac.c file, modified
+def use_exact_comparisons_in_min_max_derivatives(functions_dae, functions_jac):
+    if not any("fmin(" in line or "fmax(" in line for func in functions_dae for line in func.body):
+        return
+    ptrn_min_max = re.compile(r'\b(fmin|fmax)\(')
+    ptrn_comparison = re.compile(r'\b(Less|Greater)\(')
+    operators = {"fmin" : "Less", "fmax" : "Greater"}
+    resolver = OperandResolver(functions_dae)
+    min_max = set()
+    residual_comparisons = set()
+    for func in functions_dae:
+        for (_, _, _, operator, _, _, operand1, operand2) in resolver.get_calls(func.body, ptrn_min_max):
+            if operand1 is not None and operand2 is not None:
+                min_max.add((operators[operator], operand1, operand2))
+        for (_, _, _, operator, _, _, operand1, operand2) in resolver.get_calls(func.body, ptrn_comparison):
+            residual_comparisons.add((operator, operand1, operand2))
+    min_max -= residual_comparisons
+
+    resolver = OperandResolver(functions_jac)
+    for func in functions_jac:
+        for (index, start, end, operator, arg1, arg2, operand1, operand2) in reversed(resolver.get_calls(func.body, ptrn_comparison)):
+            if (operator, operand1, operand2) in min_max:
+                symbol = " <= " if operator == "Less" else " > "
+                line = func.body[index]
+                func.body[index] = line[:start] + "((" + arg1 + ")" + symbol + "(" + arg2 + "))" + line[end:]
+
+##
 # Replace pow by pow_dynawo in line
 # @param line line to analyze
 # @returns : the line with the new expression
 def replace_pow(line):
     line_to_return = line
     if 'pow(' in line:
-        line_to_return = line_to_return.replace("pow(", "pow_dynawo(")
+        line_to_return = line_to_return.replace("pow(", "pow_dynawo(").replace("real_int_pow_dynawo(", "real_int_pow(")
     return line_to_return
 
 ##
@@ -1104,28 +1354,29 @@ def transform_line(line):
 
 
 def replace_getTable1DValue(match):
-    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/')
+    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/|SHOULD NOT BE USED - CALCULATED VAR')
     text = match.group()
     match_state_var = ptrn_vars.search(match.group('var_input'))
-    if match_state_var is not None:
+    if match_state_var is not None and "DISCRETE" not in match.group('var_input'):
         text = text.replace("omc_Modelica_Blocks_Tables_Internal_getTable1DValue", "ModelicaStandardTables_CombiTable1D_getDerValue")
     return text
 
 def replace_getTable2DValue(match):
-    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/')
+    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/|SHOULD NOT BE USED - CALCULATED VAR')
     text = match.group()
     match_state_var1 = ptrn_vars.search(match.group('var_input1'))
     match_state_var2 = ptrn_vars.search(match.group('var_input2'))
-    if match_state_var1 is not None and match_state_var2 is not None:
+    if match_state_var1 is not None and match_state_var2 is not None \
+    and "DISCRETE" not in match.group('var_input1') and "DISCRETE" not in match.group('var_input2'):
         text = text.replace("omc_Modelica_Blocks_Tables_Internal_getTable2DValue", "ModelicaStandardTables_CombiTable2D_getDerValue")
     return text
 
 def replace_getTimeTableValue(match):
-    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/')
+    ptrn_vars = re.compile(r'data->localData\[[0-9]+\]->derivativesVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]variable[ ]\*\/|data->localData\[[0-9]+\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*[ ]*\*\/|SHOULD NOT BE USED - CALCULATED VAR')
 
     text = match.group()
     match_state_var = ptrn_vars.search(match.group('var_input'))
-    if match_state_var is not None:
+    if match_state_var is not None and "DISCRETE" not in match.group('var_input'):
         text = text.replace("omc_Modelica_Blocks_Tables_Internal_getTimeTableValue", "ModelicaStandardTables_CombiTimeTable_getDerValue")
     return text
 
@@ -1148,15 +1399,15 @@ def replace_combi_table_jacobian_adept(line):
     match1d = re.search(r"omc_Modelica_Blocks_Tables_Internal_getTable1DValue\([^,]+,[^,]+,\s*(?P<var_input>.*)\)", line)
     match2d = re.search(r'omc_Modelica_Blocks_Tables_Internal_getTable2DValue\(.*,(?P<var_input1>.*),(?P<var_input2>.*)\)', line)
     matcht = re.search(r'omc_Modelica_Blocks_Tables_Internal_getTimeTableValue\(.*,.*,(?P<var_input>.*),.*,.*\)', line)
-    if "omc_Modelica_Blocks_Tables_Internal_getTable1DValue" in line and match1d and ('derivativesVars' in match1d.group('var_input') or 'realVars' in match1d.group('var_input')):
+    if "omc_Modelica_Blocks_Tables_Internal_getTable1DValue" in line and match1d and ('derivativesVars' in match1d.group('var_input') or 'realVars' in match1d.group('var_input')) and "DISCRETE" not in match1d.group('var_input'):
         if 'NoDer' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTable1DValue in adept Jacobian.")
-    elif "omc_Modelica_Blocks_Tables_Internal_getTable2DValue" in line and match2d and ('derivativesVars' in match2d.group('var_input1') or 'realVars' in match2d.group('var_input1') or 'derivativesVars' in match2d.group('var_input2') or 'realVars' in match2d.group('var_input2')):
+    elif "omc_Modelica_Blocks_Tables_Internal_getTable2DValue" in line and match2d and ((('derivativesVars' in match2d.group('var_input1') or 'realVars' in match2d.group('var_input1')) and "DISCRETE" not in match2d.group('var_input1')) or (('derivativesVars' in match2d.group('var_input2') or 'realVars' in match2d.group('var_input2')) and "DISCRETE" not in match2d.group('var_input2'))):
         if 'NoDer' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTable2DValue in adept Jacobian.")
-    elif "omc_Modelica_Blocks_Tables_Internal_getTimeTableValue" in line and matcht and ('derivativesVars' in matcht.group('var_input') or 'realVars' in matcht.group('var_input')):
+    elif "omc_Modelica_Blocks_Tables_Internal_getTimeTableValue" in line and matcht and ('derivativesVars' in matcht.group('var_input') or 'realVars' in matcht.group('var_input')) and "DISCRETE" not in matcht.group('var_input'):
         if 'NoDer' not in line:
             print(line)
             sys.exit("Issue with the replacement of omc_Modelica_Blocks_Tables_Internal_getTimeTableValue in adept Jacobian.")

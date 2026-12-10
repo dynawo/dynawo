@@ -11,6 +11,389 @@ index 1a766f96c1..2d80cad373 100644
  	cp -p "@OMBUILDDIR@"/share/doc/omc/testmodels/* ${INSTALL_DOCDIR}/omc/testmodels/
  	# man pages
  	# cp -p "@OMBUILDDIR@"/share/man/man1/*.gz ${INSTALL_MANDIR}/man1/
+diff --git a/OMCompiler/Compiler/BackEnd/BackendVariable.mo b/OMCompiler/Compiler/BackEnd/BackendVariable.mo
+index 37040a6b06..d31e9ad614 100644
+--- a/OMCompiler/Compiler/BackEnd/BackendVariable.mo
++++ b/OMCompiler/Compiler/BackEnd/BackendVariable.mo
+@@ -3365,31 +3365,31 @@ algorithm
+ 
+     case ({}, _) then (inSubscript,iPerformed);
+     case (DAE.WHOLEDIM()::rest, _)
+-      equation
+-        (_,b) = replaceVarWithWholeDimSubs(rest,iPerformed);
+-      then (DAE.WHOLEDIM()::rest, b);
++      algorithm
++        (res,b) := replaceVarWithWholeDimSubs(rest,iPerformed);
++      then (DAE.WHOLEDIM()::res, b);
+ 
+     case ((sub as DAE.SLICE(exp = sub_exp))::rest, _)
+-      equation
+-        (res,b) = replaceVarWithWholeDimSubs(rest,iPerformed);
+-        const = Expression.isConst(sub_exp);
+-        res = if const then sub::rest else (DAE.WHOLEDIM()::rest);
++      algorithm
++        (res,b) := replaceVarWithWholeDimSubs(rest,iPerformed);
++        const := Expression.isConst(sub_exp);
++        res := if const then sub::res else (DAE.WHOLEDIM()::res);
+       then
+         (res, b or not const);
+ 
+     case ((sub as DAE.INDEX(exp = sub_exp))::rest, _)
+-      equation
+-        (sub_exp_,calcRange) = computeRangeExps(sub_exp); // the fact that if it can be calculated, we can take the wholedim is a bit weird, anyway, the whole function is weird
+-        (res,b) = replaceVarWithWholeDimSubs(rest,iPerformed);
+-        const = Expression.isConst(sub_exp_);
+-        res = (if const then if referenceEq(sub_exp,sub_exp_) then sub else DAE.INDEX(sub_exp_) else DAE.WHOLEDIM())::rest;
++      algorithm
++        (sub_exp_,calcRange) := computeRangeExps(sub_exp); // the fact that if it can be calculated, we can take the wholedim is a bit weird, anyway, the whole function is weird
++        (res,b) := replaceVarWithWholeDimSubs(rest,iPerformed);
++        const := Expression.isConst(sub_exp_);
++        res := (if const then if referenceEq(sub_exp,sub_exp_) then sub else DAE.INDEX(sub_exp_) else DAE.WHOLEDIM())::res;
+       then
+         (res, b or not const or calcRange);
+     case ((sub as DAE.WHOLE_NONEXP(exp = sub_exp))::rest, _)
+-      equation
+-        (res,b) = replaceVarWithWholeDimSubs(rest,iPerformed);
+-        const = Expression.isConst(sub_exp);
+-        res = if const then sub::rest else (DAE.WHOLEDIM()::rest);
++      algorithm
++        (res,b) := replaceVarWithWholeDimSubs(rest,iPerformed);
++        const := Expression.isConst(sub_exp);
++        res := if const then sub::res else (DAE.WHOLEDIM()::res);
+       then
+         (res, b or not const);
+   end match;
+diff --git a/OMCompiler/Compiler/BackEnd/Differentiate.mo b/OMCompiler/Compiler/BackEnd/Differentiate.mo
+index 4f0b2866c3..ff5dd614cc 100644
+--- a/OMCompiler/Compiler/BackEnd/Differentiate.mo
++++ b/OMCompiler/Compiler/BackEnd/Differentiate.mo
+@@ -806,12 +806,7 @@ algorithm
+         (derivedLHS, functions) = differentiateExp(lhs, inDiffwrtCref, inInputData, inDiffType, inFunctionTree, maxIter);
+         (derivedRHS, functions) = differentiateExp(rhs, inDiffwrtCref, inInputData, inDiffType, functions, maxIter);
+         (derivedRHS,_) = ExpressionSimplify.simplify(derivedRHS);
+-        /* if assigment is empty remove derived assignment */
+-        if (Expression.isZero(derivedLHS)) then
+-          derivedStatements1 = {currStatement};
+-        else
+-          derivedStatements1 = {DAE.STMT_ASSIGN(type_, derivedLHS, derivedRHS, source), currStatement};
+-        end if;
++        derivedStatements1 = listAppend(makeDerivedAssignment(type_, derivedLHS, derivedRHS, source), {currStatement});
+         derivedStatements2 = listAppend(derivedStatements1, inStmtsAccum);
+         (derivedStatements2, functions) = differentiateStatements(restStatements, inDiffwrtCref, inInputData, inDiffType, derivedStatements2, functions, maxIter);
+       then (derivedStatements2, functions);
+@@ -979,6 +974,34 @@ algorithm
+ end isDiscreteAssignStatment;
+ 
+ 
++protected function makeDerivedAssignment
++  "An assignment to the derivative of a cref with a variable index, which is an
++   if-expression, becomes an if-statement. The index has a known value in each
++   branch, which simplifies the right-hand side. Assignments to zero are removed."
++  input DAE.Type ty;
++  input DAE.Exp lhs;
++  input DAE.Exp rhs;
++  input DAE.ElementSource source;
++  output list<DAE.Statement> stmts;
++protected
++  DAE.Exp then_rhs, else_rhs;
++algorithm
++  stmts := match lhs
++    local
++      DAE.Exp cond, index, value;
++    case DAE.IFEXP(expCond = cond as DAE.RELATION(exp1 = index, operator = DAE.EQUAL(), exp2 = value))
++      algorithm
++        (then_rhs, _) := Expression.replaceExp(rhs, index, value);
++        (then_rhs, _) := ExpressionSimplify.simplify(then_rhs);
++        (else_rhs, _) := Expression.replaceExp(rhs, cond, DAE.BCONST(false));
++        (else_rhs, _) := ExpressionSimplify.simplify(else_rhs);
++      then {DAE.STMT_IF(cond, makeDerivedAssignment(ty, lhs.expThen, then_rhs, source),
++                        DAE.ELSE(makeDerivedAssignment(ty, lhs.expElse, else_rhs, source)), source)};
++    case _ guard Expression.isZero(lhs) then {};
++    else {DAE.STMT_ASSIGN(ty, lhs, rhs, source)};
++  end match;
++end makeDerivedAssignment;
++
+ protected function makeAssignmentfromTuple
+ "Help function for differentiateStatements"
+   input tuple<DAE.Exp, DAE.Exp> inTpl;
+@@ -1042,7 +1065,7 @@ algorithm
+       BackendDAE.VarKind kind;
+
+       list<BackendDAE.Var> vars, scalarLst;
+-      DAE.Type tp, arrayType;
++      DAE.Type tp, arrayType, compType;
+       DAE.Exp e, e1, zero, one;
+       DAE.Exp res, res1;
+       DAE.ComponentRef cr, cr1;
+@@ -1070,10 +1093,24 @@ algorithm
+
+     // case for Records
+     case ((DAE.CREF(componentRef = cr,ty = tp as DAE.T_COMPLEX(varLst=varLst,complexClassType=ClassInf.RECORD(path)))), _, _, _, _)
+-      equation
+-        expl = List.map1(varLst,Expression.generateCrefsExpFromExpVar,cr);
+-        (expl_1, outFunctionTree) = List.map3Fold(expl, function differentiateExp(maxIter=maxIter), inDiffwrtCref, inInputData, inDiffType, inFunctionTree);
+-        res = DAE.CALL(path,expl_1,DAE.CALL_ATTR(tp,false,false,false,false,DAE.NO_INLINE(),DAE.NO_TAIL()));
++      algorithm
++        expl := List.map1(varLst,Expression.generateCrefsExpFromExpVar,cr);
++        expl_1 := {};
++        outFunctionTree := inFunctionTree;
++        for comp in expl loop
++          (e1, outFunctionTree) := differentiateExp(comp, inDiffwrtCref, inInputData, inDiffType, outFunctionTree, maxIter);
++          compType := Expression.typeof(comp);
++          if Expression.isZero(e1) and (Types.isString(compType) or Types.isBoolean(compType) or Types.isEnumeration(compType)) then
++            // a String, Boolean or enumeration component has no derivative and
++            // is differentiated to a real zero, which is not type correct in
++            // its slot. Use a zero of its own type instead.
++            // Only the constant is replaced, a differentiation that yields a
++            // seed variable, as the Jacobian does, has to be kept as it is.
++            e1 := zeroOfType(compType);
++          end if;
++          expl_1 := e1 :: expl_1;
++        end for;
++        res := DAE.CALL(path,listReverse(expl_1),DAE.CALL_ATTR(tp,false,false,false,false,DAE.NO_INLINE(),DAE.NO_TAIL()));
+       then
+         (res, outFunctionTree);
+
+@@ -1205,6 +1242,26 @@ algorithm
+       then
+         (res, inFunctionTree);
+
++    // d(u[k])/d(x) => if k == 1 then d(u[1])/d(x) elseif ... else d(u[n])/d(x)
++    case (DAE.CREF(componentRef = cr, ty = tp), _, _, BackendDAE.GENERIC_GRADIENT(), _)
++      guard hasVariableIndex(cr)
++      algorithm
++        (e, expl, scalarCrefs) := expandFirstVariableIndex(cr);
++        outFunctionTree := inFunctionTree;
++        diffed_exps := {};
++        for cref in scalarCrefs loop
++          (res1, outFunctionTree) := differentiateCrefs(Expression.makeCrefExp(cref, tp), inDiffwrtCref, inInputData, inDiffType, outFunctionTree, maxIter);
++          diffed_exps := res1 :: diffed_exps;
++        end for;
++        res :: diffed_exps := diffed_exps;
++        _ :: expl := listReverse(expl);
++        for i in expl loop
++          res1 :: diffed_exps := diffed_exps;
++          res := DAE.IFEXP(DAE.RELATION(e, DAE.EQUAL(Expression.typeof(e)), i, -1, NONE()), res1, res);
++        end for;
++      then
++        (res, outFunctionTree);
++
+     // d(x)/d(x) => generate seed variables
+     case ((DAE.CREF(componentRef = cr,ty = tp)), _, BackendDAE.DIFFINPUTDATA(independenentVars=SOME(timevars),matrixName=SOME(matrixName)), BackendDAE.GENERIC_GRADIENT(), _)
+       algorithm
+@@ -1324,6 +1381,69 @@ algorithm
+   if debug then print("outCref: " + ComponentReference.printComponentRefStr(outCref) +"\n"); end if;
+ end createSeedCrefName;
+ 
++protected function isVariableIndex
++  input DAE.Subscript sub;
++  output Boolean b;
++algorithm
++  b := match sub
++    case DAE.INDEX() then not Expression.subscriptConstants({sub});
++    else false;
++  end match;
++end isVariableIndex;
++
++protected function hasVariableIndex
++  input DAE.ComponentRef cr;
++  output Boolean b;
++algorithm
++  b := match cr
++    case DAE.CREF_IDENT() then List.any(cr.subscriptLst, isVariableIndex);
++    case DAE.CREF_QUAL() then List.any(cr.subscriptLst, isVariableIndex) or hasVariableIndex(cr.componentRef);
++    else false;
++  end match;
++end hasVariableIndex;
++
++protected function expandFirstVariableIndex
++  "Returns the first index of the cref that is not a literal, the values of its
++   dimension, and the cref with the index replaced by each of the values."
++  input DAE.ComponentRef inCref;
++  output DAE.Exp index;
++  output list<DAE.Exp> values;
++  output list<DAE.ComponentRef> crefs;
++protected
++  list<list<DAE.Subscript>> subsl;
++algorithm
++  (index, values, crefs) := match inCref
++    case DAE.CREF_IDENT() guard List.any(inCref.subscriptLst, isVariableIndex)
++      algorithm
++        (index, values, subsl) := expandFirstVariableIndexSubs(inCref.subscriptLst, inCref.identType);
++      then (index, values, list(DAE.CREF_IDENT(inCref.ident, inCref.identType, s) for s in subsl));
++    case DAE.CREF_QUAL() guard List.any(inCref.subscriptLst, isVariableIndex)
++      algorithm
++        (index, values, subsl) := expandFirstVariableIndexSubs(inCref.subscriptLst, inCref.identType);
++      then (index, values, list(DAE.CREF_QUAL(inCref.ident, inCref.identType, s, inCref.componentRef) for s in subsl));
++    case DAE.CREF_QUAL()
++      algorithm
++        (index, values, crefs) := expandFirstVariableIndex(inCref.componentRef);
++      then (index, values, list(DAE.CREF_QUAL(inCref.ident, inCref.identType, inCref.subscriptLst, cr) for cr in crefs));
++  end match;
++end expandFirstVariableIndex;
++
++protected function expandFirstVariableIndexSubs
++  input list<DAE.Subscript> inSubs;
++  input DAE.Type inType;
++  output DAE.Exp index;
++  output list<DAE.Exp> values;
++  output list<list<DAE.Subscript>> outSubs;
++protected
++  Integer pos;
++algorithm
++  pos := List.positionOnTrue(inSubs, isVariableIndex);
++  DAE.INDEX(exp = index) := listGet(inSubs, pos);
++  values := list(Expression.getSubscriptExp(s) for s in Expression.expandDimension(listGet(Types.getDimensions(inType), pos)));
++  false := listEmpty(values);
++  outSubs := list(List.replaceAt(DAE.INDEX(v), pos, inSubs) for v in values);
++end expandFirstVariableIndexSubs;
++
+ public function isSeedCref
+ "Returns true if the last cref part is prefixed with 'Seed', i.e. x.y.z.SeedLSJac0"
+   input DAE.ComponentRef cr;
+@@ -2379,6 +2499,7 @@ algorithm
+         diffFuncData = BackendDAE.emptyInputData;
+          diffFuncData.matrixName = SOME(funcname);
+         (dexplZero, functions) = List.map3Fold(expl1, function differentiateExp(maxIter=maxIter), DAE.CREF_IDENT("$",DAE.T_REAL_DEFAULT,{}), diffFuncData, BackendDAE.GENERIC_GRADIENT(false), functions);
++        dexplZero = list(typedZeroSeed(a, z) threaded for a in expl1, z in dexplZero);
+         // debug dump
+         if Flags.isSet(Flags.DEBUG_DIFFERENTIATION) then
+           print("### differentiated argument list:\n");
+@@ -2535,9 +2656,12 @@ function tryZeroDiff
+   input output DAE.FunctionTree functions;
+   input Integer maxIter;
+   output Boolean success;
++protected
++  list<DAE.Exp> args = explist;
+ algorithm
+   try
+    (explist, functions) := List.map3Fold(explist, function differentiateExp(maxIter=maxIter), DAE.CREF_IDENT("$",DAE.T_REAL_DEFAULT,{}), BackendDAE.emptyInputData, BackendDAE.GENERIC_GRADIENT(false), functions);
++   explist := list(typedZeroSeed(a, z) threaded for a in args, z in explist);
+    success := true;
+   else
+    explist := {};
+@@ -2646,10 +2770,19 @@ for de in inDiffExpl loop
+
+     case (_, DAE.CALL(path=path, attr=attr))
+     guard(Types.isRecord(Expression.typeof(de)))
+-      equation
+-      dexpLst = List.set(inDiffExplZero, i, de);
+-      expLst = listAppend(inOrginalExpl,dexpLst);
+-      e = DAE.CALL(path, expLst, attr);
++      algorithm
++      // A record valued argument cannot be seeded component-wise with a one,
++      // the derivative of the record itself is passed as seed instead. The
++      // resulting term has to be added to the partial derivatives collected so
++      // far, it must not replace them.
++      if isZeroDerivative(de) then
++        // this argument does not contribute to the derivative
++        e := outExp;
++      else
++        dexpLst := List.set(inDiffExplZero, i, de);
++        expLst := listAppend(inOrginalExpl,dexpLst);
++        e := Expression.expAdd(outExp, DAE.CALL(path, expLst, attr));
++      end if;
+     then e;
+
+     case (DAE.ARRAY(ty = tp,scalar = b,array = expl), _) equation
+@@ -3120,7 +3253,7 @@ algorithm
+           e := listGet(expl, i);
+           // Differentiate exp.
+           (e, functionTree) := differentiateExp(e, diffwrtCref, inputData, diffType, functionTree, defaultMaxIter);
+-          true := Expression.isZero(e);
++          true := isZeroDerivative(e);
+         then
+           ();
+
+@@ -3150,6 +3283,88 @@ algorithm
+   outblst := arrayList(ba);
+ end checkDerFunctionConds;
+
++protected function zeroOfType
++  "Zero seed of the given type, for arguments and record components that have no
++   derivative of their own. Differentiation yields a real zero for those, which
++   is not type correct in a String, Boolean, enumeration or record slot."
++  input DAE.Type inType;
++  output DAE.Exp outZero;
++algorithm
++  outZero := match inType
++    local
++      Absyn.Path path;
++      String name;
++      list<DAE.Var> varLst;
++
++    case DAE.T_STRING() then DAE.SCONST("");
++    case DAE.T_BOOL() then DAE.BCONST(false);
++
++    case DAE.T_ENUMERATION(path = path, names = name :: _)
++      then DAE.ENUM_LITERAL(AbsynUtil.suffixPath(path, name), 1);
++
++    case DAE.T_COMPLEX(complexClassType = ClassInf.RECORD(path = path), varLst = varLst)
++      then DAE.CALL(path, list(zeroOfType(DAEUtil.varType(v)) for v in varLst),
++                    DAE.CALL_ATTR(inType, false, false, false, false, DAE.NO_INLINE(), DAE.NO_TAIL()));
++
++    else Expression.makeConstZero(inType);
++  end match;
++end zeroOfType;
++
++protected function typedZeroSeed
++  "The zero seeds of the arguments of a partially differentiated call are made
++   by differentiating them with respect to a dummy variable, which yields a real
++   zero for an argument that has no derivative of its own. A record, String,
++   Boolean or enumeration argument needs a seed of its own type, a real zero in
++   such a slot does not compile."
++  input DAE.Exp inArg;
++  input DAE.Exp inZero;
++  output DAE.Exp outZero = inZero;
++protected
++  DAE.Type ty;
++algorithm
++  if Expression.isZero(inZero) then
++    ty := Expression.typeof(inArg);
++    if Types.isRecord(ty) or Types.isString(ty) or Types.isBoolean(ty) or Types.isEnumeration(ty) then
++      outZero := zeroOfType(ty);
++    end if;
++  end if;
++end typedZeroSeed;
++
++protected function isZeroDerivative
++  "Returns true if the given differentiated expression is zero. In contrast to
++   Expression.isZero this also handles record valued derivatives, which are
++   built as record constructors with one zero per component, and the seeds of
++   String, Boolean and enumeration components, which have no derivative."
++  input DAE.Exp inExp;
++  output Boolean outZero;
++algorithm
++  outZero := match inExp
++    local
++      list<DAE.Exp> expl;
++      Absyn.Path path, rpath;
++
++    case DAE.RECORD(exps = expl)
++      then List.all(expl, isZeroDerivative);
++
++    // a record constructor call, i.e. the call path is the record path
++    case DAE.CALL(path = path, expLst = expl, attr = DAE.CALL_ATTR(ty = DAE.T_COMPLEX(complexClassType = ClassInf.RECORD(path = rpath))))
++      guard AbsynUtil.pathEqual(path, rpath)
++      then List.all(expl, isZeroDerivative);
++
++    case DAE.ARRAY(array = expl)
++      then List.all(expl, isZeroDerivative);
++
++    // the seed of a String, Boolean or enumeration component, which has no
++    // derivative of its own. A component reference is not one of these, a
++    // Jacobian differentiates such a component to a seed variable.
++    case DAE.SCONST() then true;
++    case DAE.BCONST() then true;
++    case DAE.ENUM_LITERAL() then true;
++
++    else Expression.isZero(inExp);
++  end match;
++end isZeroDerivative;
++
+ protected function getlowerOrderDerivative "Author: Frenkel TUD"
+   input Absyn.Path fname;
+   input DAE.FunctionTree functions;
 diff --git a/OMCompiler/Compiler/BackEnd/RemoveSimpleEquations.mo b/OMCompiler/Compiler/BackEnd/RemoveSimpleEquations.mo
 index 7b30c5adfd..eeb71099f7 100644
 --- a/OMCompiler/Compiler/BackEnd/RemoveSimpleEquations.mo
@@ -2512,7 +2895,7 @@ index 2bf62ff1a1..ef9e4cad0f 100644
  public function printVarLstCrefs
      input list<SimCodeVar.SimVar> inVars;
      output String str;
-@@ -8950,6 +8980,59 @@ algorithm
+@@ -8950,6 +8980,61 @@ algorithm
    dumpFunctions(functions);
  end dumpModelInfo;
  
@@ -2541,12 +2924,13 @@ index 2bf62ff1a1..ef9e4cad0f 100644
 +  list<SimCodeVar.SimVar> intConstVars;
 +  list<SimCodeVar.SimVar> stringConstVars;
 +  list<SimCodeFunction.Function> functions;
++  list<SimCodeVar.SimVar> seedVars;
 +  File.File file = File.File();
 +algorithm
 +  File.open(file,AbsynUtil.pathString(modelInfo.name)+"_variables.txt",File.Mode.Write);
 +  SimCode.MODELINFO(vars=simVars, varInfo=varInfo, functions=functions) := modelInfo;
 +  SimCodeVar.SIMVARS(stateVars=stateVars,derivativeVars=derivativeVars,algVars=algVars,boolAlgVars=boolAlgVars,intAlgVars=intAlgVars,discreteAlgVars=discreteAlgVars,aliasVars=aliasVars,intAliasVars=intAliasVars,boolAliasVars=boolAliasVars,
-+  paramVars=paramVars,intParamVars=intParamVars,boolParamVars=boolParamVars, stringParamVars=stringParamVars, extObjVars=extObjVars,constVars=constVars,intConstVars=intConstVars,stringConstVars=stringConstVars) := simVars;
++  paramVars=paramVars,intParamVars=intParamVars,boolParamVars=boolParamVars, stringParamVars=stringParamVars, extObjVars=extObjVars,constVars=constVars,intConstVars=intConstVars,stringConstVars=stringConstVars, seedVars=seedVars) := simVars;
 +  SimCode.VARINFO(numStateVars=nsv,numAlgVars=nalgv) := varInfo;
 +  dumpVarLstFile(stateVars,"stateVars ("+intString(nsv)+")", file);
 +  dumpVarLstFile(derivativeVars,"derivativeVars", file);
@@ -2565,6 +2949,7 @@ index 2bf62ff1a1..ef9e4cad0f 100644
 +  dumpVarLstFile(constVars,"constVars", file);
 +  dumpVarLstFile(intConstVars,"intConstVars", file);
 +  dumpVarLstFile(stringConstVars,"stringConstVars", file);
++  dumpVarLstFile(seedVars,"seedVars", file);
 +end dumpModelInfoToFile;
 +
 +
@@ -2581,7 +2966,7 @@ index 2bf62ff1a1..ef9e4cad0f 100644
  end dumpSimCodeDebug;
  
 diff --git a/OMCompiler/Compiler/Template/CodegenCFunctions.tpl b/OMCompiler/Compiler/Template/CodegenCFunctions.tpl
-index 40b648ba04..11cefdc8db 100644
+index 40b648ba04..e3b8dc5ffa 100644
 --- a/OMCompiler/Compiler/Template/CodegenCFunctions.tpl
 +++ b/OMCompiler/Compiler/Template/CodegenCFunctions.tpl
 @@ -428,6 +428,7 @@ template recordDeclaration(RecordDeclaration recDecl)
@@ -2592,7 +2977,62 @@ index 40b648ba04..11cefdc8db 100644
      <%recordCreateFromVarsDef(r.name, r.variables)%>
  
      <%recordCopyDef(r.name, r.variables)%>
-@@ -5731,17 +5732,7 @@ case BINARY(__) then
+@@ -4632,7 +4633,7 @@ template contextCref(ComponentRef cr, Context context, Text &preExp, Text &varDe
+     then (match Config.simCodeTarget()
+           case "omsic" then crefOMSI(cr, context)
+            /*deactivated case "omsicpp" then crefOMSI(cr, context)*/
+-          else jacCrefs(cr, context, 0))
++          else jacCrefs(cr, context, 0, &sub))
+ 
+   case OMSI_CONTEXT(__) then crefOMSI(cr, context)
+   else cref(cr, &sub)
+@@ -4741,20 +4742,39 @@ template contextCrefOld(ComponentRef cr, Context context, Text &auxFunction, Int
+       >>
+     else "_" + System.unquoteIdentifier(crefStr(cr))
+     )
+-  case JACOBIAN_CONTEXT(jacHT=SOME(_)) then jacCrefs(cr, context, ix)
++  case JACOBIAN_CONTEXT(jacHT=SOME(_)) then
++    let &sub = buffer ""
++    jacCrefs(cr, context, ix, &sub)
+   else crefOld(cr, ix)
+ end contextCrefOld;
+ 
+-template jacCrefs(ComponentRef cr, Context context, Integer ix)
++template jacCrefs(ComponentRef cr, Context context, Integer ix, Text &sub)
+   "Generates code for jacobian variables."
+ ::=
+  match context
+    case JACOBIAN_CONTEXT(jacHT=SOME(jacHT)) then
+      match simVarFromHT(cr, jacHT)
+-     case v as SIMVAR(varKind=BackendDAE.JAC_VAR()) then 'jacobian->resultVars[<%index%>]<%crefCCommentWithVariability(v)%>'
+-     case v as SIMVAR(varKind=BackendDAE.JAC_TMP_VAR()) then 'jacobian->tmpVars[<%index%>]<%crefCCommentWithVariability(v)%>'
+-     case v as SIMVAR(varKind=BackendDAE.SEED_VAR()) then 'jacobian->seedVars[<%index%>]<%crefCCommentWithVariability(v)%>'
+-     case SIMVAR(index=-2) then crefOld(cr, ix)
++     case v as SIMVAR(varKind=BackendDAE.JAC_VAR()) then
++       if stringEq(sub, "") then 'jacobian->resultVars[<%index%>]<%crefCCommentWithVariability(v)%>'
++       else '(&(jacobian->resultVars[<%index%>]))<%&sub%><%crefCCommentWithVariability(v)%>'
++     case v as SIMVAR(varKind=BackendDAE.JAC_TMP_VAR()) then
++       if stringEq(sub, "") then 'jacobian->tmpVars[<%index%>]<%crefCCommentWithVariability(v)%>'
++       else '(&(jacobian->tmpVars[<%index%>]))<%&sub%><%crefCCommentWithVariability(v)%>'
++     case v as SIMVAR(varKind=BackendDAE.SEED_VAR()) then
++       if stringEq(sub, "") then 'jacobian->seedVars[<%index%>]<%crefCCommentWithVariability(v)%>'
++       else '(&(jacobian->seedVars[<%index%>]))<%&sub%><%crefCCommentWithVariability(v)%>'
++     case SIMVAR(index=-2) then
++       // Subscripted seed cref not in jac_map (e.g. a cross-Jacobian seed
++       // reference, or a whole-array seed accessed with a dynamic subscript).
++       // Retry with the subscripts stripped: if the base cref resolves to a
++       // SEED_VAR, use ITS index (not the original -2) so the subscript
++       // (still carried separately in &sub) addresses the right seed array.
++       // Otherwise fall through to crefOld for actual values / loop iterators.
++       match simVarFromHT(crefStripSubs(cr), jacHT)
++       case v as SIMVAR(varKind=BackendDAE.SEED_VAR()) then
++         if stringEq(sub, "") then 'jacobian->seedVars[<%v.index%>]<%crefCCommentWithVariability(v)%>'
++         else '(&(jacobian->seedVars[<%v.index%>]))<%&sub%><%crefCCommentWithVariability(v)%>'
++       else crefOld(cr, ix)
+ end jacCrefs;
+ 
+ template contextCrefIsPre(ComponentRef cr, Context context, Text &auxFunction, Boolean isPre)
+@@ -5731,17 +5751,7 @@ case BINARY(__) then
    case POW(__) then
      if isHalf(exp2) then
        let tmp = tempDecl(expTypeFromExpModelica(exp1),&varDecls)
@@ -2611,7 +3051,7 @@ index 40b648ba04..11cefdc8db 100644
      else match realExpIntLit(exp2)
        case SOME(2) then
          let tmp = tempDecl("modelica_real", &varDecls)
-@@ -5760,72 +5751,7 @@ case BINARY(__) then
+@@ -5760,72 +5770,7 @@ case BINARY(__) then
            >>
          '(<%tmp%> * <%tmp%>)'
        case SOME(i) then 'real_int_pow(threadData, <%e1%>, <%i%>)'
@@ -2685,7 +3125,7 @@ index 40b648ba04..11cefdc8db 100644
  
    case UMINUS(__) then daeExpUnary(exp, context, &preExp, &varDecls, &auxFunction)
    case ADD_ARR(__) then
-@@ -6185,7 +6111,7 @@ case IFEXP(__) then
+@@ -6185,7 +6130,7 @@ case IFEXP(__) then
    let eThen = daeExp(expThen, context, &preExpThen, &varDecls, &auxFunction)
    let &preExpElse = buffer ""
    let eElse = daeExp(expElse, context, &preExpElse, &varDecls, &auxFunction)

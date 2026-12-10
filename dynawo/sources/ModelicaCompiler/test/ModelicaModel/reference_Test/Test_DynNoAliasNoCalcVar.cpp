@@ -72,6 +72,8 @@ void ModelTest_Dyn::setupDataStruc()
   data->simulationInfo->daeModeData->nResidualVars = 1;
   data->simulationInfo->daeModeData->nAuxiliaryVars = 0;
 
+  jacobian = (SYMBOLICJACOBIAN *)calloc(1,sizeof(SYMBOLICJACOBIAN));
+
   data->nbVars =4;
   data->nbF = 4;
   data->nbModes = 0;
@@ -92,6 +94,8 @@ void ModelTest_Dyn::initializeDataStruc()
   int nb;
   nb = (data->modelData->nVariablesReal > 0) ? data->modelData->nVariablesReal : 0;
   data->simulationInfo->realVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
+  jacobian->seedVars = (modelica_real*) calloc(nb, sizeof(modelica_real));
+  jacobian->tmpVars = (modelica_real*) calloc(nb > 0 ? nb : 0, sizeof(modelica_real));
 
   nb = (data->modelData->nStates > 0) ? data->modelData->nStates  : 0;
   data->simulationInfo->derivativesVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
@@ -230,7 +234,7 @@ void ModelTest_Dyn::setFomc(double * f, propertyF_t type)
   }
 }
 
-modeChangeType_t ModelTest_Dyn::evalMode(const double t) const
+modeChangeType_t ModelTest_Dyn::evalMode(const double t)
 {
   modeChangeType_t modeChangeType = NO_MODE;
  
@@ -337,6 +341,45 @@ void ModelTest_Dyn::defineParameters(std::vector<ParameterModeler>& parameters)
   parameters.push_back(ParameterModeler("b", VAR_TYPE_DOUBLE, SHARED_PARAMETER));
 }
 
+void ModelTest_Dyn::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
+{
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
+  jacobian->dae_cj = cj;
+
+  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
+  jacobian->seedVars[varIndex] = 1.;
+
+
+  {
+  // ----- Test.Test_eqFunction_6 -----
+  {
+  dF[0] = ((-(data->simulationInfo->realParameter[1] /* b PARAM */))) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */) - (((data->simulationInfo->realParameter[0] /* a PARAM */)) * ((jacobian->dae_cj) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */)));
+  }
+  }
+
+  {
+  // ----- Test.Test_eqFunction_7 -----
+  }
+
+  {
+  // ----- Test.Test_eqFunction_8 -----
+  }
+
+  {
+  // ----- Test.Test_eqFunction_9 -----
+  }
+
+}
+
+void ModelTest_Dyn::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(4, std::vector<int>());
+  variablesByEquation[0] = {0};
+}
+
 void ModelTest_Dyn::defineElements(std::vector<Element>& elements, std::map<std::string, int >& mapElement)
 {
   elements.push_back(Element("z","z",Element::TERMINAL));
@@ -423,13 +466,13 @@ void ModelTest_Dyn::evalCalculatedVars(std::vector<double>& calculatedVars)
 {
 }
 
-double ModelTest_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
+double ModelTest_Dyn::evalCalculatedVarI(unsigned iCalculatedVar)
 {
   throw DYNError(Error::MODELER, UndefCalculatedVarI, iCalculatedVar);
 }
 
 #ifdef _ADEPT_
-adept::adouble ModelTest_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd) const
+adept::adouble ModelTest_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd)
 {
   throw DYNError(Error::MODELER, UndefCalculatedVarI, iCalculatedVar);
 }

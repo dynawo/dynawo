@@ -1305,6 +1305,8 @@ class EqMaker():
         ## For whenCondition, index of the relation associated to this equation
         self.num_relation = ""
 
+        self.jacobian_body = None
+
         if raw_fct is not None:
             self.name = raw_fct.get_name()
             self.num_omc = raw_fct.get_num_omc()
@@ -1461,6 +1463,31 @@ class EqMaker():
         # done by make_various_treatments
         self.body_func = make_various_treatments( self.body_func )
 
+        #Do the same for Jacobian
+        if self.jacobian_body is not None:
+            self.jacobian_body.pop(0)
+            self.jacobian_body.pop()
+            # Remplacer "throwStreamPrintWithEquationIndexes(threadData, equationIndexes" par "throwStreamPrint(threadData"
+            body_tmp = []
+            for line in self.jacobian_body:
+                line_tmp = mmc_strings_len1(line)
+                if "throwStream" in line_tmp:
+                    line_tmp = throw_stream_indexes(line_tmp)
+                elif "threadData" in line_tmp:
+                    line_tmp=line_tmp.replace(THREAD_DATA_OMC_PARAM, "")
+                if "omc_assert_warning" in line_tmp:
+                    line_tmp = line_tmp.replace(INFO_OMC_PARAM,"")
+                body_tmp.append(line_tmp)
+            self.jacobian_body = body_tmp
+            self.jacobian_body = make_various_treatments( self.jacobian_body )
+
+    ##
+    # set the jacobian body
+    # @param self : object pointer
+    # @param jac_body : jacobian body
+    def set_body_for_jacobian(self, jac_body):
+        self.jacobian_body = jac_body
+
     ##
     # create an equation thanks to the information stored
     # @param self : object pointer
@@ -1473,7 +1500,8 @@ class EqMaker():
                          self.name, \
                          self.num_omc, \
                          self.type, \
-                         self.complex_eq)
+                         self.complex_eq,
+                         self.jacobian_body)
 
 
 ##
@@ -1638,8 +1666,9 @@ class Equation(EquationBase):
     # @param depend_vars : variables used in the equation
     # @param comes_from : name of the function using the equation
     # @param num_omc : index of the equation in omc arrays
-    def __init__(self, body = None, eval_var = None, evaluated_var_address = None, depend_vars = None, comes_from = None, num_omc = None, type = ALGEBRAIC, complex_eq = False):
+    def __init__(self, body = None, eval_var = None, evaluated_var_address = None, depend_vars = None, comes_from = None, num_omc = None, type = ALGEBRAIC, complex_eq = False, jacobian_body = None):
         EquationBase.__init__(self, body, eval_var, evaluated_var_address, depend_vars, comes_from, num_omc, type, complex_eq)
+        self.jacobian_body = jacobian_body
 
     ##
     # retrieve the body formatted for Modelica reinit affectation
@@ -1695,6 +1724,68 @@ class Equation(EquationBase):
                 if self.complex_eq:
                     index += 1
         return text_to_return
+
+        ##
+    # Prepares the body of the equation to be used in setF function
+    # @param self : object pointer
+    # @return list of lines to print
+    def get_body_for_jacobian(self):
+        text_to_return = []
+        if self.jacobian_body is None:
+            return text_to_return
+        with_throw = False
+        for line in self.jacobian_body:
+            if "throwStreamPrint" in line:
+                with_throw = True
+                break
+        ptrn_residual_var_jacobian = re.compile(r'[\( ]*jacobian->resultVars\[(?P<residualIdx>[0-9]+)\][ \)]*/\*\s*(?P<varName>[ \w\$\.()\[\],]*) JACOBIAN_VAR\s*\*\/[\) ]*=[ ]*(?P<rhs>[^;]+);')
+        ptrn_residual_var_tmp = re.compile(r'[\( ]*jacobian->tmpVars\[(?P<residualIdx>[0-9]+)\][ \)]*/\*\s*(?P<varName>[ \w\$\.()\[\],]*) JACOBIAN_TMP_VAR\s*\*\/[\) ]*=[ ]*(?P<rhs>[^;]+);')
+
+        index = self.get_num_dyn()
+        text_to_return.append ("  if (fIndex == " + str(index) + ") {\n")
+
+        # If this equation's own jacobian body just reassigns a jacobian->tmpVars[] entry,
+        # that value was already computed once by get_body_for_shared_tmp_vars: everything
+        # before that assignment is redundant (and re-running it can retrigger side effects
+        # such as hysteresis/relations), so skip straight to the return.
+        own_tmp_assign = None
+        for line in self.jacobian_body:
+            match = re.match(ptrn_residual_var_tmp, line)
+            if match is not None:
+                own_tmp_assign = match
+                break
+
+        if own_tmp_assign is not None:
+            address = to_param_address(self.evaluated_var)
+            seed_address = "jacobian->seedVars[" + address.replace("data->localData[0]->realVars[", "") + "/* " + self.evaluated_var + " SEED_VAR */"
+            text_to_return.append("  return " + seed_address + " - jacobian->tmpVars[" + own_tmp_assign.group('residualIdx') + "]/* " + own_tmp_assign.group('varName') + " JACOBIAN_TMP_VAR */;\n")
+            text_to_return.append ("  }\n")
+            return text_to_return
+
+        for line in self.jacobian_body:
+            if has_omc_trace (line) or has_omc_equation_indexes (line) or ("infoStreamPrint" in line)\
+                   or ("data->simulationInfo->needToIterate = 1") in line:
+                continue
+            if "omc_assert_warning" in line and with_throw:
+                continue
+            line = sub_division_sim(line)
+            line = replace_var_names(line)
+            line = rewrite_tmp_operand_refs(line)
+            line = replace_relationhysteresis(line)
+            if ("TRACE_PUSH" in line)  or ("TRACE_POP" in line) \
+                    or  ("const int equationIndexes[2]"  in line) \
+                    or "const int baseClockIndex" in line \
+                    or "const int subClockIndex" in line:
+                continue
+            match_jacobian = re.match(ptrn_residual_var_jacobian, line)
+            if match_jacobian is not None:
+                text_to_return.append( "  return " + match_jacobian.group(3) +";\n" )
+            else:
+                text_to_return.append( "  " + line )
+
+        text_to_return.append ("  }\n")
+        return text_to_return
+
 
     ##
     # Prepares the body of the equation to be used in evalFAdept function
@@ -1861,8 +1952,13 @@ class RootObject:
         # cleaning the block, removing the start and end braces
         new_body = []
         i = 0
-        double_equality_prtn = re.compile(r'\(data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/ == data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\)')
-        double_equality_parameter_prtn = re.compile(r'\(data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/ == data->simulationInfo->realParameter\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\)')
+        double_equality_term_prtn = (
+            r'data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+            r'|data->simulationInfo->realParameter\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+            r'|getCalculatedVar\(\(this\)->getModelManager\(\), [0-9]+\)[ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+        )
+        double_equality_prtn = re.compile(
+            r'\((?:' + double_equality_term_prtn + r') == (?:' + double_equality_term_prtn + r')\)')
         for line in self.body_for_num_relation:
             line = replace_var_names(line)
             line = replace_relationhysteresis(line)
@@ -1874,10 +1970,6 @@ class RootObject:
                 line = sub_division_sim(line)
                 line = line.replace('threadData,','')
                 found = re.search(double_equality_prtn, line)
-                if found is not None:
-                    test = "DYN::doubleEquals" + found.group(0).replace (" == ", ",")
-                    line = line.replace(found.group(0), test)
-                found = re.search(double_equality_parameter_prtn, line)
                 if found is not None:
                     test = "DYN::doubleEquals" + found.group(0).replace (" == ", ",")
                     line = line.replace(found.group(0), test)

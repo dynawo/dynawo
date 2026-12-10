@@ -19,6 +19,13 @@ from utils import *
 
 ADEPT_SUFFIX= "_adept "
 ADEPT_DOUBLE= "adept::adouble"
+# Complex types whose adept version is defined once in DYNModelManagerOwnFunctions.h (namespace DYN)
+GLOBAL_ADEPT_COMPLEX_TYPES = ["Complex",
+                              "Modelica_ComplexBlocks_Interfaces_ComplexInput", "Modelica_ComplexBlocks_Interfaces_ComplexOutput",
+                              "Dynawo_Connectors_ComplexPerUnitInput", "Dynawo_Connectors_ComplexPerUnitOutput",
+                              "Dynawo_Connectors_ComplexVoltagePuInput", "Dynawo_Connectors_ComplexVoltagePuOutput",
+                              "Dynawo_Connectors_ComplexCurrentPuInput", "Dynawo_Connectors_ComplexCurrentPuOutput",
+                              "Dynawo_Types_ComplexCurrentPu", "Dynawo_Types_ComplexVoltagePu"]
 
 
 def cmp_to_key_dynawo(mycmp):
@@ -210,6 +217,8 @@ class Factory:
 
         ## Dictionary complex calculated variable name=>indexes of calculated variables required to compute it
         self.dic_calc_var_recursive_deps = {}
+        ## Dictionary calculated variable name=>sorted indexes of the system variables read by its body
+        self.calc_var_direct_indexes = {}
         ## Dictionary complex calculated variable name=>index
         self.dic_calc_var_index = {}
 
@@ -234,6 +243,8 @@ class Factory:
         self.list_warnings = []
         ## Number of equations of the system
         self.nb_eq_dyn = 0
+        ## Number of residuals of OpenModelica that only exist for the external variables (dummy1, dummy2, ...)
+        self.nb_fictitious_residuals = 0
 
         ## List of root function identified in the model
         self.list_root_objects = []
@@ -270,6 +281,8 @@ class Factory:
         self.list_for_evalfadept_external_call = []
         ## List of external functions that should be redefined for adept
         self.list_for_evalfadept_external_call_headers = []
+        ## Functions already processed for adept external call (persistent across multiple calls to prepare_for_evalfadept_external_call)
+        self.adept_external_calls_done = []
         ## List of equations to add in setSharedParamsDefault function
         self.list_for_setsharedparamsdefault = []
         ## List of equations to add in setParams function
@@ -290,6 +303,14 @@ class Factory:
         self.list_for_setvariables = []
         ## List of equations to add in defineParameters function
         self.list_for_defineparameters = []
+        ## List of equations to add in evalJt function
+        self.list_for_evaljt = []
+        ## Blocks computing the shared jacobian->tmpVars, one per function of the *_12jac.c file
+        self.list_shared_jacobian_blocks = []
+        ## List of lines that constitutes the body of evalJacobianColumn
+        self.list_for_evaljacobiancolumn = []
+        ## List of lines that constitutes the body of getJacobianStructure
+        self.list_for_getjacobianstructure = []
         ## List of equations to add in defineElements function
         self.list_for_defelem = []
         ## List of equations to define literal constants
@@ -574,6 +595,9 @@ class Factory:
 
         index = 0
         ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        name_func_to_search_for_deps = {}
+        for func in self.reader.list_omc_functions:
+            name_func_to_search_for_deps[func.get_name()] = func
         for var in self.reader.list_calculated_vars:
             self.dic_calc_var_index[var.get_name()] = index
             index += 1
@@ -581,12 +605,22 @@ class Factory:
             expr = self.reader.dic_calculated_vars_values[var.get_name()]
             if type(expr)==list:
                 for line in expr:
+                    # A multi-output OMC function call (X = func(..., &Y, &Z, ...)) assigns several
+                    # calculated vars from a single call: Y/Z are sibling outputs, not dependencies
+                    # of X, even though their own "SHOULD NOT BE USED" marker appears on this line.
+                    sibling_outputs = []
+                    for func_name in name_func_to_search_for_deps:
+                        if func_name + "(" in line or func_name + " (" in line:
+                            sibling_outputs.extend(name_func_to_search_for_deps[func_name].find_outputs_from_call(line))
                     line_tmp = transform_line(line)
                     match = ptrn_calc_var.findall(line_tmp)
                     for name in match:
+                        if name == var.get_name(): continue
+                        if name in sibling_outputs: continue
                         if var.get_name() not in self.dic_calc_var_recursive_deps:
                             self.dic_calc_var_recursive_deps[var.get_name()] = []
-                        self.dic_calc_var_recursive_deps [var.get_name()].append(name)
+                        if name not in self.dic_calc_var_recursive_deps[var.get_name()]:
+                            self.dic_calc_var_recursive_deps [var.get_name()].append(name)
 
     ##
     # build the list of all elements
@@ -749,6 +783,38 @@ class Factory:
             body_tmp = self.handle_body_for_discrete(body, name_func_to_search, global_pattern_index)
             self.list_call_for_setz.extend(body_tmp)
 
+        self.check_classification_with_omc()
+
+    ##
+    # Check that the continuous variables and the residuals are the ones of OpenModelica: its symbolic Jacobian relies on
+    # its own classification, it would be wrong, without any other symptom, if Dynawo used another one
+    # @param self : object pointer
+    # @return
+    def check_classification_with_omc(self):
+        # generateCalculatedVariables="false": the calculated variables are continuous variables on purpose
+        if self.reader.disable_generate_calc_vars:
+            return
+        errors = []
+
+        # rows of the Jacobian
+        ptrn_var_name = re.compile(r'/\*\s*(?P<name>.*?)\s*(?:variable\s*)?\*/')
+        for eq in self.list_additional_equations_from_call_for_setf:
+            match = ptrn_var_name.search(" ".join(eq.get_body()))
+            name = match.group('name') if match is not None else eq.get_evaluated_var()
+            errors.append("variable " + name + ", computed by a function call, is a continuous variable for Dynawo "
+                          "but a calculated variable for OpenModelica")
+        nb_equations = self.nb_eq_dyn - len(self.list_additional_equations_from_call_for_setf)
+        nb_residuals_omc = len(self.reader.residual_vars_to_address_map) - self.nb_fictitious_residuals
+        if nb_equations != nb_residuals_omc:
+            errors.append("Dynawo has " + str(nb_equations) + " equations, OpenModelica " + str(nb_residuals_omc) + " residuals")
+
+        # columns of the Jacobian
+        continuous_vars = set(var.get_name() for var in self.list_vars_syst)
+        for name in sorted(self.reader.jacobian_seed_names - continuous_vars):
+            errors.append("variable " + name + " is a continuous variable for OpenModelica but not for Dynawo")
+
+        for error in errors:
+            print_warning("Classification different from OpenModelica: " + error + ". The symbolic Jacobian is not valid.")
 
     def handle_body_for_discrete(self, body, name_func_to_search, global_pattern_index):
         list_bool_var_names = [item.get_name() for item in self.list_all_bool_items]
@@ -863,11 +929,30 @@ class Factory:
         for f in self.reader.list_func_16dae_c:
             eq_maker = EqMaker(f)
             list_eq_maker_16dae_c.append( eq_maker )
+        map_dep = self.reader.get_map_dep_vars_for_func()
+
+        #retrieve the existing jacobian functions
+        eval_var_name_to_jacobian_func = {}
+        for f in self.reader.list_func_12jac_c:
+            if not is_result_var_jacobian_func(f):
+                continue
+            eq_mak_num_omc = f.get_num_omc()
+            name_var_eval = None
+
+            # for Modelica reinit equations, the evaluated var scan does not always work
+            # a fallback is to look at the variable defined in this case
+            if eq_mak_num_omc in map_num_eq_vars_defined.keys():
+                if len(map_num_eq_vars_defined[eq_mak_num_omc]) > 1:
+                    error_exit("   Error: Found an equation (id: " + eq_mak_num_omc+") defining multiple variables. This is not supported in Dynawo.")
+                name_var_eval = map_num_eq_vars_defined[eq_mak_num_omc] [0]
+            if name_var_eval is not None:
+                var_name = jacobian_name_to_variable_name(name_var_eval)
+                eval_var_name_to_jacobian_func[var_name] = f
+
 
         # Find, for each function of the main *.c file :
         # - the variable it evaluates
         # - the vars on which it depends to evaluate this variable
-        map_dep = self.reader.get_map_dep_vars_for_func()
         for eq_mak in list_eq_maker_16dae_c:
             eq_mak_num_omc = eq_mak.get_num_omc()
             name_var_eval = None
@@ -901,8 +986,19 @@ class Factory:
                     eq_type = self.reader.var_name_to_eq_type[name_var_eval]
                 eq_mak.set_type( eq_type )
 
+                if name_var_eval in eval_var_name_to_jacobian_func:
+                    eq_mak.set_body_for_jacobian(eval_var_name_to_jacobian_func[name_var_eval].get_body())
+
+
         # Build an equation for each function in the dae *.c file
+        ptrn_dummy_ext_var_call = re.compile(r'\bomc_dummy[0-9]+\s*\(')
         for eq_mak in list_eq_maker_16dae_c:
+            if any(ptrn_dummy_ext_var_call.search(line) for line in eq_mak.get_raw_body()):
+                # This equation only exists to keep OMC from treating an external variable as
+                # trivially constant/removable (see scriptVarExt.py's dummy1/dummy2/... calls);
+                # it carries no real physics and must not appear in the generated dynamic model.
+                self.nb_fictitious_residuals += 1
+                continue
             eq_mak.prepare_body_for_equation()
             self.list_all_equations.append( eq_mak.create_equation() )
             self.list_eq_maker_16dae.append(eq_mak)
@@ -1208,6 +1304,12 @@ class Factory:
         self.build_relations()
         self.build_modes_discretes()
 
+    ptrn_relationhysteresis_index = re.compile(
+        r'relationhysteresis\(data, &tmp[0-9]+,.*?, (?P<index>[0-9]+), (?:Greater|Less|GreaterEq|LessEq)(?:, \w+)?\);')
+
+    def find_relationhysteresis_indexes(self, text):
+        return self.ptrn_relationhysteresis_index.findall(text)
+
     ##
     # Build the relations objects by parsing the existing equations
     # @param self : object pointer
@@ -1215,9 +1317,7 @@ class Factory:
         map_relations = {}
         # finding existing relations in system equations
         for eq in self.list_eq_syst:
-            relations_found = re.findall(r'relationhysteresis\(data, &tmp[0-9]+, .*?, .*?, .*?, [0-9]+, .*?\);', transform_rawbody_to_string(eq.get_raw_body()))
-            for relation in relations_found:
-                index_relation = relation.split(", ")[6]
+            for index_relation in self.find_relationhysteresis_indexes(transform_rawbody_to_string(eq.get_raw_body())):
                 eq_type = ALGEBRAIC
                 if eq.get_type() == DIFFERENTIAL:
                     eq_type = DIFFERENTIAL
@@ -1226,10 +1326,40 @@ class Factory:
                 assert(eq_type == ALGEBRAIC or eq_type == DIFFERENTIAL)
                 map_relations[index_relation] = [eq_type, eq.get_src_fct_name()]
 
+        for var, f in self.reader.list_complex_calculated_vars.items():
+            raw_text = transform_rawbody_to_string(f.get_body())
+            found_indexes = self.find_relationhysteresis_indexes(raw_text)
+            for index_relation in found_indexes:
+                if index_relation not in map_relations:
+                    map_relations[index_relation] = [ALGEBRAIC, f.get_name()]
+                elif map_relations[index_relation][0] == DIFFERENTIAL:
+                    # this relation is also read by a calculated variable's own formula, which
+                    # needs a fresh recomputation whenever it changes: upgrade its type to
+                    # ALGEBRAIC (keeping its original owning equation) so a mode change on it
+                    # triggers a full restoration (rotateBuffers + KINSOL resolve) instead of
+                    # being skipped as a "cheap" differential-only mode change
+                    map_relations[index_relation][0] = ALGEBRAIC
+
         # bulding relations objects
         content_to_analyze = transform_rawbody_to_string(self.reader.function_update_relations_raw_func.get_body()).split("else")[0];
         relations_found = re.findall(r'  data->simulationInfo->relations.*?= tmp[0-9]+;', content_to_analyze)
         self.nb_existing_relations = len(relations_found)
+        if len(map_relations) > 0:
+            self.nb_existing_relations = max(self.nb_existing_relations, max(int(idx) for idx in map_relations) + 1)
+        # Some relationhysteresis calls live in equations that are neither part of list_eq_syst
+        # (e.g. equations only computing a $whenCondition helper variable, never solved as part
+        # of the system) nor exposed as a calculated var. They still consume a native relation
+        # index in the OMC-generated code, so we must include them when computing the first free
+        # index, otherwise a synthetic relation we create can collide with one of these.
+        all_native_relation_indexes = set(int(idx) for idx in map_relations)
+        for eq in self.list_all_equations:
+            raw_body = eq.get_raw_body()
+            if not any("relationhysteresis" in line for line in raw_body):
+                continue
+            for index_relation in self.find_relationhysteresis_indexes(transform_rawbody_to_string(raw_body)):
+                all_native_relation_indexes.add(int(index_relation))
+        if len(all_native_relation_indexes) > 0:
+            self.nb_existing_relations = max(self.nb_existing_relations, max(all_native_relation_indexes) + 1)
         content_to_analyze = list(self.zc_filter.get_function_zero_crossings_raw_func())
         gout_assignements = []
         gout_relations = []
@@ -1329,6 +1459,41 @@ class Factory:
                         index_if +=1
                     if "fmax" in line:
                         index_if +=1
+
+            for var, f in self.reader.list_complex_calculated_vars.items():
+                var_name = var.get_name()
+                no_event_nodes = []
+                if var_name in self.reader.var_name_to_mixed_residual_vars_types:
+                    no_event_nodes = self.reader.var_name_to_mixed_residual_vars_types[var_name].get_no_event()
+
+                index_if = 0
+                for line in f.get_body():
+                    if (re.search(r'modelica_[a-z]+ tmp[0-9]+?;', line)):
+                        tmps_definition.append(str(line).replace("  ", ""))
+                    if (re.search(r'tmp[0-9]+ = [a-zA-Z]*.*?\;', line)):
+                        tmps_assignment.append(str(line).replace("  ", ""))
+                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line) and index_if >= len(no_event_nodes):
+                        error_exit("Could not determine whether the branch at index " + str(index_if) + " of calculated variable "
+                            + var_name + " is a noEvent() node (no_event_nodes has " + str(len(no_event_nodes)) + " entries): " + line.strip())
+                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line  and not no_event_nodes[index_if]):
+                        tmps_relation = find_all_temporary_variable_in_line(line)
+                        for tmp in tmps_relation:
+                            tmps_to_add.extend(add_tmp_update_relations(tmp, tmps_assignment, tmps_to_add))
+                        index_relation_to_create = index_additional_relation + self.nb_existing_relations
+                        index_additional_relation += 1
+                        relation_to_create = Relation(index_relation_to_create, ALGEBRAIC)
+                        relation_to_create.set_condition(line)
+                        relation_to_create.add_eq(f.get_name())
+                        relation_to_create.set_body_definition("  data->simulationInfo->relations[" + str(index_relation_to_create) + "] = " + line.split(" = ")[0].replace("tmp", "tmp_cr").replace("  ", "") + ";\n")
+                        self.modes.add_created_relation(relation_to_create)
+                        self.nb_created_relations = index_additional_relation
+                    if "else" in line:
+                        index_if +=1
+                    if "fmin" in line:
+                        index_if +=1
+                    if "fmax" in line:
+                        index_if +=1
+
             self.add_tmps_for_modes(tmps_to_add, tmps_assignment, tmps_definition, True)
 
     ##
@@ -1381,6 +1546,21 @@ class Factory:
                     else:
                         continue
                     self.modes.modes_discretes[var].add_eq(eq.get_src_fct_name())
+
+        for calc_var, f in self.reader.list_complex_calculated_vars.items():
+            raw_text = transform_rawbody_to_string(f.get_body())
+            for var in self.list_name_discrete_vars + self.list_name_integer_vars:
+                if not re.search(r'\b' + re.escape(var) + r'\b', raw_text):
+                    continue
+                boolean = False
+                for var_bool in self.list_vars_bool:
+                    if var_bool.name == var:
+                        boolean = True
+                if (var not in self.modes.modes_discretes):
+                    self.modes.modes_discretes[var] = ModeDiscrete(ALGEBRAIC, boolean)
+                else:
+                    self.modes.modes_discretes[var].set_type(ALGEBRAIC)
+                self.modes.modes_discretes[var].add_eq(f.get_name())
 
         for eq in self.list_int_equations:
             relations_found = re.findall(r'relationhysteresis\(tmp[0-9]+, .*?, .*?, .*?, [0-9]+, .*?\);', transform_rawbody_to_string(eq.get_body()))
@@ -1580,14 +1760,31 @@ class Factory:
         if (len(self.reader.list_delay_defs) > 0):
             self.list_for_callcustomparametersconstructors.append("  // Delays\n")
 
+        calc_var_2_index = {}
+        for index, var in enumerate(self.reader.list_calculated_vars):
+            calc_var_2_index[var.get_name()] = index
+
         for item in self.reader.list_delay_defs:
             test_param_address(item["name"])
             if "delayMaxName" in item:
                 item["delayMax"] = to_param_address(item["delayMaxName"])
-            line_tmp = "  createDelay(" + item["exprId"] + \
-            ", &(data->localData[0]->timeValue)" + \
-            ", &(" + to_param_address(item["name"]) + ")" + \
-            ", " + item["delayMax"] + ");\n"
+            address = to_param_address(item["name"])
+            if address.startswith("SHOULD NOT BE USED - CALCULATED VAR"):
+                calc_index = calc_var_2_index[item["name"]]
+                # A calculated variable has no stable memory address of its own to point a Delay at
+                # (unlike a state variable's slot in data->localData[0]->realVars). Point it at the
+                # calculated variables cache instead, which is stable for the model's lifetime;
+                # Delay only stores this pointer at construction and dereferences it later (once the
+                # cache has actually been populated), so no eager evaluation is needed here.
+                line_tmp = "  createDelay(" + item["exprId"] + \
+                ", &(data->localData[0]->timeValue)" + \
+                ", getCalculatedVarAddress((this)->getModelManager(), " + str(calc_index) + ")" + \
+                ", " + item["delayMax"] + ");\n"
+            else:
+                line_tmp = "  createDelay(" + item["exprId"] + \
+                ", &(data->localData[0]->timeValue)" + \
+                ", &(" + address + ")" + \
+                ", " + item["delayMax"] + ");\n"
             self.list_for_callcustomparametersconstructors.append(line_tmp)
 
         return self.list_for_callcustomparametersconstructors
@@ -1628,12 +1825,24 @@ class Factory:
     # @return
     def dump_eq(self, eq):
         map_eq_reinit_continuous = self.get_map_eq_reinit_continuous()
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        index = 0
+        calc_var_2_index = {}
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
         var_name = eq.get_evaluated_var()
         var_name_without_der = var_name [4 : -1] if 'der(' == var_name [ : 4] else var_name
         if var_name not in self.reader.fictive_continuous_vars_der:
             standard_eq_body = []
+            eq_body = []
             standard_eq_body.append (self.ptrn_f_name %(eq.get_src_fct_name()))
-            eq_body = (eq.get_body_for_setf())
+            for line in eq.get_body_for_setf():
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                eq_body.append(line)
 
             no_event_nodes = []
             if var_name in self.reader.var_name_to_mixed_residual_vars_types:
@@ -1713,6 +1922,8 @@ class Factory:
     # @return
     def dump_warnings_in_checkdatacoherence(self):
         for warn in self.list_warnings:
+            if any("solve_nonlinear_system(" in line for line in warn.get_body_for_setf()):
+                continue
             if warn.get_is_parameter_warning():
                 self.list_for_parameters_warnings.append("{\n")
                 self.list_for_parameters_warnings.extend(warn.get_body_for_setf())
@@ -1733,7 +1944,14 @@ class Factory:
     def dump_external_calls_in_setf(self):
         if len(self.list_call_for_setf) > 0:
             self.list_for_setf.append("  // -------------- call functions ----------\n")
-            self.list_for_setf.extend(self.filter_external_function_call())
+            # the inputs of the call may be calculated variables (e.g. a record built from them)
+            ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+            calc_var_2_index = {var.get_name(): index for index, var in enumerate(self.reader.list_calculated_vars)}
+            for line in self.filter_external_function_call():
+                for name in ptrn_calc_var.findall(line):
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                self.list_for_setf.append(line)
 
 
             algebraic_eq = []
@@ -1808,11 +2026,320 @@ class Factory:
         return line
 
     ##
+    # Associate the comparisons of the equations and calculated variables with the relations created for them
+    # @param self : object pointer
+    # @return (operator, first canonical operand, second canonical operand) -> relation index, None if it is ambiguous
+    def get_relation_index_by_comparison(self):
+        index_by_comparison = {}
+        for fct_name, comparisons in self.reader.comparisons_dae.items():
+            index_relations = self.modes.find_index_relation(fct_name)
+            # some comparisons have no relation (noEvent): the association by position would be wrong
+            if len(index_relations) != len(comparisons):
+                continue
+            for comparison, index_relation in zip(comparisons, index_relations):
+                if None in comparison:
+                    continue
+                index_by_comparison[comparison] = None if comparison in index_by_comparison else index_relation
+        return index_by_comparison
+
+    ##
     # returns the lines that constitues the body of setF
     # @param self : object pointer
     # @return list of lines
     def get_list_for_setf(self):
         return self.list_for_setf
+
+    ##
+    # Prepares the lines that compute, once per evalJacobianColumn call, every jacobian->tmpVars[]
+    # entry from the *_12jac.c file. These are intermediate derivatives (not tied to any
+    # DAE equation) that other jacobian bodies read by index, so they must be refreshed
+    # for the current seed vector before any equation block runs.
+    # @param self : object pointer
+    # @return list of lines
+    def get_body_for_shared_tmp_vars(self):
+        text_to_return = []
+        ptrn_tmp_assign = re.compile(r'[\( ]*jacobian->tmpVars\[(?P<tmpIdx>[0-9]+)\][ \)]*/\*\s*(?P<varName>[ \w\$\.()\[\],]*?)(?:\.\$pDERA\.dummyVarA)?(?P<arrayIdx>\[[0-9]+\])? JACOBIAN_TMP_VAR\s*\*/[\) ]*=')
+        var_name_to_src_fct_name = {}
+        for eq in self.get_list_eq_syst():
+            var_name_to_src_fct_name[eq.get_evaluated_var()] = eq.get_src_fct_name()
+        for calc_var, f_calc in self.reader.list_complex_calculated_vars.items():
+            var_name_to_src_fct_name[calc_var.get_name()] = f_calc.get_name()
+        ptrn_comparison_line = re.compile(r'\s*tmp[0-9]+ = (?:Less|Greater)(?:Eq)?\(')
+        relation_index_by_comparison = self.get_relation_index_by_comparison()
+        for f in self.reader.list_func_12jac_c:
+            body = f.get_body()
+            assign_match = None
+            for line in body:
+                match = re.match(ptrn_tmp_assign, line)
+                if match is not None and "$pDER" in match.group('varName'):
+                    match = None
+                if match is not None:
+                    assign_match = match
+                    break
+            if assign_match is None:
+                continue
+            var_name = assign_match.group('varName') + (assign_match.group('arrayIdx') or '')
+
+            with_throw = any("throwStreamPrint" in line for line in body)
+            cleaned_lines = []
+            for line in body:
+                if has_omc_trace(line) or has_omc_equation_indexes(line) or ("infoStreamPrint" in line) \
+                       or ("data->simulationInfo->needToIterate = 1") in line:
+                    continue
+                if "omc_assert_warning" in line and with_throw:
+                    continue
+                line = throw_stream_indexes(line)
+                if THREAD_DATA_OMC_PARAM in line:
+                    line = line.replace(THREAD_DATA_OMC_PARAM, "")
+                line = sub_division_sim(line)
+                line = replace_var_names(line)
+                line = rewrite_tmp_operand_refs(line)
+                line = replace_relationhysteresis(line)
+                if ("TRACE_PUSH" in line) or ("TRACE_POP" in line) \
+                        or ("const int equationIndexes[2]" in line) \
+                        or "const int baseClockIndex" in line \
+                        or "const int subClockIndex" in line:
+                    continue
+                cleaned_lines.append(line.rstrip("\n") + "\n")
+
+            # The jacobian's branch layout doesn't line up 1:1 with the value equation's, so
+            # no_event is not re-checked here; relations already reflect it (see build_relations).
+            if self.create_additional_relations():
+                index_relations = []
+                if var_name in var_name_to_src_fct_name:
+                    index_relations = self.modes.find_index_relation(var_name_to_src_fct_name[var_name])
+                if len(index_relations) > 0:
+                    index_relation = 0
+                    for i, line in enumerate(cleaned_lines):
+                        if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line):
+                            if index_relation < len(index_relations):
+                                cleaned_lines[i] = self.transform_in_relation(line, index_relations[index_relation])
+                                index_relation += 1
+                else:
+                    # OpenModelica merges the derivatives of variables that only differ by a constant or a sign: the
+                    # condition of a variable may be in the derivative of another one, which has no relation. The
+                    # relation is then found with the compared operands.
+                    comparisons = self.reader.comparisons_jac.get(f.get_name(), [])
+                    comparison_lines = [i for i, line in enumerate(cleaned_lines) if ptrn_comparison_line.match(line) is not None]
+                    if len(comparisons) == len(comparison_lines):
+                        for i, comparison in zip(comparison_lines, comparisons):
+                            if relation_index_by_comparison.get(comparison) is not None:
+                                cleaned_lines[i] = self.transform_in_relation(cleaned_lines[i], relation_index_by_comparison[comparison])
+
+            text_to_return.append("  {\n")
+            text_to_return.extend([ "  " + line for line in cleaned_lines ])
+            text_to_return.append("  }\n")
+            self.list_shared_jacobian_blocks.append(cleaned_lines)
+        return text_to_return
+
+    ##
+    # prepare the symbolic jacobian of each equation, one block "if (fIndex == k) { ... return e; }" per equation
+    # after the shared tmpVars: intermediate text transformed by prepare_for_evaljacobiancolumn
+    # @param self : object pointer
+    # @return
+    def prepare_for_evaljt(self):
+        if len(self.get_list_eq_syst()) == 0:
+            return
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        index = 0
+        calc_var_2_index = {}
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
+        self.list_for_evaljt.append("  jacobian->dae_cj = cj;\n\n")
+        self.list_for_evaljt.append("  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);\n")
+        self.list_for_evaljt.append("  jacobian->seedVars[varIndex] = 1.;\n\n")
+        # The calculated variables are read from the cache filled by the residual evaluation: evalCalculatedVarI
+        # recomputes all its calculated dependencies recursively without cache, which explodes on deep chains
+        for line in self.get_body_for_shared_tmp_vars():
+            match = ptrn_calc_var.findall(line)
+            for name in match:
+                line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                        "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+            self.list_for_evaljt.append(line)
+        self.list_for_evaljt.append("\n")
+        for eq in self.get_list_eq_syst():
+            standard_eq_body = []
+            standard_eq_body.append (self.ptrn_f_name %(eq.get_src_fct_name()))
+            eq_body = []
+            for line in eq.get_body_for_jacobian():
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+                eq_body.append(line)
+            # This per-equation jacobian body re-evaluates its branch conditions from a raw
+            # Greater/Less call instead of reusing the persisted/hysteresis-aware relation used
+            # by the value equation (setF/evalFAdept). At an exact tie between the two compared
+            # operands, the raw comparison and the cached relation can disagree on which branch
+            # is active, so the derivative and the adept reference pick different branches. Same
+            # substitution as get_body_for_shared_tmp_vars, so both stay consistent.
+            if self.create_additional_relations():
+                index_relation = 0
+                index_relations = self.modes.find_index_relation(eq.get_src_fct_name())
+                for i, line in enumerate(eq_body):
+                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line):
+                        if index_relation < len(index_relations):
+                            eq_body[i] = self.transform_in_relation(line, index_relations[index_relation])
+                            index_relation += 1
+            standard_eq_body.extend(eq_body)
+            self.list_for_evaljt.append("  {\n")
+            self.list_for_evaljt.extend(standard_eq_body)
+            self.list_for_evaljt.append("  }")
+            self.list_for_evaljt.append("\n\n")
+
+        convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], self.list_for_evaljt)
+
+        # remove atan3, replace pow by pow_dynawo
+        for index, line in enumerate(self.list_for_evaljt):
+            if "omc_Modelica_Math_atan3" in line:
+                line = transform_atan3_operator(line)
+            if "pow(" in line:
+                line = replace_pow(line)
+            line = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
+            line = cast_double_backed_index_for_array_subscript(line)
+            self.list_for_evaljt [index] = line
+
+    ##
+    # Prepare the bodies of evalJacobianColumn and getJacobianStructure from the text prepared by prepare_for_evaljt:
+    # - evalJacobianColumn computes all the equations for one variable, the shared tmpVars once:
+    #   "if (fIndex == k) { ... return e; }" becomes "{ ... dF[k] = e; }"
+    # - the structure is read in the very code that is evaluated: an equation depends on the seeds it reads, directly
+    #   or through the shared tmpVars, whatever the branch (a condition on a parameter, a mode or a relation). The
+    #   pattern computed by OpenModelica can not be used: it only keeps the branch of the parameter values at the
+    #   compilation.
+    # @param self : object pointer
+    # @return
+    def prepare_for_evaljacobiancolumn(self):
+        ptrn_eq_start = re.compile(r'^\s*if \(fIndex == (?P<index>[0-9]+)\) \{\s*$')
+        ptrn_return = re.compile(r'^(?P<indent>\s*)return\s+(?P<expr>.*);\s*$')
+        ptrn_tmp = re.compile(r'tmpVars\[(?P<index>[0-9]+)\]')
+        ptrn_tmp_assigned = re.compile(r'tmpVars\[(?P<index>[0-9]+)\]\s*/\*[^*]*\*/\s*\)?\s*=(?!=)|&jacobian->tmpVars\[(?P<index_output>[0-9]+)\]')
+        ptrn_seed = re.compile(r'seedVars\[(?P<index>[0-9]+)?')
+
+        # seeds read by a text, None if one of them has an index that is not a literal (all the variables then)
+        def get_seeds(text):
+            seeds = set()
+            for match in ptrn_seed.finditer(text):
+                if match.group('index') is None:
+                    return None
+                seeds.add(int(match.group('index')))
+            return seeds
+
+        # a shared tmpVars depends on everything its block reads
+        tmp_dependencies = {}
+        for block in self.list_shared_jacobian_blocks:
+            text = "".join(block)
+            assigned = set()
+            for match in ptrn_tmp_assigned.finditer(text):
+                assigned.add(match.group('index') or match.group('index_output'))
+            reads = set(match.group('index') for match in ptrn_tmp.finditer(text)) - assigned
+            for tmp in assigned:
+                tmp_dependencies[tmp] = (get_seeds(text), reads)
+
+        resolved = {}
+        def get_tmp_seeds(tmp, visiting):
+            if tmp in resolved:
+                return resolved[tmp]
+            if tmp in visiting or tmp not in tmp_dependencies:
+                return set()
+            visiting.add(tmp)
+            seeds, reads = tmp_dependencies[tmp]
+            if seeds is not None:
+                seeds = set(seeds)
+                for read in reads:
+                    read_seeds = get_tmp_seeds(read, visiting)
+                    if read_seeds is None:
+                        seeds = None
+                        break
+                    seeds |= read_seeds
+            visiting.discard(tmp)
+            resolved[tmp] = seeds
+            return seeds
+
+        # an equation block prepared by prepare_for_evaljt: "  {", name, "if (fIndex == k) {", ..., "  }" (closing the if), "  }"
+        structure = {}
+        eq_index = None
+        eq_lines = []
+        nb_returns = 0
+        for line in self.list_for_evaljt:
+            if eq_index is None:
+                match = ptrn_eq_start.match(line)
+                if match is not None:
+                    eq_index = int(match.group('index'))
+                    eq_lines = []
+                    nb_returns = 0
+                    self.list_for_evaljacobiancolumn.append("  {\n")
+                    continue
+                self.list_for_evaljacobiancolumn.append(line)
+                continue
+            if line == "  }":
+                if nb_returns != 1:
+                    error_exit("    Error: the symbolic jacobian of the equation " + str(eq_index) + " has " + str(nb_returns) \
+                        + " return instead of one: evalJacobianColumn can not be generated.")
+                text = "".join(eq_lines)
+                seeds = get_seeds(text)
+                if seeds is not None:
+                    for tmp in set(match.group('index') for match in ptrn_tmp.finditer(text)):
+                        tmp_seeds = get_tmp_seeds(tmp, set())
+                        if tmp_seeds is None:
+                            seeds = None
+                            break
+                        seeds |= tmp_seeds
+                structure[eq_index] = seeds
+                eq_index = None
+                self.list_for_evaljacobiancolumn.append(line)
+                continue
+            match = ptrn_return.match(line)
+            if match is not None:
+                nb_returns += 1
+                line = match.group('indent') + "dF[" + str(eq_index) + "] = " + match.group('expr') + ";\n"
+            eq_lines.append(line)
+            self.list_for_evaljacobiancolumn.append(line)
+        if eq_index is not None:
+            error_exit("    Error: the symbolic jacobian of the equation " + str(eq_index) + " is not closed.")
+
+        # derivatives that are read but never computed: OpenModelica gives no equation for the derivative of a discrete,
+        # integer or boolean variable, which is 0. They are written explicitly, instead of relying on the zeros of
+        # the allocation of jacobian->tmpVars.
+        text = "".join(self.list_for_evaljacobiancolumn)
+        assigned = set(match.group('index') or match.group('index_output') for match in ptrn_tmp_assigned.finditer(text))
+        ptrn_tmp_read = re.compile(r'tmpVars\[(?P<index>[0-9]+)\] /\* (?P<name>\S+?)(?:\.\$pDERA\.dummyVarA)?(?P<array>\[[0-9,]+\])? JACOBIAN_TMP_VAR \*/')
+        zeros = {}
+        for match in ptrn_tmp_read.finditer(text):
+            if match.group('index') not in assigned:
+                zeros[int(match.group('index'))] = match.group('name') + (match.group('array') or '')
+        lines_for_zeros = []
+        for index in sorted(zeros):
+            name = zeros[index]
+            var = self.reader.find_variable_from_name(name)
+            if var is None or not (is_discrete_real_var(var) or is_integer_var(var) or is_bool_var(var)):
+                print_warning("The symbolic derivative of " + name + " is read but never computed: it is taken as 0.")
+            lines_for_zeros.append("  jacobian->tmpVars[" + str(index) + "] = 0.;  // derivative of " + name + "\n")
+        self.list_for_evaljacobiancolumn = lines_for_zeros + self.list_for_evaljacobiancolumn
+
+        self.list_for_getjacobianstructure.append("  variablesByEquation.assign(" + str(self.nb_eq_dyn) + ", std::vector<int>());\n")
+        for eq_index in sorted(structure):
+            seeds = structure[eq_index]
+            if seeds is None:
+                self.list_for_getjacobianstructure.append("  for (int j = 0; j < data->nbVars; ++j)  // index that is not a literal\n")
+                self.list_for_getjacobianstructure.append("    variablesByEquation[" + str(eq_index) + "].push_back(j);\n")
+            elif len(seeds) > 0:
+                self.list_for_getjacobianstructure.append("  variablesByEquation[" + str(eq_index) + "] = {" + ", ".join(str(seed) for seed in sorted(seeds)) + "};\n")
+
+    ##
+    # returns the lines that constitues the body of evalJacobianColumn
+    # @param self : object pointer
+    # @return list of lines
+    def get_list_for_evaljacobiancolumn(self):
+        return self.list_for_evaljacobiancolumn
+
+    ##
+    # returns the lines that constitues the body of getJacobianStructure
+    # @param self : object pointer
+    # @return list of lines
+    def get_list_for_getjacobianstructure(self):
+        return self.list_for_getjacobianstructure
 
     ##
     # returns the lines that constitues the body of setFquations
@@ -1885,10 +2412,23 @@ class Factory:
     # prepare the lines for the evalMode body
     # @param self : object pointer
     def prepare_for_evalmode(self):
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        index = 0
+        calc_var_2_index = {}
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
         self.list_for_evalmode.extend("  modeChangeType_t modeChangeType = NO_MODE;\n \n")
+        body = []
+        for line in self.modes.get_body_for_evalmode():
+            match = ptrn_calc_var.findall(line)
+            for name in match:
+                line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                        "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+            body.append(line)
 
         ## adding first the modes related to relations
-        self.list_for_evalmode.extend(self.modes.get_body_for_evalmode())
+        self.list_for_evalmode.extend(body)
 
         if (self.keep_continous_modelica_reinit()):
             for var_name, eq_list in self.get_map_eq_reinit_continuous().iteritems():
@@ -1942,20 +2482,47 @@ class Factory:
     # @return
     def prepare_for_setz(self):
         ptrn_name="\n  // -------------------- %s ---------------------\n"
+        index = 0
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        calc_var_2_index = {}
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
         for r_obj in self.list_root_objects:
             if r_obj.get_num_dyn() == -1 or not r_obj.get_duplicated_in_zero_crossing():
                 continue
             self.list_for_setz.append(ptrn_name %(r_obj.get_when_var_name()))
-            self.list_for_setz.extend(r_obj.get_body_for_num_relation())
+            body = []
+            for line in r_obj.get_body_for_num_relation():
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+                body.append(line)
+            self.list_for_setz.extend(body)
             self.list_for_setz.append(" \n")
 
         for z_equation in self.list_z_equations:
             self.list_for_setz.append(ptrn_name %(z_equation.get_name()))
-            self.list_for_setz.extend(z_equation.get_body())
+            body = []
+            for line in z_equation.get_body():
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+                body.append(line)
+            self.list_for_setz.extend(body)
 
         for int_equation in self.list_int_equations:
             self.list_for_setz.append(ptrn_name %(int_equation.get_name()))
-            self.list_for_setz.extend(int_equation.get_body())
+            body = []
+            for line in int_equation.get_body():
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
+                body.append(line)
+            self.list_for_setz.extend(body)
 
         if len(self.list_call_for_setz) > 0:
             self.list_for_setz.append("\n\n  // -------------- call functions ----------\n")
@@ -1965,6 +2532,10 @@ class Factory:
                 line = replace_var_names(line)
                 line = reference_constraint_var(line)
                 line = replace_relationhysteresis(line)
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
                 if "MMC_DEFSTRINGLIT" in line:
                     line = line.replace("static const MMC_DEFSTRINGLIT(","")
                     line = line.replace(");","")
@@ -2063,25 +2634,26 @@ class Factory:
 
         # print all gout at the end of the function
         nb_zero_crossing = 0;
-        double_equality_prtn = re.compile(r'\(\(data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\) == \(data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\)\)')
-        double_equality_parameter_prtn = re.compile(r'\(\(data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\) == \(data->simulationInfo->realParameter\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/\)\)')
+        double_equality_term_prtn = (
+            r'data->localData\[0\]->realVars\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+            r'|data->simulationInfo->realParameter\[[0-9]+\][ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+            r'|getCalculatedVar\(\(this\)->getModelManager\(\), [0-9]+\)[ ]+\/\*[ \w\$\.()\[\],]*\*\/'
+        )
+        double_equality_prtn = re.compile(
+            r'\(\((?:' + double_equality_term_prtn + r')\) == \((?:' + double_equality_term_prtn + r')\)\)')
         for line in filtered_func:
             if "gout" in line:
                 if "tmp" in line:
                     line = line.replace("tmp", "tmp_zc")
                 line = line.replace("1 : -1;", "ROOT_UP : ROOT_DOWN;")
+                match = ptrn_calc_var.findall(line)
+                for name in match:
+                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
                 found = re.search(double_equality_prtn, line)
                 if found is not None:
                     test = "DYN::doubleEquals" + found.group(0).replace (" == ", ",")
                     line = line.replace(found.group(0), test)
-                found = re.search(double_equality_parameter_prtn, line)
-                if found is not None:
-                    test = "DYN::doubleEquals" + found.group(0).replace (" == ", ",")
-                    line = line.replace(found.group(0), test)
-                match = ptrn_calc_var.findall(line)
-                for name in match:
-                    line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
                 self.list_for_setg.append(line)
                 nb_zero_crossing +=1
 
@@ -2105,7 +2677,7 @@ class Factory:
             match = ptrn_calc_var.findall(self.list_for_setg[index])
             for name in match:
                  self.list_for_setg[index] = self.list_for_setg[index].replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                            "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                                            "getCalculatedVar((this)->getModelManager(), " + str(calc_var_2_index[name]) + ") /* " + name)
             index+=1
 
     ##
@@ -2333,6 +2905,8 @@ class Factory:
         # Filling the body of setupDataStruc in the generated file
         self.list_for_setupdatastruc = self.list_for_setupdatastruc + filtered_func + ["\n"]
 
+        self.list_for_setupdatastruc.append("  jacobian = (SYMBOLICJACOBIAN *)calloc(1,sizeof(SYMBOLICJACOBIAN));\n\n");
+
     ##
     # returns the lines that constitues the body of setupDataStruc
     # @param self : object pointer
@@ -2347,7 +2921,6 @@ class Factory:
     # @return
     def prepare_for_evalfadept_external_call(self, used_functions):
         functions_to_dump = []
-        functions_dumped = []
         functions_to_dump.extend(used_functions)
         list_omc_functions = self.reader.list_omc_functions
         defines = self.reader.list_functions_define
@@ -2371,8 +2944,8 @@ class Factory:
             func = functions_to_dump[0]
             functions_to_dump.remove(func)
             if not is_adept_func(func, self.list_adept_structs) or func.get_name() == "derDelayImpl": continue
-            if func in functions_dumped: continue
-            functions_dumped.append(func)
+            if func in self.adept_external_calls_done: continue
+            self.adept_external_calls_done.append(func)
             func_body = []
             func_body.append("// " + func.get_name()+"\n")
             if func.get_return_type() == "modelica_real":
@@ -2387,7 +2960,7 @@ class Factory:
             else:
                 func_header = func.get_return_type() + ADEPT_SUFFIX + get_adept_function_name(func) + "("
                 return_type = func.get_return_type()
-                if not return_type.startswith("Complex"):
+                if not return_type.startswith("Complex") and return_type not in GLOBAL_ADEPT_COMPLEX_TYPES:
                     return_type = MODEL_NAME_NAMESPACE + func.get_return_type()
                 func_header_cpp = return_type + ADEPT_SUFFIX + get_adept_function_name(func) + "("
             for param in func.get_params():
@@ -2430,7 +3003,7 @@ class Factory:
                     if func.get_name() + "(" in line or func.get_name() + " (" in line:
                         line = line.replace(func.get_name() + "(", get_adept_function_name(func) + "(")
                         line = line.replace(func.get_name() + " (", get_adept_function_name(func) + "(")
-                        if func not in functions_dumped:
+                        if func not in self.adept_external_calls_done:
                             functions_to_dump.append(func)
                 for symbolic_func in define_methods:
                     if symbolic_func + "(" in line or symbolic_func + " (" in line:
@@ -2438,7 +3011,7 @@ class Factory:
                         line = line.replace(symbolic_func + " (", symbolic_func + "_adept(")
                         func = [f for f in list_omc_functions if define_methods[symbolic_func] in f.get_name()]
                         assert(len(func) <= 1)
-                        if len(func) > 0 and func[0] not in functions_dumped:
+                        if len(func) > 0 and func[0] not in self.adept_external_calls_done:
                             functions_to_dump.append(func[0])
                 func_body.append(line)
             func_body.append("\n\n")
@@ -2508,14 +3081,18 @@ class Factory:
                 call_line = ""
                 func_call_line = line_split_by_equal[0]
             # Split this line at each function call ('(') and parameter (',')
-            line_split_by_parenthesis = re.split(r'(\()', func_call_line)
-            line_split_by_comma = []
-            for l in line_split_by_parenthesis:
-                line_split_by_comma.extend(l.split(','))
+            # the commas are dropped by the split, so remember which tokens start a new parameter
             line_split = []
-            for l in line_split_by_comma:
-                line_split.extend(re.split('(\))', l))
-            line_split = [i for i in line_split if i and len(i.strip()) > 0]
+            after_comma = []
+            pending_comma = False
+            for part in re.split(r'(\()', func_call_line):
+                for k, sub_part in enumerate(part.split(',')):
+                    pending_comma = pending_comma or k > 0
+                    for token in re.split(r'(\))', sub_part):
+                        if token and len(token.strip()) > 0:
+                            line_split.append(token)
+                            after_comma.append(pending_comma)
+                            pending_comma = False
 
             # stack (FILO) containing the function called sorted by call stack
             stack_func_called = []
@@ -2530,8 +3107,9 @@ class Factory:
             while idx < len(line_split):
                 l = line_split[idx]
 
-                # handle (data->... /* .. */)
-                if l =='(' and idx < len(line_split) - 1 and line_split[idx + 1].startswith("data"):
+                # handle (data->... /* .. */) and (SHOULD NOT BE USED - CALCULATED VAR /* .. */)
+                if l =='(' and idx < len(line_split) - 1 and \
+                   (line_split[idx + 1].startswith("data") or line_split[idx + 1].startswith("SHOULD NOT BE USED")):
                     idx+=1
                     l+=line_split[idx].strip()
                     idx+=1
@@ -2654,6 +3232,23 @@ class Factory:
                     if len(stack_param_idx_func_called) > 0:
                         stack_param_idx_func_called[len(stack_param_idx_func_called) - 1]+=1
 
+                    # a parameter may be an expression spanning several tokens, e.g. (x) + 2.0 or -(x):
+                    # gather the tokens up to the next comma or to the parenthesis closing the call
+                    # (unless a function is called inside, which keeps the token by token treatment)
+                    depth = 0
+                    while idx < len(line_split) - 1:
+                        next_token = line_split[idx + 1]
+                        if depth == 0 and (after_comma[idx + 1] or next_token == ')'):
+                            break
+                        if any(func_name in next_token for func_name in called_func):
+                            break
+                        if next_token == '(':
+                            depth += 1
+                        elif next_token == ')':
+                            depth -= 1
+                        idx += 1
+                        l += next_token if next_token in ('(', ')') or l.endswith('(') else " " + next_token.strip()
+
                     # if this function is either:
                     # - has no equivalent adept function
                     # - called as a parameter of a non adept function
@@ -2661,13 +3256,30 @@ class Factory:
                     if (not is_adept_func(func, self.list_adept_structs) or not main_func_is_adept) \
                     and param.get_is_input() and param.get_type() == "modelica_real":
                         match_global = ptrn_vars.findall(l) # Is this a word that matches the regex?
+                        ptrn_name_with_tag = re.compile(r'\/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+                        ptrn_name_no_tag = re.compile(r'\/\* (?P<varName>[\w\$\.()\[\],]*) \*\/')
                         for name in match_global:
-                            match = ptrn_real_der_var.search(l)
-                            if match is not None:
-                                l = l.replace(name, "xd[" + match.group('varId')+"].value()")
-                            match = ptrn_real_var.search(l)
-                            if match is not None:
-                                l = l.replace(name, "x[" + match.group('varId')+"].value()")
+                            name_match = ptrn_name_with_tag.search(name)
+                            if name_match is None:
+                                name_match = ptrn_name_no_tag.search(name)
+                            resolved_address = to_param_address(name_match.group('varName')) if name_match is not None else None
+                            resolved_der = re.match(r'data->localData\[[0-9]+\]->derivativesVars\[(?P<varId>[0-9]+)\]', resolved_address) if resolved_address is not None else None
+                            resolved_real = re.match(r'data->localData\[[0-9]+\]->realVars\[(?P<varId>[0-9]+)\]', resolved_address) if resolved_address is not None else None
+                            if resolved_der is not None:
+                                l = l.replace(name, "xd[" + resolved_der.group('varId')+"].value()")
+                            elif resolved_real is not None:
+                                l = l.replace(name, "x[" + resolved_real.group('varId')+"].value()")
+                            elif resolved_address is not None and resolved_address.startswith("SHOULD NOT BE USED - CALCULATED VAR"):
+                                l = l.replace(name, resolved_address + " /* " + name_match.group('varName') + " variable */")
+                            elif resolved_address is not None:
+                                l = l.replace(name, resolved_address)
+                            else:
+                                match = ptrn_real_der_var.search(l)
+                                if match is not None:
+                                    l = l.replace(name, "xd[" + match.group('varId')+"].value()")
+                                match = ptrn_real_var.search(l)
+                                if match is not None:
+                                    l = l.replace(name, "x[" + match.group('varId')+"].value()")
                     call_line += l
                     add_comma = True
                     if curr_param_idx == len(func.get_params()) - 1 \
@@ -2704,12 +3316,45 @@ class Factory:
         return line_tmp
 
     ##
+    # Replace the calculated variables read in a line of evalFAdept by an adept evaluation:
+    # the system variables they depend on are gathered from x/xd and evalCalculatedVarIAdept is called on them
+    # @param self : object pointer
+    # @param line : line to transform
+    # @param ptrn_calc_var : regular expression matching the calculated variable markers
+    # @param calc_var_2_index : calculated variable name -> calculated variable index
+    # @return the transformed line
+    def replace_calc_vars_by_adept_call(self, line, ptrn_calc_var, calc_var_2_index):
+        for name in ptrn_calc_var.findall(line):
+            calc_var_index = str(calc_var_2_index[name])
+            calc_var_adept_call = "\n".join([
+                "[&]() {",
+                "  std::vector<int> calcVarIndexes;",
+                "  getIndexesOfVariablesUsedForCalculatedVarI(" + calc_var_index + ", calcVarIndexes);",
+                "  std::vector<adept::adouble> calcVarX(calcVarIndexes.size());",
+                "  std::vector<adept::adouble> calcVarXP(calcVarIndexes.size());",
+                "  for (size_t k = 0; k < calcVarIndexes.size(); ++k) {",
+                "    calcVarX[k] = x[calcVarIndexes[k]];",
+                "    calcVarXP[k] = xd[calcVarIndexes[k]];",
+                "  }",
+                "  return evalCalculatedVarIAdept(" + calc_var_index + ", 0, calcVarX, calcVarXP); /* " + name + " */",
+                "}()"])
+            line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                    calc_var_adept_call + " /* " + name)
+        return line
+
+    ##
     # prepare the lines that constitues the body of evalFAdept
     # @param self : object pointer
     # @return
     def prepare_for_evalfadept(self):
         # In comment, we give the correspondence name var -> expression in vectors x, xd or rpar
         list_omc_functions = self.reader.list_omc_functions
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        index = 0
+        calc_var_2_index = {}
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
         defines = self.reader.list_functions_define
         ptrn_define = re.compile(r'[ ]*#define (?P<symbolic>.*)\(.*\)[ ]+(?P<method>.*)\(.*\)')
         ptrn_define_with_cast = re.compile(r'[ ]*#define (?P<symbolic>.*)\(.*\)[ ]+\(\*\(.*\*\)\((?P<method>.*)\(.*\)\)\)')
@@ -2813,7 +3458,21 @@ class Factory:
                         if (symbolic_func + "(" in line or symbolic_func + " (" in line):
                             if not is_adept_func(func, self.list_adept_structs) : continue
                             used_functions.append(func)
+                    line = replace_combi_table_jacobian_adept(line)
                     line = self.replace_adept_functions_in_line(line, adept_tmp)
+
+                    if self.create_additional_relations() and (("Greater" in line or "Less" in line) and "relationhysteresis" not in line and not no_event_nodes[index_if]):
+                        index_relations = self.modes.find_index_relation(eq.get_src_fct_name())
+                        assert(len(index_relations) > 0 and index_relation < len(index_relations))
+                        line = self.transform_in_relation(line, index_relations[index_relation])
+                        index_relation+=1
+
+                    # Remap the relation indexes while each relationhysteresis call still fits on one line:
+                    # the calculated-variable lambda inserted below spans several lines, and the final
+                    # replace_relation_indexes pass cannot parse a call broken across lines any more.
+                    line = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
+
+                    line = self.replace_calc_vars_by_adept_call(line, ptrn_calc_var, calc_var_2_index)
 
                     ptrn_complex_tmp = re.compile(r'\s*(?P<type>.*)\s* tmp[0-9]+;')
                     match = ptrn_complex_tmp.search(line)
@@ -2824,11 +3483,6 @@ class Factory:
                             if tmp in line:
                                 line = line.replace(match.group('type'), match.group('type')+"_adept")
 
-                    if self.create_additional_relations() and (("Greater" in line or "Less" in line) and "relationhysteresis" not in line and not no_event_nodes[index_if]):
-                        index_relations = self.modes.find_index_relation(eq.get_src_fct_name())
-                        assert(len(index_relations) > 0 and index_relation < len(index_relations))
-                        line = self.transform_in_relation(line, index_relations[index_relation])
-                        index_relation+=1
                     if "else" in line:
                         index_if +=1
                     if "fmin" in line:
@@ -2930,6 +3584,7 @@ class Factory:
                     if (symbolic_func + "(" in line or symbolic_func + " (" in line):
                         if not is_adept_func(func, self.list_adept_structs) : continue
                         used_functions.append(func)
+                line = replace_combi_table_jacobian_adept(line)
                 line = self.replace_adept_functions_in_line(line, adept_tmp)
                 if "double external_call_" in line:
                     line = line.replace("double external_call_","adept::adouble external_call_")
@@ -2937,6 +3592,8 @@ class Factory:
                     line = line.replace(type + " ",type+ADEPT_SUFFIX)
                 line = line.replace("f[","res[")
                 line = transform_line_adept(line)
+                # the inputs of the call may be calculated variables (e.g. a record built from them)
+                line = self.replace_calc_vars_by_adept_call(line, ptrn_calc_var, calc_var_2_index)
                 transposed_function_call_body.append(line)
 
             self.list_for_evalfadept.extend(transposed_function_call_body)
@@ -3033,6 +3690,7 @@ class Factory:
     # @param self : object pointer
     # @return
     def prepare_for_externalcalls_header(self):
+        self.list_for_externalcalls_header.append("#pragma GCC diagnostic ignored \"-Wunused-parameter\"\n")
         tmp_list = self.reader.list_internal_functions
         for func in self.erase_func:
             for line in self.reader.list_internal_functions:
@@ -3055,6 +3713,7 @@ class Factory:
         ptrn_struct_end = re.compile(r'\s*}\s*(?P<name>.*)\s*;')
         ptrn_typedef = re.compile(r'\s*typedef (?P<name1>.*) (?P<name2>.*);')
         adept_reading_struct = False
+        adept_struct_start = 0
         for line in tmp_list:
             if 'threadData_t *threadData,' in line:
                 line = line.replace("threadData_t *threadData,","")
@@ -3063,15 +3722,15 @@ class Factory:
             if "Modelica_ComplexBlocks_Interfaces_Complex" in line or "Complex_" in line:
                 line = line.replace(");",") const;")
             self.list_for_externalcalls_header.append(line)
-            if "} Complex;" in line:
-                 self.list_for_evalfadept_external_call_headers.pop()
-                 self.list_for_evalfadept_external_call_headers.pop()
-                 self.list_for_evalfadept_external_call_headers.pop()
-                 self.list_adept_structs.append('Complex')
-                 adept_reading_struct = False
-                 continue
+            match_end = ptrn_struct_end.search(line)
+            if adept_reading_struct and match_end is not None and match_end.group('name').strip() in GLOBAL_ADEPT_COMPLEX_TYPES:
+                del self.list_for_evalfadept_external_call_headers[adept_struct_start:]
+                self.list_adept_structs.append(match_end.group('name').strip())
+                adept_reading_struct = False
+                continue
             match = ptrn_struct.search(line)
             if match is not None:
+                adept_struct_start = len(self.list_for_evalfadept_external_call_headers)
                 self.list_for_evalfadept_external_call_headers.append(line)
                 adept_reading_struct = True
             elif adept_reading_struct:
@@ -3094,7 +3753,7 @@ class Factory:
                     base_name =  match_typedef.group('name1')
                     new_name = match_typedef.group('name2')
                     if base_name in self.list_adept_structs:
-                        if "typedef Complex" not in line:
+                        if "typedef Complex" not in line and new_name not in GLOBAL_ADEPT_COMPLEX_TYPES:
                             self.list_for_evalfadept_external_call_headers.append("typedef " + base_name +ADEPT_SUFFIX + new_name + ADEPT_SUFFIX +";\n")
                         self.list_adept_structs.append(new_name)
 
@@ -3314,6 +3973,7 @@ class Factory:
     # @return
     def prepare_for_evaldynamictype(self):
         ind = 0
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
         diff_var_to_eq = {}
         for eq in self.get_list_eq_syst():
             var_name = eq.get_evaluated_var()
@@ -3347,6 +4007,11 @@ class Factory:
                                                                 self.reader.var_name_to_mixed_residual_vars_types[eq.get_evaluated_var()], \
                                                                 alg_vars, diff_var_to_eq, 4)
                     convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body)
+                    for i, line in enumerate(body):
+                        match = ptrn_calc_var.findall(line)
+                        for name in match:
+                            body[i] = body[i].replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
                     if len(body) > 0:
                         self.list_for_evaldynamicytype.append("  {\n")
                         self.list_for_evaldynamicytype.extend(body)
@@ -3373,6 +4038,7 @@ class Factory:
     # @return
     def prepare_for_evaldynamicftype(self):
         ind = 0
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
         for eq in self.get_list_eq_syst():
             var_name = eq.get_evaluated_var()
             if var_name not in self.reader.fictive_continuous_vars_der and not self.reader.is_auxiliary_vars(var_name):
@@ -3382,6 +4048,11 @@ class Factory:
                     body = replace_equations_in_a_if_statement(eq.get_body_for_setf(), self.reader.var_name_to_mixed_residual_vars_types[var_name], \
                                                                "type = ALGEBRAIC_EQ;\n", "type = DIFFERENTIAL_EQ;\n", 4)
                     convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body)
+                    for i, line in enumerate(body):
+                        match = ptrn_calc_var.findall(line)
+                        for name in match:
+                            body[i] = body[i].replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
                     self.list_for_evaldynamicftype.extend(body)
                     line = "     fType[ %s ] = type;\n" % (str(ind))
                     self.list_for_evaldynamicftype.append(line)
@@ -3397,6 +4068,11 @@ class Factory:
                     body = replace_equations_in_a_if_statement(eq.get_body_for_setf(), self.reader.var_name_to_mixed_residual_vars_types[var_name], \
                                                                "type = ALGEBRAIC_EQ;\n", "type = DIFFERENTIAL_EQ;\n", 4)
                     convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body)
+                    for i, line in enumerate(body):
+                        match = ptrn_calc_var.findall(line)
+                        for name in match:
+                            body[i] = body[i].replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
                     self.list_for_evaldynamicftype.extend(body)
                     line = "     fType[ %s ] = type;\n" % (str(ind))
                     self.list_for_evaldynamicftype.append(line)
@@ -3727,11 +4403,23 @@ class Factory:
     def prepare_for_evalcalculatedvars(self):
         closing_bracket = "] /* "
         index = 0
-        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[\w\$\.()\[\],]*)[ \w\(\),\.]*\*\/')
         calc_var_2_index = {}
         for var in self.reader.list_calculated_vars:
             calc_var_2_index[var.get_name()] = index
             index += 1
+
+        list_omc_functions = self.reader.list_omc_functions
+        name_func_to_search = {}
+        for func in list_omc_functions:
+            name_func_to_search[func.get_name()] = func
+
+        ptrn_evaluated_var = re.compile(r'\(data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/\)[ ]* = [ ]*(?P<rhs>[^;]+);')
+        var_name_to_src_fct_name = {}
+        for eq in self.get_list_eq_syst():
+            var_name_to_src_fct_name[eq.get_evaluated_var()] = eq.get_src_fct_name()
+        for calc_var, f in self.reader.list_complex_calculated_vars.items():
+            var_name_to_src_fct_name[calc_var.get_name()] = f.get_name()
         for var in self.reader.list_calculated_vars:
             expr = self.reader.dic_calculated_vars_values[var.get_name()]
             if type(expr)==list:
@@ -3745,21 +4433,80 @@ class Factory:
                         continue
                     if "infoStreamPrintWithEquationIndexes" in line:
                         continue
-                    if "return " in line:
-                        line = line.replace("return ",  "calculatedVars[" + str(calc_var_2_index[var.get_name()])+closing_bracket + var.get_name() + "*/ = ")
+                    match = re.search(ptrn_evaluated_var, line)
+                    function_found = False
+                    if match is not None:
+                        for name in name_func_to_search:
+                            if name+"(" in line or name +" (" in line:
+                                variables_to_replace = self.find_variables_set_by_omc_function(line, name_func_to_search[name], lambda var_name: True)
+                                global_pattern_index = 0
+                                (line, dic_var_name_to_temporary_name, global_pattern_index) = self.replace_var_names_by_temporary_and_build_dictionary(line, variables_to_replace, global_pattern_index)
+                                for name in dic_var_name_to_temporary_name.keys():
+                                    body.append("    modelica_real " + dic_var_name_to_temporary_name[name]+ " = 0." + " /* " + name + "*/;\n")
+                                function_found = True
+                                break
+                        if not function_found:
+                            line = ptrn_evaluated_var.sub(r'  return \g<3>;', line)
+                            line = line.replace("return ",  "calculatedVars[" + str(calc_var_2_index[var.get_name()])+closing_bracket + var.get_name() + "*/ = ")
                     line_tmp = transform_line(line)
                     line_tmp = throw_stream_indexes(line_tmp)
                     match = ptrn_calc_var.findall(line_tmp)
                     for name in match:
-                        line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                                    "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                        if function_found and var.get_name() == name:
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "&external_call_tmp /* " + name)
+                        elif (var.get_name(), name) in self.reader.calc_var_cycle_back_edges:
+                            # this reference closes a calculated-variable dependency cycle: the target
+                            # was (or will be) computed earlier/later in this same pass, so read it
+                            # directly from the local buffer instead of recursively re-evaluating it
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "calculatedVars[" + str(calc_var_2_index[name]) + "] /* " + name)
+                        else:
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
                     body.append(line_tmp)
+                    if function_found :
+                        body.append("    calculatedVars[" + str(calc_var_2_index[var.get_name()])+closing_bracket + var.get_name() + "*/ = " + dic_var_name_to_temporary_name[var.get_name()] +";\n")
                 convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body)
+                # Same substitution of the created relations as in evalCalculatedVarI (prepare_for_evalcalculatedvari):
+                # without it, evalCalculatedVars used the raw comparison (current state) while evalCalculatedVarI
+                # used relationsPre, so the cache mixed both semantics (e.g. a dead zone output computed as
+                # "outside" next to its downstream gain computed as "inside").
+                var_name = var.get_name()
+                if self.create_additional_relations() and var_name in var_name_to_src_fct_name:
+                    no_event_nodes = []
+                    if var_name in self.reader.var_name_to_mixed_residual_vars_types:
+                        no_event_nodes = self.reader.var_name_to_mixed_residual_vars_types[var_name].get_no_event()
+                    index_if = 0
+                    index_relation = 0
+                    index_relations = self.modes.find_index_relation(var_name_to_src_fct_name[var_name])
+                    for i, line in enumerate(body):
+                        is_no_event_node = index_if < len(no_event_nodes) and no_event_nodes[index_if]
+                        if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line and not is_no_event_node):
+                            if index_relation < len(index_relations):
+                                body[i] = self.transform_in_relation(line, index_relations[index_relation])
+                                index_relation += 1
+                        if "else" in line:
+                            index_if += 1
+                        if "fmin" in line:
+                            index_if += 1
+                        if "fmax" in line:
+                            index_if += 1
                 self.list_for_evalcalculatedvars.extend(body)
             else:
                 expr = transform_line(expr)
+                match = ptrn_calc_var.findall(expr)
+                for name in match:
+                    if (var.get_name(), name) in self.reader.calc_var_cycle_back_edges:
+                        expr = expr.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "calculatedVars[" + str(calc_var_2_index[name]) + "] /* " + name)
+                    else:
+                        expr = expr.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
                 self.list_for_evalcalculatedvars.append("  calculatedVars[" + str(calc_var_2_index[var.get_name()])+closing_bracket + var.get_name() + "*/ = " + expr+";\n")
 
+        for index, line in enumerate(self.list_for_evalcalculatedvars):
+            self.list_for_evalcalculatedvars[index] = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
 
     ##
     # return the list of lines that constitues the body of evalCalculatedVars
@@ -3769,40 +4516,199 @@ class Factory:
         return self.list_for_evalcalculatedvars
 
     ##
+    # insert a write to the calculated variables cache right before each return statement of a
+    # calculated variable's body, so that other members of the same dependency cycle can read it
+    # @param self : object pointer
+    # @param body : lines of the calculated variable's body
+    # @param var_name : name of the calculated variable being computed
+    # @param is_adept : whether body is evaluated in the evalCalculatedVarIAdept dispatcher, where a
+    # return value may be either a genuine adept::adouble Expression (needs .scalar_value() to store
+    # a plain double into the cache; .value() only exists on the leaf Active<double> type, not on
+    # compound Expression results such as BinaryOperation) or, when built purely from cache reads
+    # (getCalculatedVar) and parameters with no x[]/evalCalculatedVarIAdept term at all, a plain
+    # double that must NOT get a .scalar_value() suffix. Detected per return statement below.
+    # @return the body with the cache write inserted before each return
+    def inject_calc_var_cache_writeback(self, body, var_name, is_adept=False):
+        idx = self.dic_calc_var_index[var_name]
+        ptrn_return = re.compile(r'^(?P<indent>\s*)return (?P<value>.+);\s*$')
+        ptrn_adept_decl = re.compile(r'\badept::adouble\s+(\w+)')
+        adept_vars = set(ptrn_adept_decl.findall("".join(body)))
+        ptrn_adept_term = re.compile(r'x\[indexOffset|evalCalculatedVarIAdept\(')
+        new_body = []
+        for line in body:
+            match = ptrn_return.match(line)
+            if match is not None:
+                value = match.group('value')
+                is_value_adept = is_adept and (value.strip() in adept_vars or ptrn_adept_term.search(value) is not None)
+                value_suffix = ".scalar_value()" if is_value_adept else ""
+                new_body.append(match.group('indent') + "setCalculatedVar((this)->getModelManager(), " \
+                                 + str(idx) + ", (" + value + ")" + value_suffix + ");\n")
+            new_body.append(line)
+        return new_body
+
+    ##
+    # determine how current_var_name's body should reference target_name in generated code
+    # @param self : object pointer
+    # @param current_var_name : name of the calculated variable whose body is being generated
+    # @param target_name : name of the calculated variable being referenced
+    # @return 'cache' (read the calculated variables cache), 'local' (read a local variable
+    # already computed earlier in the same cycle block), or 'normal' (regular evalCalculatedVarI call)
+    def calc_var_ref_kind(self, current_var_name, target_name):
+        if (current_var_name, target_name) in self.reader.calc_var_cycle_back_edges:
+            return 'cache'
+        membership = self.reader.calc_var_cycle_membership
+        if current_var_name in membership and target_name in membership \
+           and membership[current_var_name] is membership[target_name]:
+            return 'local'
+        return 'normal'
+
+    ##
     # prepare the lines that constitues the body for evalCalculatedVars
     # @param self : object pointer
     # @return
     def prepare_for_evalcalculatedvari(self):
+        list_omc_functions = self.reader.list_omc_functions
+        name_func_to_search = {}
+        for func in list_omc_functions:
+            name_func_to_search[func.get_name()] = func
+        calc_var_2_index = {}
+        index = 0
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
+        ptrn_evaluated_var = re.compile(r'\(data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/\)[ ]* = [ ]*(?P<rhs>[^;]+);')
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[\w\$\.()\[\],]*)[ \w\(\),\.]*\*\/')
+
+        var_name_to_src_fct_name = {}
+        for eq in self.get_list_eq_syst():
+            var_name_to_src_fct_name[eq.get_evaluated_var()] = eq.get_src_fct_name()
+        for calc_var, f in self.reader.list_complex_calculated_vars.items():
+            var_name_to_src_fct_name[calc_var.get_name()] = f.get_name()
+
+        var_by_name = {var.get_name(): var for var in self.reader.list_calculated_vars}
+
+        # build the C++ body (without the surrounding "if (iCalculatedVar == idx)") for a single
+        # calculated variable; references to other calculated variables are resolved via
+        # calc_var_ref_kind, so this can be reused unchanged for a cycle's merged block
+        def build_var_body(var):
+            var_name = var.get_name()
+            body_translated = []
+            for line in self.reader.dic_calculated_vars_values[var_name]:
+                if "throwStreamPrint" in line:
+                    with_throw = True
+                    break
+            for line in self.reader.dic_calculated_vars_values[var_name]:
+                if "omc_assert_warning" in line and with_throw:
+                    continue
+                if "infoStreamPrintWithEquationIndexes" in line:
+                    continue
+                match = re.search(ptrn_evaluated_var, line)
+                function_found = False
+                if match is not None:
+                    for name in name_func_to_search:
+                        if name+"(" in line or name +" (" in line:
+                            variables_to_replace = self.find_variables_set_by_omc_function(line, name_func_to_search[name], lambda var_name: True)
+                            global_pattern_index = 0
+                            (line, dic_var_name_to_temporary_name, global_pattern_index) = self.replace_var_names_by_temporary_and_build_dictionary(line, variables_to_replace, global_pattern_index)
+                            for name in dic_var_name_to_temporary_name.keys():
+                                body_translated.append("    modelica_real " + dic_var_name_to_temporary_name[name]+ " = 0." + " /* " + name + "*/;\n")
+                            function_found = True
+                            break
+                    if not function_found:
+                        line = ptrn_evaluated_var.sub(r'  return \g<3>;', line)
+                line_tmp = throw_stream_indexes(line)
+                line_tmp = transform_line(line_tmp)
+                if var_name in self.dic_calc_var_recursive_deps:
+                    for name in self.dic_calc_var_recursive_deps[var_name]:
+                        if function_found and var.get_name() == name:
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "&external_call_tmp /* " + name)
+                            continue
+                        ref_kind = self.calc_var_ref_kind(var_name, name)
+                        if ref_kind == 'cache':
+                            # this reference is part of a calculated-variable dependency cycle and has
+                            # not been evaluated yet at this point: read the cache instead of
+                            # recursively re-evaluating, which would never terminate
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "getCalculatedVar((this)->getModelManager(), " + str(self.dic_calc_var_index[name]) + ") /* " + name)
+                        elif ref_kind == 'local':
+                            # same cycle, already evaluated earlier in this same merged block
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "calculatedVar" + str(self.dic_calc_var_index[name]) + " /* " + name)
+                        else:
+                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
+                body_translated.append(line_tmp)
+                if function_found :
+                    body_translated.append("    return " + dic_var_name_to_temporary_name[var.get_name()] +";\n")
+            # convert native boolean variables
+            convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body_translated)
+
+            if self.create_additional_relations() and var_name in var_name_to_src_fct_name:
+                no_event_nodes = []
+                if var_name in self.reader.var_name_to_mixed_residual_vars_types:
+                    no_event_nodes = self.reader.var_name_to_mixed_residual_vars_types[var_name].get_no_event()
+                src_fct_name = var_name_to_src_fct_name[var_name]
+                index_if = 0
+                index_relation = 0
+                index_relations = self.modes.find_index_relation(src_fct_name)
+                for i, line in enumerate(body_translated):
+                    is_no_event_node = index_if < len(no_event_nodes) and no_event_nodes[index_if]
+                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line and not is_no_event_node):
+                        if index_relation < len(index_relations):
+                            body_translated[i] = self.transform_in_relation(line, index_relations[index_relation])
+                            index_relation += 1
+                    if "else" in line:
+                        index_if += 1
+                    if "fmin" in line:
+                        index_if += 1
+                    if "fmax" in line:
+                        index_if += 1
+            return body_translated
+
+        handled_cycle_members = set()
         for var in self.reader.list_calculated_vars:
             var_name = var.get_name()
+            if var_name in handled_cycle_members:
+                continue
             expr = self.reader.dic_calculated_vars_values[var_name]
             index = self.dic_calc_var_index[var_name]
-            self.list_for_evalcalculatedvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var_name + " */\n")
-            if type(expr)==list:
-                body_translated = []
-                for line in self.reader.dic_calculated_vars_values[var_name]:
-                    if "throwStreamPrint" in line:
-                        with_throw = True
-                        break
-                for line in self.reader.dic_calculated_vars_values[var_name]:
-                    if "omc_assert_warning" in line and with_throw:
-                        continue
-                    if "infoStreamPrintWithEquationIndexes" in line:
-                        continue
-                    line_tmp = throw_stream_indexes(line)
-                    line_tmp = transform_line(line_tmp)
-                    if var_name in self.dic_calc_var_recursive_deps:
-                        for name in self.dic_calc_var_recursive_deps[var_name]:
-                            line_tmp = line_tmp.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
-                                                        "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
-                    body_translated.append(line_tmp)
-                # convert native boolean variables
-                convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body_translated)
-                self.list_for_evalcalculatedvari.extend(body_translated)
+
+            if type(expr)==list and var_name in self.reader.calc_var_cycle_membership:
+                cycle_order = self.reader.calc_var_cycle_membership[var_name]
+                handled_cycle_members.update(cycle_order)
+                indexes = [self.dic_calc_var_index[n] for n in cycle_order]
+                self.list_for_evalcalculatedvari.append("  if (" \
+                    + " || ".join("iCalculatedVar == " + str(i) for i in indexes) \
+                    + ")  /* " + ", ".join(cycle_order) + " */\n")
+                self.list_for_evalcalculatedvari.append("  {\n")
+                for i, member_name in enumerate(cycle_order):
+                    member_idx = self.dic_calc_var_index[member_name]
+                    self.list_for_evalcalculatedvari.append("    modelica_real calculatedVar" + str(member_idx) + " = [&]() {\n")
+                    self.list_for_evalcalculatedvari.extend(build_var_body(var_by_name[member_name]))
+                    self.list_for_evalcalculatedvari.append("    }();\n")
+                    self.list_for_evalcalculatedvari.append("    setCalculatedVar((this)->getModelManager(), " \
+                        + str(member_idx) + ", calculatedVar" + str(member_idx) + ");\n")
+                    if i < len(cycle_order) - 1:
+                        self.list_for_evalcalculatedvari.append("    if (iCalculatedVar == " + str(member_idx) \
+                            + ") return calculatedVar" + str(member_idx) + ";\n")
+                    else:
+                        self.list_for_evalcalculatedvari.append("    return calculatedVar" + str(member_idx) + ";\n")
+                self.list_for_evalcalculatedvari.append("  }\n")
+            elif type(expr)==list:
+                self.list_for_evalcalculatedvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var_name + " */\n")
+                self.list_for_evalcalculatedvari.extend(build_var_body(var))
             else:
+                self.list_for_evalcalculatedvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var_name + " */\n")
+                match = ptrn_calc_var.findall(expr)
+                for name in match:
+                    expr = expr.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                    "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
                 self.list_for_evalcalculatedvari.append("    return "+ expr+";\n")
         self.list_for_evalcalculatedvari.append("  throw DYNError(Error::MODELER, UndefCalculatedVarI, iCalculatedVar);\n")
 
+        for index, line in enumerate(self.list_for_evalcalculatedvari):
+            self.list_for_evalcalculatedvari[index] = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
 
     ##
     # return the list of lines that constitues the body of evalCalculatedVars
@@ -3811,23 +4717,93 @@ class Factory:
     def get_list_for_evalcalculatedvari(self):
         return self.list_for_evalcalculatedvari
 
+    ##
+    # Sorted indexes of the system variables x[n] read by a translated calculated variable body.
+    # Only x[n] outside of /* ... */ comments are variables: a variable name in a comment may itself
+    # contain "x[n]" (e.g. "leadLag[1].x[1]").
+    # @param body_translated : translated body of the calculated variable
+    # @return sorted list of the indexes
+    @staticmethod
+    def find_direct_var_indexes(body_translated):
+        ptrn_vars = re.compile(r'x\[(?P<varId>[0-9]+)\]')
+        ptrn_comment = re.compile(r'/\*.*?\*/')
+        indexes = set()
+        for line in body_translated:
+            for val in ptrn_vars.findall(ptrn_comment.sub(' ', line)):
+                indexes.add(int(val))
+        return sorted(indexes)
+
+    ##
+    # Compute the size of the x[]/xd[] vector gathered for each calculated variable (its own direct
+    # dependencies plus those of its nested calculated variables)
+    # Requires calc_var_direct_indexes (see prepare_for_evalcalculatedvariadept)
+    # @param self : object pointer
+    # @return map [calculated var name] --> size of its gathered vector
     def compute_recursive_calc_vars_num_deps(self):
+        direct_count = {}
+        for var_name, indexes in self.calc_var_direct_indexes.items():
+            direct_count[var_name] = len(indexes)
+        self.calc_var_direct_count = direct_count
+
+        # The offset of a calculated var within the flattened "gathered" x[]/xd[] vector must
+        # skip past the *entire* recursive footprint of every calculated var gathered before it
+        # (its own direct deps plus everything pulled in by its own nested calc-var deps), not
+        # just its own direct dependency count.
+        computed_sizes = {}
+        def total_size(var_name, visited):
+            if var_name in computed_sizes:
+                return computed_sizes[var_name]
+            if var_name in visited:
+                return 0
+            visited = visited + [var_name]
+            size = direct_count.get(var_name, 0)
+            for dep in self.dic_calc_var_recursive_deps.get(var_name, []):
+                # only true cycle back-edges ('cache' kind) are read from the stale cache and
+                # so consume no x[]/xd[] slots of their own; 'local' kind deps (same cycle, not
+                # the back-edge) get a genuine recursive evalCalculatedVarIAdept call and do
+                # consume slots, exactly like 'normal' kind (see
+                # prepare_for_getindexofvarusedforcalcvari, which gathers the same way)
+                if self.calc_var_ref_kind(var_name, dep) == 'cache':
+                    continue
+                size += total_size(dep, visited)
+            computed_sizes[var_name] = size
+            return size
+
         recursive_calc_vars_num_deps = {}
-        map_dep = self.reader.get_map_dep_vars_for_func()
-        for var in self.reader.list_calculated_vars:
-            if var in self.reader.list_complex_calculated_vars:
-                var_name = var.get_name()
-                list_depend = map_dep[var_name]
-                list_of_indexes = []
-                for dependency in list_depend:
-                    for syst_var in self.list_vars_syst:
-                        if syst_var.get_dynawo_name() is None or  syst_var.get_dynawo_name() == "": continue
-                        if syst_var.get_name() == dependency:
-                            dependency_index = int(syst_var.get_dynawo_name().replace("]","").replace("x[",""))
-                            if dependency_index not in list_of_indexes:
-                                list_of_indexes.append(dependency_index)
-                recursive_calc_vars_num_deps[var_name] = len(list_of_indexes)
+        for var_name in direct_count:
+            recursive_calc_vars_num_deps[var_name] = total_size(var_name, [])
         return recursive_calc_vars_num_deps
+
+    ##
+    # A temporary filled by a _wrap_vars call is an adept candidate, but if it is only read by functions without
+    # adept equivalent (e.g. a function of a record returning a boolean, used as an if condition), it has to stay
+    # a standard struct: it is then filled with the values of the adept variables (see replace_adept_functions_in_line)
+    # @param self : object pointer
+    # @param lines : lines of the body
+    # @param adept_tmp : temporaries considered as adept
+    # @param functions : function name -> function
+    # @return the adept temporaries without those only read by functions without adept equivalent
+    def remove_tmp_only_used_by_non_adept_functions(self, lines, adept_tmp, functions):
+        tmp_ptrn = re.compile(r'tmp(?P<index>[0-9]+)')
+        read_by_adept_func = set()
+        read_by_non_adept_func = set()
+        for line in lines:
+            for func_name, func in functions.items():
+                index = line.find(func_name + "(")
+                if index == -1:
+                    index = line.find(func_name + " (")
+                if index == -1:
+                    continue
+                [call, _] = get_argument(line, index)
+                params = call.replace(func_name + "(", "").replace(func_name + " (", "").split(',')
+                tmps = set("tmp" + match.group('index') for match in (tmp_ptrn.search(param) for param in params) if match is not None)
+                if "_wrap_vars" in func_name:
+                    continue  # the temporary is the output of the call
+                if is_adept_func(func, self.list_adept_structs):
+                    read_by_adept_func |= tmps
+                else:
+                    read_by_non_adept_func |= tmps
+        return [tmp for tmp in adept_tmp if not (tmp in read_by_non_adept_func and tmp not in read_by_adept_func)]
 
     ##
     # prepare the lines that constitues the body for evalCalculatedVarIAdept
@@ -3836,11 +4812,18 @@ class Factory:
     def prepare_for_evalcalculatedvariadept(self):
         trans = Transpose(self.reader.auxiliary_vars_to_address_map, self.reader.residual_vars_to_address_map)
         ptrn_vars = re.compile(r'x\[(?P<varId>[0-9]+)\]')
+        ptrn_evaluated_var = re.compile(r'\(data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/\)[ ]* = [ ]*(?P<rhs>[^;]+);')
 
+        ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[\w\$\.()\[\],]*)[ \w\(\),\.]*\*\/')
         define_methods = {}
         list_omc_functions = self.reader.list_omc_functions
         for func in list_omc_functions:
             define_methods[func.get_name( )] = func
+        calc_var_2_index = {}
+        index = 0
+        for var in self.reader.list_calculated_vars:
+            calc_var_2_index[var.get_name()] = index
+            index += 1
         defines = self.reader.list_functions_define
         ptrn_define = re.compile(r'[ ]*#define (?P<symbolic>.*)\(.*\)[ ]+(?P<method>.*)\(.*\)')
         ptrn_define_with_cast = re.compile(r'[ ]*#define (?P<symbolic>.*)\(.*\)[ ]+\(\*\(.*\*\)\((?P<method>.*)\(.*\)\)\)')
@@ -3861,7 +4844,15 @@ class Factory:
         ptrn_complex_tmp = re.compile(r'\s*(?P<type>.*)\s* tmp[0-9]+;')
         ptrn_complex_tmp_assign = re.compile(r'\s*(?P<type>.*)\s* (?P<tmp_assigned>tmp[0-9]+) = (?P<tmp>tmp[0-9]+);')
         ptrn_complex_tmp_assign2 = re.compile(r'\s*(?P<type>.*)\s* (?P<tmp_assigned>tmp[0-9]+).* = .*data->localData\[0\]->realVars.*;')
-        recursive_calc_vars_num_deps = self.compute_recursive_calc_vars_num_deps()
+        used_functions = []
+        translated_bodies = []
+
+        var_name_to_src_fct_name = {}
+        for eq in self.get_list_eq_syst():
+            var_name_to_src_fct_name[eq.get_evaluated_var()] = eq.get_src_fct_name()
+        for calc_var, f in self.reader.list_complex_calculated_vars.items():
+            var_name_to_src_fct_name[calc_var.get_name()] = f.get_name()
+
         for var in self.reader.list_calculated_vars:
             body = []
             adept_tmp = []
@@ -3870,6 +4861,12 @@ class Factory:
                     if "throwStreamPrint" in line:
                         with_throw = True
                         break
+                ptrn_tmp_result = re.compile(r'\s*(?P<tmp>tmp[0-9]+)\s*=\s*\w+\s*\(')
+                record_tmps = set()
+                for line in self.reader.dic_calculated_vars_values[var.get_name()]:
+                    match = ptrn_complex_tmp.search(line)
+                    if match is not None and match.group('type').strip() in self.list_adept_structs:
+                        record_tmps.update("tmp" + index for index in tmp_ptrn.findall(line))
                 for line in self.reader.dic_calculated_vars_values[var.get_name()]:
                     for func_name in define_methods:
                         if (func_name + "(" in line or func_name + " (" in line):
@@ -3885,6 +4882,10 @@ class Factory:
                                     match = tmp_ptrn.search(param)
                                     if match is not None and "tmp" + match.group('index') not in adept_tmp:
                                         adept_tmp.append("tmp" + match.group('index'))
+                                # record returned by the function
+                                match = ptrn_tmp_result.match(line)
+                                if match is not None and match.group('tmp') in record_tmps and match.group('tmp') not in adept_tmp:
+                                    adept_tmp.append(match.group('tmp'))
                 modif = True
                 while modif:
                     modif = False
@@ -3897,6 +4898,8 @@ class Factory:
                         if match is not None and match.group('tmp_assigned') not in adept_tmp:
                             modif = True
                             adept_tmp.append(match.group('tmp_assigned'))
+                adept_tmp = self.remove_tmp_only_used_by_non_adept_functions(self.reader.dic_calculated_vars_values[var.get_name()], \
+                                                                             adept_tmp, define_methods)
 
                 for line in self.reader.dic_calculated_vars_values[var.get_name()]:
                     if "omc_assert_warning" in line and with_throw:
@@ -3904,15 +4907,39 @@ class Factory:
                     if "infoStreamPrintWithEquationIndexes" in line:
                         continue
                     line = throw_stream_indexes(line)
+                    function_found = False
+                    for func_name in define_methods:
+                        if (func_name + "(" in line or func_name + " (" in line):
+                            variables_to_replace = self.find_variables_set_by_omc_function(line, define_methods[func_name], lambda var_name: True)
+                            global_pattern_index = 0
+                            (line, dic_var_name_to_temporary_name, global_pattern_index) = self.replace_var_names_by_temporary_and_build_dictionary(line, variables_to_replace, global_pattern_index)
+                            for name in dic_var_name_to_temporary_name.keys():
+                                body.append("    adept::adouble " + dic_var_name_to_temporary_name[name]+ " = 0." + " /* " + name + "*/;\n")
+                            function_found = True
+                    if not function_found:
+                        line = ptrn_evaluated_var.sub(r'  return \g<3>;', line)
                     match = ptrn_complex_tmp.search(line)
                     if match is not None:
                         for tmp in adept_tmp:
                             if tmp in line and match.group('type') in self.list_adept_structs:
                                 line = line.replace(match.group('type'), match.group('type')+"_adept")
+                    for func_name in define_methods:
+                        func = define_methods[func_name]
+                        if (func_name + "(" in line or func_name + " (" in line):
+                            if is_adept_func(func, self.list_adept_structs):
+                                used_functions.append(func)
+                    line = replace_combi_table_jacobian_adept(line)
                     line = self.replace_adept_functions_in_line(line, adept_tmp)
                     body.append(transform_line_adept(line))
+                    if function_found and var.get_name() in dic_var_name_to_temporary_name:
+                        body.append("    return " + dic_var_name_to_temporary_name[var.get_name()] +";\n")
             else:
-                body.append("     return " + self.reader.dic_calculated_vars_values[var.get_name()]+";")
+                expr = self.reader.dic_calculated_vars_values[var.get_name()]
+                match = ptrn_calc_var.findall(expr)
+                for name in match:
+                    expr = expr.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name, \
+                                                        "evalCalculatedVarI(" + str(calc_var_2_index[name]) + ") /* " + name)
+                body.append("     return " + expr +";")
             trans.set_txt_list(body)
             body_translated = trans.translate()
 
@@ -3929,44 +4956,132 @@ class Factory:
 
             # convert native boolean variables
             convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], body_translated)
+
+            if self.create_additional_relations() and var.get_name() in var_name_to_src_fct_name:
+                no_event_nodes = []
+                if var.get_name() in self.reader.var_name_to_mixed_residual_vars_types:
+                    no_event_nodes = self.reader.var_name_to_mixed_residual_vars_types[var.get_name()].get_no_event()
+                src_fct_name = var_name_to_src_fct_name[var.get_name()]
+                index_if = 0
+                index_relation = 0
+                index_relations = self.modes.find_index_relation(src_fct_name)
+                for i, line in enumerate(body_translated):
+                    is_no_event_node = index_if < len(no_event_nodes) and no_event_nodes[index_if]
+                    if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line and not is_no_event_node):
+                        if index_relation < len(index_relations):
+                            body_translated[i] = self.transform_in_relation(line, index_relations[index_relation])
+                            index_relation += 1
+                    if "else" in line:
+                        index_if += 1
+                    if "fmin" in line:
+                        index_if += 1
+                    if "fmax" in line:
+                        index_if += 1
+
+            translated_bodies.append((var, body_translated))
+
+        # The system variables read by each calculated variable are taken from its translated body,
+        # the very code that reads them: getIndexesOfVariablesUsedForCalculatedVarI, the offsets of the
+        # nested calls and the x[indexOffset + k] positions then all agree by construction (the
+        # *_info.json "uses" may miss some of them, e.g. for an algorithm calling a function on records)
+        self.calc_var_direct_indexes = {}
+        for var, body_translated in translated_bodies:
+            self.calc_var_direct_indexes[var.get_name()] = self.find_direct_var_indexes(body_translated)
+        recursive_calc_vars_num_deps = self.compute_recursive_calc_vars_num_deps()
+
+        for var, body_translated in translated_bodies:
             calc_var_to_offset = {}
             if var.get_name() in self.dic_calc_var_recursive_deps:
-                offset = 0
-                prev_name = var.get_name()
+                # The gathered x[]/xd[] vector for this var is laid out as:
+                # [var's own direct deps] [dep0's full recursive subtree] [dep1's full recursive subtree] ...
+                # so dep0 starts right after var's own direct deps, and each following dep starts
+                # right after the *entire* subtree of the previous one (not just its own direct part).
+                offset = self.calc_var_direct_count.get(var.get_name(), 0)
                 for name in self.dic_calc_var_recursive_deps[var.get_name()]:
-                    if prev_name in recursive_calc_vars_num_deps:
-                        offset += recursive_calc_vars_num_deps[prev_name]
                     calc_var_to_offset[name] = offset
-                    prev_name = name
+                    # only true back-edges ('cache' kind) are read via getCalculatedVar instead
+                    # of gathered into x[]/xd[] (see prepare_for_getindexofvarusedforcalcvari),
+                    # so only they must not consume any offset space
+                    if self.calc_var_ref_kind(var.get_name(), name) != 'cache':
+                        offset += recursive_calc_vars_num_deps.get(name, 0)
             body = []
-            sorted_indexes = []
+            # Only x[n] outside of /* ... */ comments are variables: a variable name in a comment may
+            # itself contain "x[n]" (e.g. "leadLag[1].x[1]"), which must neither be counted as a
+            # dependency (it would shift the position of every following one) nor be rewritten.
+            ptrn_comment = re.compile(r'/\*.*?\*/')
+            def remap_x_outside_comments(text, position):
+                parts = []
+                last = 0
+                for comment in ptrn_comment.finditer(text):
+                    parts.append(ptrn_vars.sub(lambda m: "x[indexOffset +" + str(position[int(m.group('varId'))]) + "]", text[last:comment.start()]))
+                    parts.append(comment.group(0))
+                    last = comment.end()
+                parts.append(ptrn_vars.sub(lambda m: "x[indexOffset +" + str(position[int(m.group('varId'))]) + "]", text[last:]))
+                return "".join(parts)
             for line in body_translated:
-                match_global = ptrn_vars.findall(line)
-                for val in match_global:
-                    if int(val) not in sorted_indexes:
-                        sorted_indexes.append(int(val))
                 assert("xd[" not in line)
-            sorted_indexes.sort()
+            sorted_indexes = self.calc_var_direct_indexes[var.get_name()]
+            position_of_index = {val: pos for pos, val in enumerate(sorted_indexes)}
+            ptrn_adept_relation_condition = re.compile(r'(Greater|Less|GreaterEq|LessEq)<adept::adouble>\(')
+            # tmps declared as adept::adouble are adept operands too: a comparison using them must keep the
+            # explicit adept template (an adept expression compared to a double cannot be deduced)
+            adept_tmps = set(re.findall(r'\badept::adouble\s+(tmp[0-9]+)\s*;', "".join(body_translated)))
+            ptrn_tmp = re.compile(r'\b(tmp[0-9]+)\b')
+            ptrn_record_filled = re.compile(r'\s*(?:\w+_wrap_vars\s*\(\s*(?P<tmp1>tmp[0-9]+)\s*,|(?P<tmp2>tmp[0-9]+)\._\w+\s*=)')
+            non_adept_records = set()
             for line in body_translated:
-                index_var = 0
-                for val in sorted_indexes:
-                    line = line.replace("x["+str(val)+"]", "x[indexOffset +" +str(index_var)+"]")
-                    index_var += 1
+                match = ptrn_complex_tmp.match(line)
+                if match is not None and match.group('type').strip() in self.list_adept_structs:
+                    non_adept_records.update("tmp" + index for index in tmp_ptrn.findall(line))
+            for line in body_translated:
+                line = remap_x_outside_comments(line, position_of_index)
+                uses_adept_operand = "x[indexOffset" in line or "evalCalculatedVarIAdept(" in line \
+                    or any(tmp in adept_tmps for tmp in ptrn_tmp.findall(line.split("=", 1)[-1]))
+                is_relation_condition_line = ptrn_adept_relation_condition.search(line) is not None and not uses_adept_operand
+                if is_relation_condition_line:
+                    line = ptrn_adept_relation_condition.sub(r'\1(', line)
+                # Same classification used everywhere else in this function (is_adept_func):
+                # if the line calls a function with no adept equivalent (delayImpl, the "NoDer"
+                # table lookups, event_floor/ceil, ...), a calc-var used as its argument must
+                # stay a plain double, never adept::adouble.
+                is_non_adept_func_call = any(
+                    (func_name + "(" in line or func_name + " (" in line) and not is_adept_func(define_methods[func_name], self.list_adept_structs)
+                    for func_name in define_methods)
+                # a record that is not an adept one is filled with values
+                match = ptrn_record_filled.match(line)
+                if match is not None and (match.group('tmp1') or match.group('tmp2')) in non_adept_records:
+                    is_non_adept_func_call = True
                 if var.get_name() in self.dic_calc_var_recursive_deps:
                     for name in self.dic_calc_var_recursive_deps[var.get_name()]:
                         offset = 0
                         if name in calc_var_to_offset:
                             offset = calc_var_to_offset[name]
+                        # names inside comments are no longer rewritten (see remap_x_outside_comments)
                         name_to_use = name
-                        index_var = 0
-                        for val in sorted_indexes:
-                            if "x["+str(val)+"]" in name_to_use:
-                                # there is an x[..] in the name of the variable itself!
-                                name_to_use = name_to_use.replace("x["+str(val)+"]", "x[indexOffset +" +str(index_var)+"]")
-                                index_var += 1
-                        line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name_to_use, \
-                            "evalCalculatedVarIAdept(" + str(self.dic_calc_var_index[name]) + ", indexOffset + " + str(offset) +", x, xd) /* " + name)
+                        if self.calc_var_ref_kind(var.get_name(), name) == 'cache':
+                            # this reference is the back-edge that was cut to break a calculated-
+                            # variable dependency cycle: the target isn't computed yet at this point
+                            # (computing it would recurse back into this same var), so it can only be
+                            # read from the stale cache, as a plain double (not wrapped in
+                            # adept::adouble) since some callers (e.g. delayImpl) require an actual
+                            # double argument, not an Adept expression; see
+                            # inject_calc_var_cache_writeback for how the return value's type (plain
+                            # double vs Adept Expression) is detected. Every member's own value is
+                            # written back to that same cache below so it stays as fresh as possible.
+                            line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name_to_use, \
+                                "getCalculatedVar((this)->getModelManager(), " + str(self.dic_calc_var_index[name]) + ") /* " + name)
+                        elif is_relation_condition_line or is_non_adept_func_call:
+                            line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name_to_use, \
+                                "evalCalculatedVarI(" + str(self.dic_calc_var_index[name]) + ") /* " + name)
+                        else:
+                            line = line.replace("SHOULD NOT BE USED - CALCULATED VAR /* " + name_to_use, \
+                                "evalCalculatedVarIAdept(" + str(self.dic_calc_var_index[name]) + ", indexOffset + " + str(offset) +", x, xd) /* " + name)
+                # an adept value cannot be cast to a double (same treatment as "(modelica_real)x" in Transpose.translate)
+                line = line.replace("(modelica_real)(evalCalculatedVarIAdept(", "(evalCalculatedVarIAdept(")
                 body.append(line)
+
+            if var.get_name() in self.reader.calc_var_cycle_membership:
+                body = self.inject_calc_var_cache_writeback(body, var.get_name(), is_adept=True)
 
             self.list_for_evalcalculatedvariadept.append("  if (iCalculatedVar == " + str(index_calc_var)+")  /* "+ var.get_name() + " */\n")
             self.list_for_evalcalculatedvariadept.extend(body)
@@ -3974,6 +5089,11 @@ class Factory:
 
             self.list_for_evalcalculatedvariadept.append("\n\n")
         self.list_for_evalcalculatedvariadept.append("  throw DYNError(Error::MODELER, UndefCalculatedVarI, iCalculatedVar);\n")
+
+        for index, line in enumerate(self.list_for_evalcalculatedvariadept):
+            self.list_for_evalcalculatedvariadept[index] = replace_relation_indexes(line, self.omc_relation_index_2_dynawo_relations_index)
+
+        self.prepare_for_evalfadept_external_call(used_functions)
 
 
     ##
@@ -3988,29 +5108,27 @@ class Factory:
     # @param self : object pointer
     # @return
     def prepare_for_getindexofvarusedforcalcvari(self):
-        map_dep = self.reader.get_map_dep_vars_for_func()
         index = 0
         for var in self.reader.list_calculated_vars:
             var_name = var.get_name()
-            if var_name in map_dep:
-                list_depend = map_dep[var_name]
-                list_of_indexes = []
-                for dependency in list_depend:
-                    for syst_var in self.list_vars_syst:
-                        if syst_var.get_dynawo_name() is None or  syst_var.get_dynawo_name() == "": continue
-                        if syst_var.get_name() == dependency:
-                            dependency_index = int(syst_var.get_dynawo_name().replace("]","").replace("x[",""))
-                            if dependency_index not in list_of_indexes:
-                                list_of_indexes.append(dependency_index)
-                if len(list_of_indexes) > 0 or var_name in self.dic_calc_var_recursive_deps:
-                    self.list_for_getindexofvarusedforcalcvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var.get_name() + " */ {\n")
-                    list_of_indexes.sort()
-                    for dependency_index in list_of_indexes:
-                        self.list_for_getindexofvarusedforcalcvari.append("    indexes.push_back(" + str(dependency_index) + ");\n")
-                    if var_name in self.dic_calc_var_recursive_deps:
-                        for name in self.dic_calc_var_recursive_deps[var_name]:
-                            self.list_for_getindexofvarusedforcalcvari.append("    getIndexesOfVariablesUsedForCalculatedVarI(" + str(self.dic_calc_var_index[name])+ ", indexes);\n")
-                    self.list_for_getindexofvarusedforcalcvari.append("  }\n")
+            # same direct indexes, in the same (sorted) order, as the x[indexOffset + k] read by
+            # evalCalculatedVarIAdept (see prepare_for_evalcalculatedvariadept)
+            list_of_indexes = self.calc_var_direct_indexes.get(var_name, [])
+            if len(list_of_indexes) > 0 or var_name in self.dic_calc_var_recursive_deps:
+                self.list_for_getindexofvarusedforcalcvari.append("  if (iCalculatedVar == " + str(index)+")  /* "+ var.get_name() + " */ {\n")
+                for dependency_index in list_of_indexes:
+                    self.list_for_getindexofvarusedforcalcvari.append("    indexes.push_back(" + str(dependency_index) + ");\n")
+                if var_name in self.dic_calc_var_recursive_deps:
+                    for name in self.dic_calc_var_recursive_deps[var_name]:
+                        if self.calc_var_ref_kind(var_name, name) == 'cache':
+                            # this dependency is the back-edge cut to break a calculated-variable
+                            # dependency cycle: it's resolved via the calculated variables cache (a
+                            # plain, non-differentiable double), not through a live adept chain, so
+                            # its own x[]/xd[] indexes are not part of this variable's gather set;
+                            # recursing into it would never terminate anyway
+                            continue
+                        self.list_for_getindexofvarusedforcalcvari.append("    getIndexesOfVariablesUsedForCalculatedVarI(" + str(self.dic_calc_var_index[name])+ ", indexes);\n")
+                self.list_for_getindexofvarusedforcalcvari.append("  }\n")
             index+=1
 
 
@@ -4034,6 +5152,13 @@ class Factory:
    # @param self : object pointer
    # @return list of lines
     def get_list_for_initializedatastruc(self):
+        ptrn_tmp_vars_index = re.compile(r'jacobian->tmpVars\[([0-9]+)\]')
+        nb_tmp_vars = 0
+        for f in self.reader.list_func_12jac_c:
+            for line in f.get_body():
+                for match in ptrn_tmp_vars_index.finditer(line):
+                    nb_tmp_vars = max(nb_tmp_vars, int(match.group(1)) + 1)
+
         body="""
   dataStructInitialized_ = true;
   data->localData = (SIMULATION_DATA**) calloc(1, sizeof(SIMULATION_DATA*));
@@ -4043,6 +5168,8 @@ class Factory:
   int nb;
   nb = (data->modelData->nVariablesReal > 0) ? data->modelData->nVariablesReal : 0;
   data->simulationInfo->realVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
+  jacobian->seedVars = (modelica_real*) calloc(nb, sizeof(modelica_real));
+  jacobian->tmpVars = (modelica_real*) calloc(nb > """ + str(nb_tmp_vars) + """ ? nb : """ + str(nb_tmp_vars) + """, sizeof(modelica_real));
 
   nb = (data->modelData->nStates > 0) ? data->modelData->nStates  : 0;
   data->simulationInfo->derivativesVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
@@ -4210,6 +5337,8 @@ class Factory:
         self.prepare_for_evalfadept()
         self.prepare_for_setvariables()
         self.prepare_for_defineparameters()
+        self.prepare_for_evaljt()
+        self.prepare_for_evaljacobiancolumn()
         self.prepare_for_literalconstants()
         self.prepare_for_evalcalculatedvars()
         self.prepare_for_evalcalculatedvari()

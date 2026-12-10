@@ -95,7 +95,7 @@ class ModelModelica {
    * @param t the time for which to check
    * @return @b true if a mode has been trigered, @b false otherwise (for use by ModelManager)
    */
-  virtual modeChangeType_t evalMode(const double t) const = 0;
+  virtual modeChangeType_t evalMode(const double t) = 0;
 
   /**
    * @brief calculates the discrete values of the model
@@ -149,6 +149,23 @@ class ModelModelica {
    * @param checkSum value of the checkSum
    */
   virtual void checkSum(std::string& checkSum) = 0;
+
+  /**
+   * @brief compute one column of the symbolic jacobian of the sub model \f$ J = @F/@y + cj * @F/@y' \f$
+   *
+   * @param varIndex index of the variable
+   * @param cj Jacobian prime coefficient
+   * @param dF derivatives of all the equations with respect to the variable (size sizeF()); an equation without
+   * symbolic derivative is NaN
+   */
+  virtual void evalJacobianColumn(int varIndex, double cj, std::vector<double>& dF) = 0;
+
+  /**
+   * @brief get the structure of the symbolic jacobian: the terms that can be non zero, whatever the mode
+   *
+   * @param variablesByEquation for each equation, the sorted indexes of the variables it depends on
+   */
+  virtual void getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const = 0;
 
 #ifdef _ADEPT_
   /**
@@ -261,7 +278,7 @@ class ModelModelica {
    *
    * @return value of the calculated variable based on current continuous variables values
    */
-  virtual double evalCalculatedVarI(unsigned iCalculatedVar) const = 0;
+  virtual double evalCalculatedVarI(unsigned iCalculatedVar) = 0;
 
 #ifdef _ADEPT_
   /**
@@ -274,7 +291,7 @@ class ModelModelica {
    * @return value of the calculated variable
    */
   virtual adept::adouble evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble>& y,
-      const std::vector<adept::adouble>& yp) const = 0;
+      const std::vector<adept::adouble>& yp) = 0;
 #endif
 
 /**

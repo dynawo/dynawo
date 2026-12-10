@@ -275,7 +275,7 @@ jobs:
     runs-on: windows-2022
     needs: nightly
     env:
-      OPENMODELICA_VERSION: 1.24.5   # OpenModelica built with OMDev, see release openmodelica-<version>
+      OPENMODELICA_VERSION: 1.24.5-p2   # OpenModelica built with OMDev, see release openmodelica-<version>
     steps:
       - name: No LF to CRLF conversion
         shell: cmd

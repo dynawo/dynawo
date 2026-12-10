@@ -32,12 +32,22 @@ fromSparseMatrix(const DYN::SparseMatrix& sparseMatrix) {
   if (nbColumns == 0)  // the arrays of a sparse matrix without column may not be allocated
     return Matrix(sparseMatrix.nbRow(), 0, Matrix::Storage::BY_COLUMNS, {0}, {}, {});
 
-  // the arrays of the sparse matrix are allocated by blocks, only the first values are meaningful
-  const unsigned int nbNonZeros = sparseMatrix.nbElem();
-  return Matrix(sparseMatrix.nbRow(), nbColumns, Matrix::Storage::BY_COLUMNS,
-                std::vector<unsigned int>(sparseMatrix.Ap_.begin(), sparseMatrix.Ap_.begin() + nbColumns + 1),
-                std::vector<unsigned int>(sparseMatrix.Ai_.begin(), sparseMatrix.Ai_.begin() + nbNonZeros),
-                std::vector<double>(sparseMatrix.Ax_.begin(), sparseMatrix.Ax_.begin() + nbNonZeros));
+  // the structural terms of the solver matrices may be zero (symbolic jacobian): they are not exported, so that the
+  // exported matrix does not depend on the way the jacobian is computed
+  // (the arrays of the sparse matrix are allocated by blocks, only the first values are meaningful)
+  std::vector<unsigned int> columnStarts(1, 0);
+  std::vector<unsigned int> rows;
+  std::vector<double> values;
+  for (unsigned int col = 0; col < nbColumns; ++col) {
+    for (unsigned int k = sparseMatrix.Ap_[col]; k < sparseMatrix.Ap_[col + 1]; ++k) {
+      if (sparseMatrix.Ax_[k] != 0.) {
+        rows.push_back(sparseMatrix.Ai_[k]);
+        values.push_back(sparseMatrix.Ax_[k]);
+      }
+    }
+    columnStarts.push_back(static_cast<unsigned int>(rows.size()));
+  }
+  return Matrix(sparseMatrix.nbRow(), nbColumns, Matrix::Storage::BY_COLUMNS, columnStarts, rows, values);
 }
 
 }  // namespace matrix

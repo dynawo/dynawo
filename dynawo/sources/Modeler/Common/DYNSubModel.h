@@ -168,6 +168,15 @@ class SubModel {
   virtual void evalCalculatedVars() = 0;
 
   /**
+   * @brief mark this submodel's cached calculated variables as stale
+   *
+   * Called whenever y/y' are overwritten, regardless of whether it happened through a genuine
+   * evalF or through a solver-internal interpolation (e.g. SUNDIALS' root-search dense output),
+   * so any value read from the cache afterwards is recomputed first.
+   */
+  void invalidateCalculatedVarsBuffer() { calculatedVarsUpToDate_ = false; }
+
+  /**
    * @brief compute the transpose jacobian of the sub model \f$ J = @F/@x + cj * @F/@x' \f$
    *
    * @param t time to use for the evaluation
@@ -357,7 +366,7 @@ class SubModel {
    * @param iCalculatedVar index of the calculated variable
    * @param res values of the jacobian
    */
-  virtual void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) const = 0;
+  virtual void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) = 0;
 
   /**
    * @brief evaluate the value of a calculated variable
@@ -365,7 +374,7 @@ class SubModel {
    * @param iCalculatedVar index of the calculated variable
    * @return value of the calculated variable based on the current values of continuous variables
    */
-  virtual double evalCalculatedVarI(unsigned iCalculatedVar) const = 0;
+  virtual double evalCalculatedVarI(unsigned iCalculatedVar) = 0;
 
   /**
    * @brief set the submodel parameters value
@@ -546,7 +555,15 @@ class SubModel {
    *
    * @return value of the calculated variable
    */
-  double getCalculatedVar(int indexCalculatedVar) const;
+  virtual double getCalculatedVar(int indexCalculatedVar) const;
+
+  /**
+   * @brief set the value of a given calculated variable
+   *
+   * @param indexCalculatedVar index of the calculated variable to set
+   * @param value value to store
+   */
+  virtual void setCalculatedVar(int indexCalculatedVar, double value);
 
   /**
    * @brief get the values of all variables at the initial time
@@ -822,6 +839,18 @@ class SubModel {
    * @return current simulation context to use
    */
   inline const std::string& getWorkingDirectory() { return workingDirectory_; }
+
+  /**
+   * @brief set the method used to compute the jacobian of the modelica models
+   * @param jacobianType method used to compute the jacobian
+   */
+  inline void setJacobianType(const jacobianType_t jacobianType) { jacobianType_ = jacobianType; }
+
+  /**
+   * @brief get the method used to compute the jacobian of the modelica models
+   * @return method used to compute the jacobian
+   */
+  inline jacobianType_t getJacobianType() const { return jacobianType_; }
 
   /**
    * @brief get the associations between one variable and its name
@@ -1582,6 +1611,7 @@ class SubModel {
 
   std::vector<double> calculatedVars_;  ///< local buffer to fill when calculating calculated variables
   std::vector<double> calculatedVarsInit_;  ///< local buffer to fill when calculating calculated variables for init model
+  bool calculatedVarsUpToDate_ = false;  ///< whether calculatedVars_/calculatedVarsInit_ still reflect the current y/y'
   std::unordered_map<std::string, boost::shared_ptr<Variable> > variablesByName_;  ///< association between variables and its name for dynamic model
   std::unordered_map<std::string, boost::shared_ptr<Variable> > variablesByNameInit_;  ///< association between variables and its name for init model
 
@@ -1661,6 +1691,8 @@ class SubModel {
   bool isInitProcess_;  ///< whether the init process (or the standard dynamic simulation) is running
 
   bool isUpdatable_;   ///< indicate if subModel is an updatable model (or connector to updatable model)
+
+  jacobianType_t jacobianType_;  ///< method used to compute the jacobian of the modelica models (configuration of the simulation)
 };
 
 }  // namespace DYN

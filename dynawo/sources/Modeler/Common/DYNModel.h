@@ -412,6 +412,18 @@ class Model {
   virtual void updateCalculatedVarForCurves() const = 0;
 
   /**
+   * @brief save the values of the calculated variables needed for curves before the discrete variables are updated by an event
+   */
+  virtual void saveCalculatedVarForCurvesBeforeEvent() = 0;
+
+  /**
+   * @brief set back the calculated variables needed for curves to the values saved before the last event
+   *
+   * @return false if no value was saved since the last call
+   */
+  virtual bool restoreCalculatedVarForCurvesBeforeEvent() = 0;
+
+  /**
    * @brief export the parameters of the model for dump
    *
    * @param mapParameters map associating the file where parameters should be dumped with the stream of parameters
@@ -487,6 +499,12 @@ class Model {
    * @param workingDirectory Simulation working directory to use
    */
   virtual void setWorkingDirectory(const std::string& workingDirectory) = 0;
+
+  /**
+   * @brief set the method used to compute the jacobian of the modelica models
+   * @param jacobianType method used to compute the jacobian
+   */
+  virtual void setJacobianType(jacobianType_t jacobianType) = 0;
 
    /**
    * @brief Print all variables names.

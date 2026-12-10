@@ -33,7 +33,7 @@ void ModelGeneratorPQ_Dyn::setupDataStruc()
   data->simulationInfo->daeModeData = (DAEMODE_DATA *)calloc(1,sizeof(DAEMODE_DATA));
   data->nbDummy = 0;
   data->modelData->nStates = 4;
-  data->modelData->nVariablesReal = 9;
+  data->modelData->nVariablesReal = 8;
   data->modelData->nDiscreteReal = 4;
   data->modelData->nVariablesInteger = 3;
   data->modelData->nVariablesBoolean = 9;
@@ -72,11 +72,13 @@ void ModelGeneratorPQ_Dyn::setupDataStruc()
   data->simulationInfo->daeModeData->nResidualVars = 4;
   data->simulationInfo->daeModeData->nAuxiliaryVars = 0;
 
-  data->nbVars =9;
-  data->nbF = 5;
-  data->nbModes = 2;
+  jacobian = (SYMBOLICJACOBIAN *)calloc(1,sizeof(SYMBOLICJACOBIAN));
+
+  data->nbVars =8;
+  data->nbF = 4;
+  data->nbModes = 3;
   data->nbZ = 4;
-  data->nbCalculatedVars = 3;
+  data->nbCalculatedVars = 4;
   data->nbDelays = 0;
   data->constCalcVars.resize(0, 0.);
 }
@@ -92,6 +94,8 @@ void ModelGeneratorPQ_Dyn::initializeDataStruc()
   int nb;
   nb = (data->modelData->nVariablesReal > 0) ? data->modelData->nVariablesReal : 0;
   data->simulationInfo->realVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
+  jacobian->seedVars = (modelica_real*) calloc(nb, sizeof(modelica_real));
+  jacobian->tmpVars = (modelica_real*) calloc(nb > 2 ? nb : 2, sizeof(modelica_real));
 
   nb = (data->modelData->nStates > 0) ? data->modelData->nStates  : 0;
   data->simulationInfo->derivativesVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
@@ -224,7 +228,7 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
   if (type != DIFFERENTIAL_EQ) {
   {
   // ----- GeneratorPQ_eqFunction_74 -----
-  (data->simulationInfo->daeModeData->residualVars[2]) /* $DAEres6 DAE_RESIDUAL_VAR */ = ((data->localData[0]->realVars[3] /* generator.terminal.V.re STATE(1) */)) * ((data->localData[0]->realVars[7] /* generator.terminal.i.im variable */)) + ((-(data->localData[0]->realVars[2] /* generator.terminal.V.im STATE(1) */))) * ((data->localData[0]->realVars[8] /* generator.terminal.i.re variable */)) - (data->localData[0]->realVars[6] /* generator.SGenPu.im variable */);
+  (data->simulationInfo->daeModeData->residualVars[2]) /* $DAEres6 DAE_RESIDUAL_VAR */ = ((data->localData[0]->realVars[3] /* generator.terminal.V.re STATE(1) */)) * ((data->localData[0]->realVars[6] /* generator.terminal.i.im variable */)) + ((-(data->localData[0]->realVars[2] /* generator.terminal.V.im STATE(1) */))) * ((data->localData[0]->realVars[7] /* generator.terminal.i.re variable */)) - (data->localData[0]->realVars[5] /* generator.SGenPu.im variable */);
     f[0] = data->simulationInfo->daeModeData->residualVars[2] /* $DAEres6 DAE_RESIDUAL_VAR */;
 
   }
@@ -232,26 +236,8 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
 
   {
   // ----- GeneratorPQ_eqFunction_75 -----
-  (data->simulationInfo->daeModeData->residualVars[0]) /* $DAEres4 DAE_RESIDUAL_VAR */ = ((-(data->localData[0]->realVars[3] /* generator.terminal.V.re STATE(1) */))) * ((data->localData[0]->realVars[8] /* generator.terminal.i.re variable */)) - (data->localData[0]->realVars[4] /* generator.PGenPu variable */) - (((data->localData[0]->realVars[2] /* generator.terminal.V.im STATE(1) */)) * ((data->localData[0]->realVars[7] /* generator.terminal.i.im variable */)));
+  (data->simulationInfo->daeModeData->residualVars[0]) /* $DAEres4 DAE_RESIDUAL_VAR */ = ((-(data->localData[0]->realVars[3] /* generator.terminal.V.re STATE(1) */))) * ((data->localData[0]->realVars[7] /* generator.terminal.i.re variable */)) - (data->localData[0]->realVars[4] /* generator.PGenPu variable */) - (((data->localData[0]->realVars[2] /* generator.terminal.V.im STATE(1) */)) * ((data->localData[0]->realVars[6] /* generator.terminal.i.im variable */)));
     f[1] = data->simulationInfo->daeModeData->residualVars[0] /* $DAEres4 DAE_RESIDUAL_VAR */;
-
-  }
-
-
-  {
-  // ----- GeneratorPQ_eqFunction_89 -----
-  modelica_boolean tmp8;
-  modelica_real tmp9;
-  tmp8 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
-  if(tmp8)
-  {
-    tmp9 = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */) - ((-0.01) * (((data->localData[0]->realVars[0] /* generator.deltaPmRefPu STATE(1) */)) * ((data->simulationInfo->realParameter[7] /* generator.PNom PARAM */)))) - (((data->simulationInfo->realParameter[0] /* generator.AlphaPu PARAM */)) * ((data->localData[0]->realVars[1] /* generator.omegaRefPu STATE(1) */) - 1.0));
-  }
-  else
-  {
-    tmp9 = 0.0;
-  }
-  f[2] = data->localData[0]->realVars[5] /*  generator.PGenRawPu variable  */ - ( tmp9 );
 
   }
 
@@ -263,14 +249,14 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
   tmp22 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
   if(tmp22)
   {
-    tmp23 = (data->localData[0]->realVars[6] /* generator.SGenPu.im variable */) - (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
+    tmp23 = (data->localData[0]->realVars[5] /* generator.SGenPu.im variable */) - (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
   }
   else
   {
-    tmp23 = (data->localData[0]->realVars[7] /* generator.terminal.i.im variable */);
+    tmp23 = (data->localData[0]->realVars[6] /* generator.terminal.i.im variable */);
   }
   (data->simulationInfo->daeModeData->residualVars[1]) /* $DAEres5 DAE_RESIDUAL_VAR */ = tmp23;
-    f[3] = data->simulationInfo->daeModeData->residualVars[1] /* $DAEres5 DAE_RESIDUAL_VAR */;
+    f[2] = data->simulationInfo->daeModeData->residualVars[1] /* $DAEres5 DAE_RESIDUAL_VAR */;
 
   }
 
@@ -300,7 +286,7 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
       }
       else
       {
-        tmp25 = (data->localData[0]->realVars[5] /* generator.PGenRawPu variable */);
+        tmp25 = (evalCalculatedVarI(1) /* generator.PGenRawPu variable */);
       }
       tmp27 = tmp25;
     }
@@ -308,10 +294,10 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
   }
   else
   {
-    tmp29 = (data->localData[0]->realVars[8] /* generator.terminal.i.re variable */);
+    tmp29 = (data->localData[0]->realVars[7] /* generator.terminal.i.re variable */);
   }
   (data->simulationInfo->daeModeData->residualVars[3]) /* $DAEres7 DAE_RESIDUAL_VAR */ = tmp29;
-    f[4] = data->simulationInfo->daeModeData->residualVars[3] /* $DAEres7 DAE_RESIDUAL_VAR */;
+    f[3] = data->simulationInfo->daeModeData->residualVars[3] /* $DAEres7 DAE_RESIDUAL_VAR */;
 
   }
 
@@ -319,10 +305,16 @@ void ModelGeneratorPQ_Dyn::setFomc(double * f, propertyF_t type)
   }
 }
 
-modeChangeType_t ModelGeneratorPQ_Dyn::evalMode(const double t) const
+modeChangeType_t ModelGeneratorPQ_Dyn::evalMode(const double t)
 {
   modeChangeType_t modeChangeType = NO_MODE;
  
+
+  // ----- Mode for GeneratorPQ_eqFunction_103 --------- 
+  // generator.converter.u != pre(generator.converter.u)
+  if (doubleNotEquals(data->localData[0]->integerDoubleVars[0], data->simulationInfo->integerDoubleVarsPre[0])) {
+      modeChangeType = ALGEBRAIC_MODE;
+  }
 
   // ----- Mode for GeneratorPQ_eqFunction_105 --------- 
   // generator.pStatus != pre(generator.pStatus)
@@ -330,9 +322,10 @@ modeChangeType_t ModelGeneratorPQ_Dyn::evalMode(const double t) const
       modeChangeType = ALGEBRAIC_MODE;
   }
 
-  // ----- Mode for GeneratorPQ_eqFunction_89 --------- 
   // ----- Mode for GeneratorPQ_eqFunction_104 --------- 
   // ----- Mode for GeneratorPQ_eqFunction_105 --------- 
+  // ----- Mode for GeneratorPQ_eqFunction_88 --------- 
+  // ----- Mode for GeneratorPQ_eqFunction_89 --------- 
   // generator.running != pre(generator.running)
   if (doubleNotEquals(data->localData[0]->discreteVars[0], data->simulationInfo->discreteVarsPre[0])) {
     return ALGEBRAIC_J_UPDATE_MODE;
@@ -351,7 +344,7 @@ void ModelGeneratorPQ_Dyn::setZomc()
   modelica_real tmp21;
   tmp20 = 1.0;
   tmp21 = fabs((data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */));
-  relationhysteresis(tmp19, (data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp20, tmp21, 3, Less);
+  relationhysteresis(tmp19, (getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp20, tmp21, 3, Less);
   (data->localData[0]->booleanVars[0] /* $whenCondition1 DISCRETE */) = (tmp19 && ((data->simulationInfo->integerDoubleVarsPre[1] /* generator.pStatus DISCRETE */) == 3));
  
 
@@ -361,7 +354,7 @@ void ModelGeneratorPQ_Dyn::setZomc()
   modelica_real tmp18;
   tmp17 = 1.0;
   tmp18 = fabs((data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */));
-  relationhysteresis(tmp16, (data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp17, tmp18, 2, Greater);
+  relationhysteresis(tmp16, (getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp17, tmp18, 2, Greater);
   (data->localData[0]->booleanVars[1] /* $whenCondition2 DISCRETE */) = (tmp16 && ((data->simulationInfo->integerDoubleVarsPre[1] /* generator.pStatus DISCRETE */) == 2));
  
 
@@ -371,7 +364,7 @@ void ModelGeneratorPQ_Dyn::setZomc()
   modelica_real tmp15;
   tmp14 = 1.0;
   tmp15 = fabs((data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */));
-  relationhysteresis(tmp13, (data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp14, tmp15, 1, LessEq);
+  relationhysteresis(tmp13, (getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp14, tmp15, 1, LessEq);
   (data->localData[0]->booleanVars[2] /* $whenCondition3 DISCRETE */) = (tmp13 && ((data->simulationInfo->integerDoubleVarsPre[1] /* generator.pStatus DISCRETE */) != 2));
  
 
@@ -381,7 +374,7 @@ void ModelGeneratorPQ_Dyn::setZomc()
   modelica_real tmp12;
   tmp11 = 1.0;
   tmp12 = fabs((data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */));
-  relationhysteresis(tmp10, (data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp11, tmp12, 0, GreaterEq);
+  relationhysteresis(tmp10, (getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp11, tmp12, 0, GreaterEq);
   (data->localData[0]->booleanVars[3] /* $whenCondition4 DISCRETE */) = (tmp10 && ((data->simulationInfo->integerDoubleVarsPre[1] /* generator.pStatus DISCRETE */) != 3));
  
 
@@ -504,19 +497,19 @@ void ModelGeneratorPQ_Dyn::setGomc(state_g * gout)
 
   tmp_zc13 = 1.0;
   tmp_zc14 = fabs((data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */));
-  tmp_zc12 = GreaterEqZC((data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp_zc13, tmp_zc14, data->simulationInfo->storedRelations[0]);
+  tmp_zc12 = GreaterEqZC((getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp_zc13, tmp_zc14, data->simulationInfo->storedRelations[0]);
 
   tmp_zc16 = 1.0;
   tmp_zc17 = fabs((data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */));
-  tmp_zc15 = LessEqZC((data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp_zc16, tmp_zc17, data->simulationInfo->storedRelations[1]);
+  tmp_zc15 = LessEqZC((getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp_zc16, tmp_zc17, data->simulationInfo->storedRelations[1]);
 
   tmp_zc19 = 1.0;
   tmp_zc20 = fabs((data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */));
-  tmp_zc18 = GreaterZC((data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp_zc19, tmp_zc20, data->simulationInfo->storedRelations[2]);
+  tmp_zc18 = GreaterZC((getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[6] /* generator.PMinPu PARAM */), tmp_zc19, tmp_zc20, data->simulationInfo->storedRelations[2]);
 
   tmp_zc22 = 1.0;
   tmp_zc23 = fabs((data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */));
-  tmp_zc21 = LessZC((data->localData[0]->realVars[5] /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp_zc22, tmp_zc23, data->simulationInfo->storedRelations[3]);
+  tmp_zc21 = LessZC((getCalculatedVar((this)->getModelManager(), 1) /* generator.PGenRawPu variable */), (data->simulationInfo->realParameter[4] /* generator.PMaxPu PARAM */), tmp_zc22, tmp_zc23, data->simulationInfo->storedRelations[3]);
 
   tmp_zc25 = 1.0;
   tmp_zc26 = 999999.0;
@@ -541,9 +534,9 @@ void ModelGeneratorPQ_Dyn::setY0omc()
   data->localData[0]->realVars[2] /* generator.terminal.V.im */ = (data->simulationInfo->realParameter[12] /* generator.u0Pu.im PARAM */);
   data->localData[0]->realVars[3] /* generator.terminal.V.re */ = (data->simulationInfo->realParameter[13] /* generator.u0Pu.re PARAM */);
   data->localData[0]->realVars[4] /* generator.PGenPu */ = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */);
-  data->localData[0]->realVars[6] /* generator.SGenPu.im */ = (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
-  data->localData[0]->realVars[7] /* generator.terminal.i.im */ = (data->simulationInfo->realParameter[10] /* generator.i0Pu.im PARAM */);
-  data->localData[0]->realVars[8] /* generator.terminal.i.re */ = (data->simulationInfo->realParameter[11] /* generator.i0Pu.re PARAM */);
+  data->localData[0]->realVars[5] /* generator.SGenPu.im */ = (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
+  data->localData[0]->realVars[6] /* generator.terminal.i.im */ = (data->simulationInfo->realParameter[10] /* generator.i0Pu.im PARAM */);
+  data->localData[0]->realVars[7] /* generator.terminal.i.re */ = (data->simulationInfo->realParameter[11] /* generator.i0Pu.re PARAM */);
   data->localData[0]->discreteVars[0] /* generator.running */ = fromNativeBool ( ((toNativeBool (data->simulationInfo->realParameter[14] /* generator.Running0 PARAM */))));
   data->localData[0]->discreteVars[1] /* generator.switchOffSignal1 */ = fromNativeBool ( ((toNativeBool (data->simulationInfo->realParameter[15] /* generator.SwitchOffSignal10 PARAM */))));
   data->localData[0]->discreteVars[2] /* generator.switchOffSignal2 */ = fromNativeBool ( ((toNativeBool (data->simulationInfo->realParameter[16] /* generator.SwitchOffSignal20 PARAM */))));
@@ -553,7 +546,6 @@ void ModelGeneratorPQ_Dyn::setY0omc()
   {
     (data->localData[0]->integerDoubleVars[0] /* generator.converter.u DISCRETE */) = ((modelica_integer)((data->localData[0]->integerDoubleVars[2] /* generator.state DISCRETE */)));
   }
-  data->localData[0]->realVars[5] /* generator.PGenRawPu */ = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */);
 }
 
 void ModelGeneratorPQ_Dyn::callCustomParametersConstructors()
@@ -567,10 +559,9 @@ void ModelGeneratorPQ_Dyn::evalStaticYType_omc(propertyContinuousVar_t* yType)
    yType[ 2 ] = EXTERNAL;   /* generator_terminal_V_im (rSta) - external variables */
    yType[ 3 ] = EXTERNAL;   /* generator_terminal_V_re (rSta) - external variables */
    yType[ 4 ] = ALGEBRAIC;   /* generator_PGenPu (rAlg)  */
-   yType[ 5 ] = ALGEBRAIC;   /* generator_PGenRawPu (rAlg)  */
-   yType[ 6 ] = ALGEBRAIC;   /* generator_SGenPu_im (rAlg)  */
-   yType[ 7 ] = ALGEBRAIC;   /* generator_terminal_i_im (rAlg)  */
-   yType[ 8 ] = ALGEBRAIC;   /* generator_terminal_i_re (rAlg)  */
+   yType[ 5 ] = ALGEBRAIC;   /* generator_SGenPu_im (rAlg)  */
+   yType[ 6 ] = ALGEBRAIC;   /* generator_terminal_i_im (rAlg)  */
+   yType[ 7 ] = ALGEBRAIC;   /* generator_terminal_i_re (rAlg)  */
 }
 
 void ModelGeneratorPQ_Dyn::evalDynamicYType_omc(propertyContinuousVar_t* yType)
@@ -583,7 +574,6 @@ void ModelGeneratorPQ_Dyn::evalStaticFType_omc(propertyF_t* fType)
    fType[ 1 ] = ALGEBRAIC_EQ;
    fType[ 2 ] = ALGEBRAIC_EQ;
    fType[ 3 ] = ALGEBRAIC_EQ;
-   fType[ 4 ] = ALGEBRAIC_EQ;
 }
 
 void ModelGeneratorPQ_Dyn::evalDynamicFType_omc(propertyF_t* fType)
@@ -651,7 +641,6 @@ void ModelGeneratorPQ_Dyn::defineVariables(std::vector<boost::shared_ptr<Variabl
     {"generator_terminal_V_im", nullptr, CONTINUOUS, false, false},
     {"generator_terminal_V_re", nullptr, CONTINUOUS, false, false},
     {"generator_PGenPu", nullptr, CONTINUOUS, false, false},
-    {"generator_PGenRawPu", nullptr, CONTINUOUS, false, false},
     {"generator_SGenPu_im", nullptr, CONTINUOUS, false, false},
     {"generator_terminal_i_im", nullptr, FLOW, false, false},
     {"generator_terminal_i_re", nullptr, FLOW, false, false},
@@ -666,6 +655,7 @@ void ModelGeneratorPQ_Dyn::defineVariables(std::vector<boost::shared_ptr<Variabl
     {"generator_switchOffSignal2", nullptr, BOOLEAN, false, false},
     {"generator_switchOffSignal3", nullptr, BOOLEAN, false, false},
     {"generator_PGen", nullptr, CONTINUOUS, false, true},
+    {"generator_PGenRawPu", nullptr, CONTINUOUS, false, true},
     {"generator_UPu", nullptr, CONTINUOUS, false, true},
     {"generator_genState", nullptr, CONTINUOUS, false, true},
   };
@@ -714,6 +704,41 @@ void ModelGeneratorPQ_Dyn::defineParameters(std::vector<ParameterModeler>& param
   {
     parameters.push_back(ParameterModeler(parameterModelerData.name, parameterModelerData.valueType, parameterModelerData.scope));
   }
+}
+
+void ModelGeneratorPQ_Dyn::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
+{
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
+  jacobian->dae_cj = cj;
+
+  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
+  jacobian->seedVars[varIndex] = 1.;
+
+
+  {
+  // ----- GeneratorPQ_eqFunction_74 -----
+  }
+
+  {
+  // ----- GeneratorPQ_eqFunction_75 -----
+  }
+
+  {
+  // ----- GeneratorPQ_eqFunction_104 -----
+  }
+
+  {
+  // ----- GeneratorPQ_eqFunction_105 -----
+  }
+
+}
+
+void ModelGeneratorPQ_Dyn::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(4, std::vector<int>());
 }
 
 void ModelGeneratorPQ_Dyn::defineElements(std::vector<Element>& elements, std::map<std::string, int >& mapElement)
@@ -844,10 +869,9 @@ void ModelGeneratorPQ_Dyn::evalFAdept(const std::vector<adept::adouble> & x,
     generator_terminal_V_im : x[2]
     generator_terminal_V_re : x[3]
     generator_PGenPu : x[4]
-    generator_PGenRawPu : x[5]
-    generator_SGenPu_im : x[6]
-    generator_terminal_i_im : x[7]
-    generator_terminal_i_re : x[8]
+    generator_SGenPu_im : x[5]
+    generator_terminal_i_im : x[6]
+    generator_terminal_i_re : x[7]
     der(generator_deltaPmRefPu) : xd[0]
     der(generator_omegaRefPu) : xd[1]
     der(generator_terminal_V_im) : xd[2]
@@ -860,32 +884,14 @@ void ModelGeneratorPQ_Dyn::evalFAdept(const std::vector<adept::adouble> & x,
   adept::adouble $DAEres7;
   // ----- GeneratorPQ_eqFunction_74 -----
   {
-    res[0] = (x[3]) * (x[7]) + ((-x[2])) * (x[8]) - x[6];
+    res[0] = (x[3]) * (x[6]) + ((-x[2])) * (x[7]) - x[5];
 
   }
 
 
   // ----- GeneratorPQ_eqFunction_75 -----
   {
-    res[1] = ((-x[3])) * (x[8]) - x[4] - ((x[2]) * (x[7]));
-
-  }
-
-
-  // ----- GeneratorPQ_eqFunction_89 -----
-  {
-  modelica_boolean tmp8;
-  adept::adouble tmp9;
-  tmp8 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
-  if(tmp8)
-  {
-    tmp9 = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */) - ((-0.01) * ((x[0]) * ((data->simulationInfo->realParameter[7] /* generator.PNom PARAM */)))) - (((data->simulationInfo->realParameter[0] /* generator.AlphaPu PARAM */)) * (x[1] - 1.0));
-  }
-  else
-  {
-    tmp9 = 0.0;
-  }
-  res[2] = x[5] - ( tmp9 );
+    res[1] = ((-x[3])) * (x[7]) - x[4] - ((x[2]) * (x[6]));
 
   }
 
@@ -897,13 +903,13 @@ void ModelGeneratorPQ_Dyn::evalFAdept(const std::vector<adept::adouble> & x,
   tmp22 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
   if(tmp22)
   {
-    tmp23 = x[6] - (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
+    tmp23 = x[5] - (data->simulationInfo->realParameter[8] /* generator.QGen0Pu PARAM */);
   }
   else
   {
-    tmp23 = x[7];
+    tmp23 = x[6];
   }
-    res[3] = tmp23;
+    res[2] = tmp23;
 
   }
 
@@ -933,7 +939,17 @@ void ModelGeneratorPQ_Dyn::evalFAdept(const std::vector<adept::adouble> & x,
       }
       else
       {
-        tmp25 = x[5];
+        tmp25 = ([&]() {
+  std::vector<int> calcVarIndexes;
+  getIndexesOfVariablesUsedForCalculatedVarI(1, calcVarIndexes);
+  std::vector<adept::adouble> calcVarX(calcVarIndexes.size());
+  std::vector<adept::adouble> calcVarXP(calcVarIndexes.size());
+  for (size_t k = 0; k < calcVarIndexes.size(); ++k) {
+    calcVarX[k] = x[calcVarIndexes[k]];
+    calcVarXP[k] = xd[calcVarIndexes[k]];
+  }
+  return evalCalculatedVarIAdept(1, 0, calcVarX, calcVarXP); /* generator.PGenRawPu */
+}() /* generator.PGenRawPu variable */);
       }
       tmp27 = tmp25;
     }
@@ -941,9 +957,9 @@ void ModelGeneratorPQ_Dyn::evalFAdept(const std::vector<adept::adouble> & x,
   }
   else
   {
-    tmp29 = x[8];
+    tmp29 = x[7];
   }
-    res[4] = tmp29;
+    res[3] = tmp29;
 
   }
 
@@ -1026,9 +1042,8 @@ void ModelGeneratorPQ_Dyn::setFequations(std::map<int,std::string>& fEquationInd
   //Note: fictive equations are not added. fEquationIndex.size() = sizeF() - Nunmber of fictive equations.
   fEquationIndex[0] = "$DAEres6 = generator.terminal.V.re * generator.terminal.i.im + (-generator.terminal.V.im) * generator.terminal.i.re - generator.SGenPu.im";//equation_index_omc:74
   fEquationIndex[1] = "$DAEres4 = (-generator.terminal.V.re) * generator.terminal.i.re - generator.PGenPu - generator.terminal.V.im * generator.terminal.i.im";//equation_index_omc:75
-  fEquationIndex[2] = "generator.PGenRawPu = if generator.running then generator.PGen0Pu - (-0.01) * generator.deltaPmRefPu * generator.PNom - generator.AlphaPu * (generator.omegaRefPu - 1.0) else 0.0";//equation_index_omc:89
-  fEquationIndex[3] = "$DAEres5 = if generator.running then generator.SGenPu.im - generator.QGen0Pu else generator.terminal.i.im";//equation_index_omc:104
-  fEquationIndex[4] = "$DAEres7 = if generator.running then generator.PGenPu - (if generator.pStatus == generator.PStatus.LimitPMax then generator.PMaxPu else if generator.pStatus == generator.PStatus.LimitPMin then generator.PMinPu else generator.PGenRawPu) else generator.terminal.i.re";//equation_index_omc:105
+  fEquationIndex[2] = "$DAEres5 = if generator.running then generator.SGenPu.im - generator.QGen0Pu else generator.terminal.i.im";//equation_index_omc:104
+  fEquationIndex[3] = "$DAEres7 = if generator.running then generator.PGenPu - (if generator.pStatus == generator.PStatus.LimitPMax then generator.PMaxPu else if generator.pStatus == generator.PStatus.LimitPMin then generator.PMinPu else generator.PGenRawPu) else generator.terminal.i.re";//equation_index_omc:105
 }
 
 void ModelGeneratorPQ_Dyn::setGequations(std::map<int,std::string>& gEquationIndex)
@@ -1064,6 +1079,20 @@ void ModelGeneratorPQ_Dyn::evalCalculatedVars(std::vector<double>& calculatedVar
       calculatedVars[0] /* generator.PGen*/ = (100.0) * ((data->localData[0]->realVars[4] /* generator.PGenPu variable */));
   }
   {
+    modelica_boolean tmp8;
+    modelica_real tmp9;
+    tmp8 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
+    if(tmp8)
+    {
+      tmp9 = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */) - ((-0.01) * (((data->localData[0]->realVars[0] /* generator.deltaPmRefPu STATE(1) */)) * ((data->simulationInfo->realParameter[7] /* generator.PNom PARAM */)))) - (((data->simulationInfo->realParameter[0] /* generator.AlphaPu PARAM */)) * ((data->localData[0]->realVars[1] /* generator.omegaRefPu STATE(1) */) - 1.0));
+    }
+    else
+    {
+      tmp9 = 0.0;
+    }
+      calculatedVars[1] /* generator.PGenRawPu*/ = tmp9;
+  }
+  {
     modelica_real tmp3;
     modelica_real tmp4;
     modelica_real tmp5;
@@ -1080,20 +1109,35 @@ void ModelGeneratorPQ_Dyn::evalCalculatedVars(std::vector<double>& calculatedVar
     {
       tmp7 = 0.0;
     }
-      calculatedVars[1] /* generator.UPu*/ = tmp7;
+      calculatedVars[2] /* generator.UPu*/ = tmp7;
   }
   {
-      calculatedVars[2] /* generator.genState*/ = ((modelica_real)(data->localData[0]->integerDoubleVars[0] /* generator.converter.u DISCRETE */));
+      calculatedVars[3] /* generator.genState*/ = ((modelica_real)(data->localData[0]->integerDoubleVars[0] /* generator.converter.u DISCRETE */));
   }
 }
 
-double ModelGeneratorPQ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
+double ModelGeneratorPQ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar)
 {
   if (iCalculatedVar == 0)  /* generator.PGen */
   {
       return (100.0) * ((data->localData[0]->realVars[4] /* generator.PGenPu variable */));
   }
-  if (iCalculatedVar == 1)  /* generator.UPu */
+  if (iCalculatedVar == 1)  /* generator.PGenRawPu */
+  {
+    modelica_boolean tmp8;
+    modelica_real tmp9;
+    tmp8 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
+    if(tmp8)
+    {
+      tmp9 = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */) - ((-0.01) * (((data->localData[0]->realVars[0] /* generator.deltaPmRefPu STATE(1) */)) * ((data->simulationInfo->realParameter[7] /* generator.PNom PARAM */)))) - (((data->simulationInfo->realParameter[0] /* generator.AlphaPu PARAM */)) * ((data->localData[0]->realVars[1] /* generator.omegaRefPu STATE(1) */) - 1.0));
+    }
+    else
+    {
+      tmp9 = 0.0;
+    }
+      return tmp9;
+  }
+  if (iCalculatedVar == 2)  /* generator.UPu */
   {
     modelica_real tmp3;
     modelica_real tmp4;
@@ -1113,7 +1157,7 @@ double ModelGeneratorPQ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
     }
       return tmp7;
   }
-  if (iCalculatedVar == 2)  /* generator.genState */
+  if (iCalculatedVar == 3)  /* generator.genState */
   {
       return ((modelica_real)(data->localData[0]->integerDoubleVars[0] /* generator.converter.u DISCRETE */));
   }
@@ -1121,7 +1165,7 @@ double ModelGeneratorPQ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
 }
 
 #ifdef _ADEPT_
-adept::adouble ModelGeneratorPQ_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd) const
+adept::adouble ModelGeneratorPQ_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd)
 {
   if (iCalculatedVar == 0)  /* generator.PGen */
   {
@@ -1129,7 +1173,24 @@ adept::adouble ModelGeneratorPQ_Dyn::evalCalculatedVarIAdept(unsigned iCalculate
   }
 
 
-  if (iCalculatedVar == 1)  /* generator.UPu */
+  if (iCalculatedVar == 1)  /* generator.PGenRawPu */
+  {
+    modelica_boolean tmp8;
+    adept::adouble tmp9;
+    tmp8 = (modelica_boolean)((toNativeBool (data->localData[0]->discreteVars[0] /* generator.running DISCRETE */)));
+    if(tmp8)
+    {
+      tmp9 = (data->simulationInfo->realParameter[2] /* generator.PGen0Pu PARAM */) - ((-0.01) * ((x[indexOffset +0]) * ((data->simulationInfo->realParameter[7] /* generator.PNom PARAM */)))) - (((data->simulationInfo->realParameter[0] /* generator.AlphaPu PARAM */)) * (x[indexOffset +1] - 1.0));
+    }
+    else
+    {
+      tmp9 = 0.0;
+    }
+      return tmp9;
+  }
+
+
+  if (iCalculatedVar == 2)  /* generator.UPu */
   {
     adept::adouble tmp3;
     adept::adouble tmp4;
@@ -1151,7 +1212,7 @@ adept::adouble ModelGeneratorPQ_Dyn::evalCalculatedVarIAdept(unsigned iCalculate
   }
 
 
-  if (iCalculatedVar == 2)  /* generator.genState */
+  if (iCalculatedVar == 3)  /* generator.genState */
   {
       return ((modelica_real)(data->localData[0]->integerDoubleVars[0] /* generator.converter.u DISCRETE */));
   }
@@ -1166,7 +1227,11 @@ void ModelGeneratorPQ_Dyn::getIndexesOfVariablesUsedForCalculatedVarI(unsigned i
   if (iCalculatedVar == 0)  /* generator.PGen */ {
     indexes.push_back(4);
   }
-  if (iCalculatedVar == 1)  /* generator.UPu */ {
+  if (iCalculatedVar == 1)  /* generator.PGenRawPu */ {
+    indexes.push_back(0);
+    indexes.push_back(1);
+  }
+  if (iCalculatedVar == 2)  /* generator.UPu */ {
     indexes.push_back(2);
     indexes.push_back(3);
   }

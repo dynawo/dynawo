@@ -199,7 +199,6 @@ SparseMatrix::erase(const std::unordered_set<int>& rows, const std::unordered_se
         if (itL == rows.end()) {
           // New line number
           const int rowNum = correspondance[iRow];
-          // Copy of the value
           // Copy of the value as stored: the terms were already filtered when the matrix was filled
           M.addStructuralTerm(rowNum, Ax_[ind]);
         }

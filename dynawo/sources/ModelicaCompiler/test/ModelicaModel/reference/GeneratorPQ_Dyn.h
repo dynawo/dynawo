@@ -31,7 +31,7 @@ namespace DYN {
     void initRpar();
     void setFomc(double * f, propertyF_t type);
     void setGomc(state_g * g);
-    modeChangeType_t evalMode(const double t) const;
+    modeChangeType_t evalMode(const double t);
     void setZomc();
     void collectSilentZ(BitMask* silentZTable);
     void setOomc();
@@ -45,13 +45,15 @@ namespace DYN {
     void setParameters( std::shared_ptr<parameters::ParametersSet> params );
     void defineVariables(std::vector< boost::shared_ptr<Variable> >& variables);
     void defineParameters(std::vector<ParameterModeler>& parameters);
+    void evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF);
+    void getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const;
     void defineElements(std::vector<Element> &elements, std::map<std::string, int>& mapElement);
     void evalCalculatedVars(std::vector<double>& calculatedVars);
-    double evalCalculatedVarI(unsigned iCalculatedVar) const;
+    double evalCalculatedVarI(unsigned iCalculatedVar);
     void getIndexesOfVariablesUsedForCalculatedVarI(unsigned iCalculatedVar, std::vector<int>& indexes) const;
 #ifdef _ADEPT_
     void evalFAdept(const std::vector<adept::adouble> &y, const std::vector<adept::adouble> &yp, std::vector<adept::adouble> &F);
-    adept::adouble evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &y, const std::vector<adept::adouble> &yp) const;
+    adept::adouble evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &y, const std::vector<adept::adouble> &yp);
 #endif
 
     void checkDataCoherence ();
@@ -62,11 +64,12 @@ namespace DYN {
     inline void setModelType(std::string modelType) { modelType_ = modelType; }
     inline ModelManager * getModelManager() const { return modelManager_; }
     inline void setModelManager (ModelManager * model) { modelManager_ = model; }
-    void checkSum(std::string & checkSum) { checkSum = std::string("27550d968d713a70f058db895da76a38"); }
+    void checkSum(std::string & checkSum) { checkSum = std::string("849cdc98e336c3ca6f4bcb770ce40048"); }
     inline bool isDataStructInitialized() const { return dataStructInitialized_; }
 
     private:
     DYNDATA * data;
+    SYMBOLICJACOBIAN* jacobian;
     ModelManager * modelManager_;
     bool dataStructInitialized_;
     std::string modelType_;
@@ -80,6 +83,7 @@ namespace DYN {
 
     private:
    //External Calls
+     #pragma GCC diagnostic ignored "-Wunused-parameter"
      #define Complex_construct( ths ) Complex_construct_p( &ths )
      #define Complex_copy(src,dst) Complex_copy_p(&src, &dst)
      #define Complex_wrap_vars( dst , in_re, in_im) Complex_wrap_vars_p( &dst , in_re, in_im)

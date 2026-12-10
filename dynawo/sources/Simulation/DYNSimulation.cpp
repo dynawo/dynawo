@@ -813,6 +813,13 @@ Simulation::initFromData(const shared_ptr<DataInterface>& data, const shared_ptr
   model_->setWorkingDirectory(context_->getWorkingDirectory());
   model_->setTimeline(timeline_);
 
+  // the environment variable overrides the jobs file, to run a whole campaign with one method
+  jacobianType_t jacobianType = jobEntry_->getSimulationEntry()->getJacobianType();
+  if (hasEnvVar("DYN_JACOBIAN_TYPE") && !str2JacobianType(getEnvVar("DYN_JACOBIAN_TYPE"), jacobianType))
+    throw DYNError(Error::SIMULATION, UnknownJacobianType, getEnvVar("DYN_JACOBIAN_TYPE"));
+  model_->setJacobianType(jacobianType);
+  Trace::info() << DYNLog(JacobianTypeUsed, JacobianTypeNames[jacobianType]) << Trace::endline;
+
   if (jobEntry_->getOutputsEntry() && jobEntry_->getOutputsEntry()->getConstraintsEntry() &&
           jobEntry_->getOutputsEntry()->getConstraintsEntry()->getFilterType() != CONSTRAINTS_DYNAFLOW)
       model_->setConstraints(constraintsCollection_);
@@ -1067,9 +1074,13 @@ Simulation::simulate() {
         printHighestDerivativesValues();
 
       BitMask solverState = solver_->getState();
-      bool modifZ = false;
       if (solverState.getFlags(ModeChange)) {
-        updateCurves(true);
+        std::vector<double> zNew;
+        model_->getCurrentZ(zNew);
+        model_->setCurrentZ(zCurrent_);
+        // curve point before the event: calculated variables saved by the solver before the discrete update
+        updateCurves(!model_->restoreCalculatedVarForCurvesBeforeEvent());
+        model_->setCurrentZ(zNew);
         model_->notifyTimeStep();
         solver_->reinit();
         model_->getCurrentZ(zCurrent_);
@@ -1078,9 +1089,12 @@ Simulation::simulate() {
       } else if (solverState.getFlags(NotSilentZChange)
           || solverState.getFlags(SilentZNotUsedInDiscreteEqChange)
           || solverState.getFlags(SilentZNotUsedInContinuousEqChange)) {
-        updateCurves(true);
+        std::vector<double> zNew;
+        model_->getCurrentZ(zNew);
+        model_->setCurrentZ(zCurrent_);
+        updateCurves(!model_->restoreCalculatedVarForCurvesBeforeEvent());
+        model_->setCurrentZ(zNew);
         model_->getCurrentZ(zCurrent_);
-        modifZ = true;
       }
 
       if (isCheckCriteriaIter)
@@ -1088,15 +1102,15 @@ Simulation::simulate() {
 
       if (iterationStep) {
         if (currentIterNb % *iterationStep == 0) {
-          updateCurves(!isCheckCriteriaIter && !modifZ);
+          updateCurves(!isCheckCriteriaIter);
         }
       } else if (timeStep) {
         if (tCurrent_ >= nextTimeStep) {
           nextTimeStep = tCurrent_ + *timeStep;
-          updateCurves(!isCheckCriteriaIter && !modifZ);
+          updateCurves(!isCheckCriteriaIter);
         }
       } else {
-        updateCurves(!isCheckCriteriaIter && !modifZ);
+        updateCurves(!isCheckCriteriaIter);
       }
 
       model_->checkDataCoherence(tCurrent_);

@@ -104,6 +104,12 @@ ModelMulti::setWorkingDirectory(const string& workingDirectory) {
 }
 
 void
+ModelMulti::setJacobianType(const jacobianType_t jacobianType) {
+  for (const auto& subModel : subModels_)
+    subModel->setJacobianType(jacobianType);
+}
+
+void
 ModelMulti::setActionBuffer(const std::shared_ptr<ActionBuffer> actionBuffer) {
   actionBuffer_ = actionBuffer;
 }
@@ -335,6 +341,11 @@ void
 ModelMulti::copyContinuousVariables(const double* y, const double* yp) {
   yLocal_.assign(y, y + sizeY());
   ypLocal_.assign(yp, yp + sizeY());
+  // y/y' just changed, whether through a genuine evalF or a solver-internal interpolation (e.g.
+  // SUNDIALS' root-search dense output, which calls this directly without ever going through
+  // evalF) -- any cached calculated variable is now potentially stale.
+  for (const auto& subModel : subModels_)
+    subModel->invalidateCalculatedVarsBuffer();
 }
 
 void ModelMulti::restoreResidual(const std::vector<double>& f) {
@@ -868,16 +879,27 @@ ModelMulti::createCalculatedVariableConnection(const shared_ptr<SubModel>& subMo
   string name = subModel1->name() + "_" + calculatedVarName1;
   bool isUpdatable = subModel1->getIsUpdatable();
 
-  if (variable1->isAlias())
+  // the connection can be made through an alias of the calculated variable, with its own local type (FLOW alias of a
+  // CONTINUOUS variable) and sign: the connector carries the value of the connected variable
+  typeVar_t localType1 = variable1->getType();
+  const bool negated1 = variable1->getNegated();
+  if (variable1->isAlias()) {
+    localType1 = dynamic_pointer_cast<VariableAlias>(variable1)->getLocalType();
     name = subModel1->name() + "_" + subModel1->getCalculatedVarName(variable1->getIndex());
+  }
+  if (negated1)
+    name += "_negated";
   boost::shared_ptr<SubModel> subModelConnector = findSubModelByName(name);
   if (!subModelConnector) {
     // Multiple connection to the same connector can happen with flow connections
-    subModelConnector = (variable1->getType() == DISCRETE || variable1->getType() == INTEGER || variable1->getType() == BOOLEAN)?
-                    setConnector(shared_ptr<ConnectorCalculatedDiscreteVariable>(new ConnectorCalculatedDiscreteVariable()),
-                    name, subModel1, variable1, isUpdatable) :
-                    setConnector(shared_ptr<ConnectorCalculatedVariable>(new ConnectorCalculatedVariable()),
-                    name, subModel1, variable1, isUpdatable);
+    if (variable1->getType() == DISCRETE || variable1->getType() == INTEGER || variable1->getType() == BOOLEAN) {
+      subModelConnector = setConnector(shared_ptr<ConnectorCalculatedDiscreteVariable>(new ConnectorCalculatedDiscreteVariable()),
+                                       name, subModel1, variable1, isUpdatable);
+    } else {
+      shared_ptr<ConnectorCalculatedVariable> connector(new ConnectorCalculatedVariable());
+      connector->setConnectedVariableProperties(localType1, negated1);
+      subModelConnector = setConnector(connector, name, subModel1, variable1, isUpdatable);
+    }
     addSubModel(subModelConnector, "");  // no library for connectors
     subModelIdxToConnectorCalcVarsIdx_[subModelByName_[subModel1->name()]].push_back(subModels_.size() - 1);
   }
@@ -1085,6 +1107,34 @@ ModelMulti::updateCalculatedVarForCurves() const {
     if (!subModel ) continue;
     subModel->updateCalculatedVar(varNum);
   }
+}
+
+void
+ModelMulti::saveCalculatedVarForCurvesBeforeEvent() {
+  curvesCalculatedVarsBeforeEvent_.resize(curvesCalculatedVarIndexes_.size());
+  for (std::size_t i = 0, iEnd = curvesCalculatedVarIndexes_.size(); i < iEnd; ++i) {
+    const boost::shared_ptr<SubModel>& subModel = curvesCalculatedVarIndexes_[i].first;
+    const unsigned varNum = curvesCalculatedVarIndexes_[i].second;
+    if (!subModel || varNum >= subModel->sizeCalculatedVar()) continue;
+    curvesCalculatedVarsBeforeEvent_[i] = subModel->evalCalculatedVarI(varNum);
+  }
+  curvesCalculatedVarsBeforeEventSaved_ = true;
+}
+
+bool
+ModelMulti::restoreCalculatedVarForCurvesBeforeEvent() {
+  if (!curvesCalculatedVarsBeforeEventSaved_)
+    return false;
+  for (std::size_t i = 0, iEnd = curvesCalculatedVarIndexes_.size(); i < iEnd; ++i) {
+    const boost::shared_ptr<SubModel>& subModel = curvesCalculatedVarIndexes_[i].first;
+    const unsigned varNum = curvesCalculatedVarIndexes_[i].second;
+    if (!subModel || varNum >= subModel->sizeCalculatedVar()) continue;
+    subModel->setCalculatedVar(static_cast<int>(varNum), curvesCalculatedVarsBeforeEvent_[i]);
+    // these values only hold for the curve point before the event: the cache must not be read as up to date afterwards
+    subModel->invalidateCalculatedVarsBuffer();
+  }
+  curvesCalculatedVarsBeforeEventSaved_ = false;
+  return true;
 }
 
 void ModelMulti::printVariableNames(const bool withVariableType) {

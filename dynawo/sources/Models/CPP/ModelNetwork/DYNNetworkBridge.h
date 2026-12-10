@@ -34,6 +34,11 @@ class NetworkBridge {
   explicit NetworkBridge(const std::string & stateVarPrefix) : stateVarPrefix_(stateVarPrefix) {}
 
   /**
+   * @brief destructor
+   */
+  virtual ~NetworkBridge();
+
+  /**
    * @brief sets the pointer to the dynamic model overriding the ModelNetwork component passed at instanciation
    * @param dynModel the pointer to the dynamic model
    */

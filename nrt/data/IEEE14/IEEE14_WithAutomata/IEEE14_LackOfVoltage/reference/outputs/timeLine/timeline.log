@@ -1,6 +1,4 @@
 0.000000 | Bus12_lineB6B12_switch | SWITCH : opening
-0.000000 | GEN____8_SM | PMIN : activation
-1.000000 | GEN____8_SM | PMIN : deactivation
 10.000000 | Bus13_lineB12B13_switch | SWITCH : opening
 10.000000 | _LOAD__12_EC | LOAD : disconnecting
 11.000000 | GEN____3_SM | PMIN : activation

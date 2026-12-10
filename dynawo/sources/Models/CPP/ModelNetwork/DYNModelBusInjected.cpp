@@ -508,7 +508,7 @@ ModelBusInjected::getIndexesOfVariablesUsedForCalculatedVarI(unsigned numCalcula
 }
 
 void
-ModelBusInjected::evalJCalculatedVarI(unsigned numCalculatedVar, vector<double>& res) const {
+ModelBusInjected::evalJCalculatedVarI(unsigned numCalculatedVar, vector<double>& res) {
   const double ur = y_[urNum_];
   const double ui = y_[uiNum_];
   switch (numCalculatedVar) {
@@ -562,7 +562,7 @@ ModelBusInjected::evalJCalculatedVarI(unsigned numCalculatedVar, vector<double>&
 }
 
 double
-ModelBusInjected::evalCalculatedVarI(unsigned numCalculatedVar) const {
+ModelBusInjected::evalCalculatedVarI(unsigned numCalculatedVar) {
   double output = 0.0;
   const double ur = y_[urNum_];
   const double ui = y_[uiNum_];
@@ -751,7 +751,13 @@ ModelBusInjected::getFinalValues(ConstraintData::kind_t kind,
   else if (kind == ConstraintData::UInfUmin)  valueMin = UpuMin_ * unom_;
   else                                        throw DYNError(Error::API, UnhandledConstraintKind, kind, id_);
 
-  valueFinal = evalCalculatedVarI(uNum_);
+  if (getSwitchOff() || voltageIsZero()) {
+    valueFinal = 0.0;
+  } else {
+    const double ur = y_[urNum_];
+    const double ui = y_[uiNum_];
+    valueFinal = sqrt(ur * ur + ui * ui) * unom_;  // Voltage module in kV
+  }
 }
 
 }  // namespace DYN
