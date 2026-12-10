@@ -10,6 +10,7 @@
 # of simulation tools for power systems.
 
 
+import sys
 import unittest
 
 
@@ -29,19 +30,21 @@ from TestTicket.TestTicket import TestTicket
 
 if __name__ == '__main__':
     test_suite = unittest.TestSuite()
+    loader = unittest.TestLoader()
 
-    test_suite.addTest(TestDyd())
-    test_suite.addTest(TestBBM())
-    test_suite.addTest(TestModelicaModel())
-    test_suite.addTest(TestModelTemplate())
-    test_suite.addTest(TestModelTemplateExpansion())
-    test_suite.addTest(TestJob())
-    test_suite.addTest(TestSolver())
-    test_suite.addTest(TestNetwork())
-    test_suite.addTest(TestCurves())
-    test_suite.addTest(TestFinalStateValues())
-    test_suite.addTest(TestPar())
-    test_suite.addTest(TestTicket())
+    test_suite.addTests(loader.loadTestsFromTestCase(TestDyd))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestBBM))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestModelicaModel))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestModelTemplate))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestModelTemplateExpansion))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestJob))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestSolver))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestNetwork))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestCurves))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestFinalStateValues))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestPar))
+    test_suite.addTests(loader.loadTestsFromTestCase(TestTicket))
 
     runner = unittest.TextTestRunner()
     result = runner.run(test_suite)
+    sys.exit(0 if result.wasSuccessful() else 1)
