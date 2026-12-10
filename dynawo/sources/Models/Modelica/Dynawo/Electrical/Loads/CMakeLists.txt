@@ -62,6 +62,8 @@ set(MODEL_FILES
   LoadAlphaBetaTwoMotorSimplified.mandatoryParam
   LoadAlphaBetaTwoMotorSimplified_INIT.mo
   LoadAlphaBetaTwoMotorSimplified_INIT.mandatoryParam
+  LoadAlphaBetaTwoMotorSimplifiedConnect_INIT.mo
+  LoadAlphaBetaTwoMotorSimplifiedConnect_INIT.mandatoryParam
   LoadAuxiliaries_INIT.mo
   LoadAuxiliaries_INIT.mandatoryParam
   LoadConnect_INIT.mo

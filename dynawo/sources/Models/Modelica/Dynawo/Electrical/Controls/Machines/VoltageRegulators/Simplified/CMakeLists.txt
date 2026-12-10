@@ -20,6 +20,10 @@ set(MODEL_FILES
   VRDTRI8.mandatoryParam
   VRDTRI8_INIT.mo
   VRDTRI8_INIT.mandatoryParam
+  VoltageRegulatorPssOel.mo
+  VoltageRegulatorPssOel.extvar
+  VoltageRegulatorPssOel.mandatoryParam
+  VoltageRegulatorPssOel_INIT.mo
   VRNordic.mo
   VRNordic.extvar
   VRNordic.mandatoryParam

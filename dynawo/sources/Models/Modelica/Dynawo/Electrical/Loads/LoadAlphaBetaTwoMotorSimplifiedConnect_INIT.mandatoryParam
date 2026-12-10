@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mandatoryParameters>
+  <mandatoryParameter name="ActiveMotorShare[1]" type="DOUBLE"/>
+  <mandatoryParameter name="ActiveMotorShare[2]" type="DOUBLE"/>
+  <mandatoryParameter name="RsPu[1]" type="DOUBLE"/>
+  <mandatoryParameter name="RsPu[2]" type="DOUBLE"/>
+  <mandatoryParameter name="RrPu[1]" type="DOUBLE"/>
+  <mandatoryParameter name="RrPu[2]" type="DOUBLE"/>
+  <mandatoryParameter name="XsPu[1]" type="DOUBLE"/>
+  <mandatoryParameter name="XsPu[2]" type="DOUBLE"/>
+  <mandatoryParameter name="XrPu[1]" type="DOUBLE"/>
+  <mandatoryParameter name="XrPu[2]" type="DOUBLE"/>
+  <mandatoryParameter name="XmPu[1]" type="DOUBLE"/>
+  <mandatoryParameter name="XmPu[2]" type="DOUBLE"/>
+</mandatoryParameters>

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mandatoryParameters>
+  <mandatoryParameter name="dZMaxPu" type="DOUBLE"/>
+  <mandatoryParameter name="dZMinPu" type="DOUBLE"/>
+  <mandatoryParameter name="FHp" type="DOUBLE"/>
+  <mandatoryParameter name="FMp" type="DOUBLE"/>
+  <mandatoryParameter name="Ivo" type="DOUBLE"/>
+  <mandatoryParameter name="PNomTurb" type="DOUBLE"/>
+  <mandatoryParameter name="Sigma" type="DOUBLE"/>
+  <mandatoryParameter name="tHp" type="DOUBLE"/>
+  <mandatoryParameter name="tLp" type="DOUBLE"/>
+  <mandatoryParameter name="tMeas" type="DOUBLE"/>
+  <mandatoryParameter name="tR" type="DOUBLE"/>
+  <mandatoryParameter name="tSm" type="DOUBLE"/>
+  <mandatoryParameter name="ZMaxPu" type="DOUBLE"/>
+  <mandatoryParameter name="ZMinPu" type="DOUBLE"/>
+  <mandatoryParameter name="Pm0Pu" type="DOUBLE"/>
+</mandatoryParameters>
