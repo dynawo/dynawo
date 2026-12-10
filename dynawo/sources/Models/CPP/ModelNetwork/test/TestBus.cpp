@@ -1208,9 +1208,9 @@ TEST(ModelsModelNetwork, ModelNetworkBusInjectedJtFlagOffIgnoresStructuralMarks)
   ASSERT_EQ(smj.Ap_[2], 0);
 }
 
-TEST(ModelsModelNetwork, ModelNetworkBusInjectedJtStructuralSelectivity) {
-  // With patternInvariantTopology on, of two zero-valued entries only the one
-  // marked structural is written.
+TEST(ModelsModelNetwork, ModelNetworkBusInjectedJtStructuralWritesAllEntries) {
+  // With patternInvariantTopology on, every zero-valued entry of the bus is written, marked structural or not:
+  // an unmarked entry (switch current, injection) may become zero when its component is disconnected.
   powsybl::iidm::Network networkIIDM("test", "test");
   ModelNetwork* network = nullptr;
   std::pair<std::shared_ptr<ModelBusInjected>, std::shared_ptr<VoltageLevelInterfaceIIDM> > p =
@@ -1227,7 +1227,74 @@ TEST(ModelsModelNetwork, ModelNetworkBusInjectedJtStructuralSelectivity) {
   smj.init(size, size);
   bus->evalJt(1., 0, smj);
 
-  ASSERT_EQ(smj.Ap_[1], 1);
+  ASSERT_EQ(smj.Ap_[1], 2);
   ASSERT_EQ(smj.Ai_[0], 0);
+  ASSERT_EQ(smj.Ai_[1], 2);
+}
+
+TEST(ModelsModelNetwork, ModelNetworkBusInjectedJtSwitchOffPatternInvariance) {
+  // With patternInvariantTopology on, a bus that is switched off writes the same pattern as when it is switched on:
+  // ur = 0 and ui = 0 on its own voltage entries, zero elsewhere.
+  powsybl::iidm::Network networkIIDM("test", "test");
+  ModelNetwork* network = nullptr;
+  std::pair<std::shared_ptr<ModelBusInjected>, std::shared_ptr<VoltageLevelInterfaceIIDM> > p =
+      createModelBus(false, false, networkIIDM, true, &network);
+  std::shared_ptr<ModelBusInjected> bus = p.first;
+  network->setPatternInvariantTopology(true);
+  bus->initSize();
+  int yNum = 0;
+  bus->init(yNum);  // ur = 0, ui = 1, ir = 2, ii = 3
+  ASSERT_EQ(bus->urYNum(), 0);
+  ASSERT_EQ(bus->uiYNum(), 1);
+  // discrete variables buffer, needed by switchOff
+  std::vector<double> z(bus->sizeZ(), 0.);
+  std::unique_ptr<bool[]> zConnected(new bool[bus->sizeZ()]);
+  for (int i = 0; i < bus->sizeZ(); ++i)
+    zConnected[i] = true;
+  bus->setReferenceZ(z.data(), zConnected.get(), 0);
+  ASSERT_FALSE(bus->getSwitchOff());
+  const int size = 8;
+
+  // Switched-on bus: own entries, plus the unmarked entries of a neighbouring component (rows 4 and 5)
+  bus->derivatives()->reset();
+  bus->evalDerivatives(1.);
+  bus->derivatives()->addDerivative(IR_DERIVATIVE, 0, 2.);
+  bus->derivatives()->addDerivative(IR_DERIVATIVE, 4, -1.5);
+  bus->derivatives()->addDerivative(II_DERIVATIVE, 1, 2.);
+  bus->derivatives()->addDerivative(II_DERIVATIVE, 5, -1.5);
+  SparseMatrix smjOn;
+  smjOn.init(size, size);
+  bus->evalJt(1., 0, smjOn);
+
+  // Switched-off bus: the neighbouring component no longer contributes
+  bus->switchOff();
+  bus->derivatives()->reset();
+  bus->evalDerivatives(1.);
+  SparseMatrix smjOff;
+  smjOff.init(size, size);
+  bus->evalJt(1., 0, smjOff);
+
+  // Same pattern: ir column {2, 0, 4}, ii column {3, 1, 5}
+  ASSERT_EQ(smjOn.Ap_[1], 3);
+  ASSERT_EQ(smjOn.Ap_[2], 6);
+  for (int i = 0; i < 3; ++i)
+    ASSERT_EQ(smjOn.Ap_[i], smjOff.Ap_[i]);
+  for (unsigned int i = 0; i < smjOn.Ap_[2]; ++i)
+    ASSERT_EQ(smjOn.Ai_[i], smjOff.Ai_[i]);
+
+  // Switched-off values: 1 on the own voltage entry of each column, 0 elsewhere
+  for (unsigned int i = 0; i < smjOff.Ap_[1]; ++i) {
+    const double expected = (static_cast<int>(smjOff.Ai_[i]) == bus->urYNum()) ? 1. : 0.;
+    ASSERT_DOUBLE_EQUALS_DYNAWO(smjOff.Ax_[i], expected);
+  }
+  for (unsigned int i = smjOff.Ap_[1]; i < smjOff.Ap_[2]; ++i) {
+    const double expected = (static_cast<int>(smjOff.Ai_[i]) == bus->uiYNum()) ? 1. : 0.;
+    ASSERT_DOUBLE_EQUALS_DYNAWO(smjOff.Ax_[i], expected);
+  }
+
+  // Switched-on values are unchanged by the structural entries
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjOn.Ax_[0], -1.);  // ir
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjOn.Ax_[1], 2.);   // ur
+  ASSERT_DOUBLE_EQUALS_DYNAWO(smjOn.Ax_[2], -1.5);
 }
 }  // namespace DYN

@@ -209,6 +209,12 @@ ModelBusInjected::evalDerivatives(const double /*cj*/) {
     derivatives_->addDerivative(IR_DERIVATIVE, irYNum_, -1);
     derivatives_->addDerivative(II_DERIVATIVE, iiYNum_, -1);
   }
+  // With patternInvariantTopology, the own voltage entries of the bus are always in its pattern: they carry
+  // the equations of the switched-off bus (ur = 0, ui = 0), so switching the bus off does not change the pattern
+  if (network_->useStructuralTerms()) {
+    derivatives_->addDerivative(IR_DERIVATIVE, urYNum(), 0., true);
+    derivatives_->addDerivative(II_DERIVATIVE, uiYNum(), 0., true);
+  }
 }
 
 void
@@ -603,7 +609,20 @@ ModelBusInjected::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix&
   Timer timer("ModelNetwork::ModelBusInjected::evalJt");
 #endif
 
-  if (getSwitchOff()) {
+  // With patternInvariantTopology, outside initialization, every derivative entry of the bus is written even when
+  // its value is zero. Derivatives::reset keeps the indices, so the pattern of the bus does not change when it is
+  // switched off or when one of its components is disconnected.
+  const bool structuralTerms = network_->useStructuralTerms();
+
+  if (getSwitchOff() && structuralTerms && !derivatives_->empty()) {
+    // same pattern as the switched-on bus: ur = 0 and ui = 0 on the own voltage entries, zero elsewhere
+    jt.changeCol();
+    for (const int index : derivatives_->getIndices(IR_DERIVATIVE))
+      jt.addStructuralTerm(index + rowOffset, index == urYNum() ? 1. : 0.);
+    jt.changeCol();
+    for (const int index : derivatives_->getIndices(II_DERIVATIVE))
+      jt.addStructuralTerm(index + rowOffset, index == uiYNum() ? 1. : 0.);
+  } else if (getSwitchOff()) {
     jt.changeCol();
     jt.addTerm(urYNum() + rowOffset, 1.0);
     jt.changeCol();
@@ -612,19 +631,14 @@ ModelBusInjected::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix&
     jt.changeCol();
     jt.changeCol();
   } else {
-    // With patternInvariantTopology, outside initialization, the derivative entries marked
-    // structural are written even when their value is zero; every other zero-valued entry is dropped.
-    const bool structuralTerms = network_->useStructuralTerms();
-
     // Column for the real part of the node current
     // ----------------------------------
     // Switching column
     jt.changeCol();
     const auto& irDerivativesValues = derivatives_->getValues(IR_DERIVATIVE);
     const auto& irDerivativesIndices = derivatives_->getIndices(IR_DERIVATIVE);
-    const auto& irDerivativesStructural = derivatives_->getStructural(IR_DERIVATIVE);
     for (unsigned int i = 0 ; i < irDerivativesIndices.size(); ++i) {
-      if (structuralTerms && irDerivativesStructural[i])
+      if (structuralTerms)
         jt.addStructuralTerm(irDerivativesIndices[i] + rowOffset, irDerivativesValues[i]);
       else
         jt.addTerm(irDerivativesIndices[i] + rowOffset, irDerivativesValues[i]);
@@ -636,9 +650,8 @@ ModelBusInjected::evalJt(const double /*cj*/, const int rowOffset, SparseMatrix&
     jt.changeCol();
     const auto& iiDerivativesValues = derivatives_->getValues(II_DERIVATIVE);
     const auto& iiDerivativesIndices = derivatives_->getIndices(II_DERIVATIVE);
-    const auto& iiDerivativesStructural = derivatives_->getStructural(II_DERIVATIVE);
     for (unsigned int i = 0 ; i < iiDerivativesIndices.size(); ++i) {
-      if (structuralTerms && iiDerivativesStructural[i])
+      if (structuralTerms)
         jt.addStructuralTerm(iiDerivativesIndices[i] + rowOffset, iiDerivativesValues[i]);
       else
         jt.addTerm(iiDerivativesIndices[i] + rowOffset, iiDerivativesValues[i]);
