@@ -1243,7 +1243,7 @@ class RawOmcFunctions:
     # @param line_with_call: line to analyze
     # @return outputs variable list
     def find_outputs_from_call(self, line_with_call):
-        ptrn_var_assigned = re.compile(r'[ \(]*data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/[ \)]* = [ ]*'+self.name+'[ ]*\((?P<rhs>[^;]+);')
+        ptrn_var_assigned = re.compile(r'[ \(]*data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/[ \)]* = [ ]*'+self.name+r'[ ]*\((?P<rhs>[^;]+);')
         match = re.match(ptrn_var_assigned, line_with_call)
         outputs = []
         if match is not None:
@@ -1263,7 +1263,7 @@ class RawOmcFunctions:
     # @param line_with_call: line to analyze
     # @return inputs variable list
     def find_inputs_from_call(self, line_with_call):
-        ptrn_var_assigned = re.compile(r'[ \(]*data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/[ \)]* = [ ]*'+self.name+'[ ]*\((?P<rhs>[^;]+);')
+        ptrn_var_assigned = re.compile(r'[ \(]*data->localData(?P<var>\S*)[ ]*\/\*(?P<varName>[ \w\$\.()\[\],]*)\*\/[ \)]* = [ ]*'+self.name+r'[ ]*\((?P<rhs>[^;]+);')
         match = re.match(ptrn_var_assigned, line_with_call)
         inputs = []
         if match is not None:
@@ -2086,6 +2086,8 @@ class Warn:
             line = line.replace("MMC_STRINGDATA","")
             line = replace_var_names(line)
             line = line.replace("threadData, ","")
+            # record constructors (*_wrap_vars) are generated without space after threadData
+            line = line.replace(THREAD_DATA_OMC_PARAM,"")
             line = sub_division_sim(line)
             if re.search(equality_prtn, line) is not None:
                 continue
