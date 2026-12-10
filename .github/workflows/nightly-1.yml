@@ -53,7 +53,26 @@ jobs:
           export DYNAWO_HOME=$(pwd)
           sed -i 's/dtw_exceptions = {}/dtw_exceptions = {"WT4ACurrentSource2020U": 15, "WT4BCurrentSource2020U": 1, "GFM_Fault" : 1, "PmConstAc6aPss3b":1, "PlantControl\/CCVSM": 0.12, "DynGFMCCVSM\/": 0.35, "GovSteamEuAc1cPss1aOmega": 0.28}/' util/nrt_diff/settings.py
           branch=$(util/envDynawo.sh display-environment | grep DYNAWO_BRANCH_NAME | cut -d '=' -f 2)
-          util/envDynawo.sh nrt || { cat nrt/output/${branch}/report.html && cat nrt/output/${branch}/nrt_nok.txt && exit 1; };
+          util/envDynawo.sh nrt -n IEEE14_TapChanger || { cat nrt/output/${branch}/report.html && cat nrt/output/${branch}/nrt_nok.txt && exit 1; };
+
+      # TEMPORARY #3874 debug of IEEE14_TapChanger global init values on OL8, to remove
+      - name: Debug IEEE14_TapChanger
+        if: ${{ always() && matrix.build-type != 'Debug' }}
+        run: |
+          export DYNAWO_HOME=$(pwd)
+          case_dir=nrt/data/IEEE14/IEEE14_WithAutomata/IEEE14_TapChanger
+          echo "==== NRT output dumpInitValues-_LOAD___3_EC.txt"
+          cat $case_dir/outputs/initValues/globalInit/dumpInitValues-_LOAD___3_EC.txt || true
+          echo "==== NRT output dumpInitValues-NETWORK.txt (bus 3)"
+          grep -i "BUS____3" $case_dir/outputs/initValues/globalInit/dumpInitValues-NETWORK.txt || true
+          debug_dir=$(mktemp -d)
+          cp -r $case_dir/* $debug_dir
+          rm -rf $debug_dir/outputs
+          sed -i 's|<dyn:appender tag="" file="dynawo.log" lvlFilter="INFO"/>|&<dyn:appender tag="" file="dynawo_debug.log" lvlFilter="DEBUG"/>|' $debug_dir/IEEE14.jobs
+          sed -i 's|<set id="2">|&<par type="BOOL" name="printReinitResiduals" value="true"/>|' $debug_dir/solvers.par
+          util/envDynawo.sh jobs $debug_dir/IEEE14.jobs || true
+          echo "==== DEBUG log up to the end of the global initialization"
+          sed -n '1,/end of global initialization/p' $debug_dir/outputs/logs/dynawo_debug.log || true
 
   omc:
     name: Linux OMC Build (${{ matrix.compiler }})
