@@ -20,6 +20,10 @@
   // the list scroll position is restored by route(), not by the browser
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
+  // preferences saved by the server (see loadPreferences): declared before state, whose initial values read them
+  let savedPreferences = null;
+  let savePreferencesTimer = null;
+
   const state = {
     results: null,
     filter: { category: "failing", search: "", family: "" },
@@ -34,11 +38,18 @@
     compare: null,
     // exploration without reference: curves plotted together per file, and the values already received
     exploreSelection: {},
-    seriesCache: null
+    seriesCache: null,
+    // colors and line widths of the curves (display settings)
+    display: null,
+    // curves of other cases added to the display: [{ id, label, files: [{ path, label }], file, names, cache }]
+    sources: []
   };
 
-  // per-viewer display preferences (storage may be unavailable: fall back to defaults)
+  // Preferences are saved by the server in the user's configuration directory, so that they are kept whatever the port
+  // or the installation of the viewer (the browser storage depends on both); the browser storage is the fallback
+  // (read-only viewer, server unreachable)
   function readPreference(key, defaultValue) {
+    if (savedPreferences && key in savedPreferences) return savedPreferences[key];
     try {
       const value = localStorage.getItem("nrtViewer." + key);
       return value === null ? defaultValue : JSON.parse(value);
@@ -51,8 +62,98 @@
     try {
       localStorage.setItem("nrtViewer." + key, JSON.stringify(value));
     } catch (error) {
-      // ignored: the preference is simply not remembered
+      // ignored: the preference is simply not remembered by the browser
     }
+    if (!savedPreferences) return;
+    savedPreferences[key] = value;
+    clearTimeout(savePreferencesTimer);
+    savePreferencesTimer = setTimeout(() => post("preferences", savedPreferences).catch(() => {}), 300);
+  }
+
+  async function loadPreferences() {
+    try {
+      savedPreferences = await api("preferences");
+    } catch (error) {
+      savedPreferences = null;
+    }
+    state.showError = readPreference("showError", state.showError);
+    state.curvesKoOnly = readPreference("curvesKoOnly", state.curvesKoOnly);
+    state.filesKoOnly = readPreference("filesKoOnly", state.filesKoOnly);
+    state.display = Object.assign({}, DISPLAY_DEFAULTS, readPreference("display", {}));
+    applyDisplay();
+  }
+
+  // ---------------------------------------------------------------- display settings
+
+  // colors: "" for the theme ones (light / dark); widths in pixels; reference style: band, line or dashed
+  const DISPLAY_DEFAULTS = { outColor: "", outWidth: 1.4, refColor: "", refStyle: "band", refWidth: 7, multiWidth: 1.5 };
+  const REF_STYLES = {
+    band:   { width: 7,   opacity: 0.38, dash: "none", border: "solid" },
+    line:   { width: 1.4, opacity: 1,    dash: "none", border: "solid" },
+    dashed: { width: 1.4, opacity: 1,    dash: "6 4",  border: "dashed" }
+  };
+
+  // the settings are CSS variables used by app.css: the curves displayed change at once, without being drawn again
+  function applyDisplay() {
+    const display = state.display;
+    const root = document.documentElement.style;
+    const setColor = (name, value) => value ? root.setProperty(name, value) : root.removeProperty(name);
+    setColor("--series-out", display.outColor);
+    setColor("--series-ref", display.refColor);
+    const refStyle = REF_STYLES[display.refStyle] || REF_STYLES.band;
+    root.setProperty("--out-width", display.outWidth);
+    root.setProperty("--ref-width", display.refWidth);
+    root.setProperty("--ref-opacity", refStyle.opacity);
+    root.setProperty("--ref-dash", refStyle.dash);
+    root.setProperty("--ref-border-style", refStyle.border);
+    root.setProperty("--multi-width", display.multiWidth);
+  }
+
+  function openDisplayDialog() {
+    const dialog = document.getElementById("display-dialog");
+    const input = id => document.getElementById(id);
+    // the theme color when no color was chosen (color inputs need a value)
+    const themeColor = name => {
+      const root = document.documentElement.style;
+      const chosen = root.getPropertyValue(name);
+      root.removeProperty(name);
+      const color = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      if (chosen) root.setProperty(name, chosen);
+      return color;
+    };
+    const fill = () => {
+      const display = state.display;
+      input("pref-out-color").value = display.outColor || themeColor("--series-out");
+      input("pref-ref-color").value = display.refColor || themeColor("--series-ref");
+      input("pref-ref-style").value = display.refStyle;
+      for (const [key, id] of [["outWidth", "pref-out-width"], ["refWidth", "pref-ref-width"], ["multiWidth", "pref-multi-width"]]) {
+        input(id).value = display[key];
+        input(id + "-value").textContent = Number(display[key]).toFixed(1) + " px";
+      }
+    };
+    const save = () => {
+      applyDisplay();
+      writePreference("display", state.display);
+      fill();
+    };
+    input("pref-out-color").oninput = event => { state.display.outColor = event.target.value; save(); };
+    input("pref-ref-color").oninput = event => { state.display.refColor = event.target.value; save(); };
+    input("pref-ref-style").onchange = event => {
+      // the width follows the style unless it was changed
+      const previous = REF_STYLES[state.display.refStyle] || REF_STYLES.band;
+      if (Number(state.display.refWidth) === previous.width) state.display.refWidth = REF_STYLES[event.target.value].width;
+      state.display.refStyle = event.target.value;
+      save();
+    };
+    for (const [key, id] of [["outWidth", "pref-out-width"], ["refWidth", "pref-ref-width"], ["multiWidth", "pref-multi-width"]]) {
+      input(id).oninput = event => { state.display[key] = Number(event.target.value); save(); };
+    }
+    input("pref-reset").onclick = () => {
+      state.display = Object.assign({}, DISPLAY_DEFAULTS);
+      save();
+    };
+    fill();
+    dialog.showModal();
   }
 
   // ---------------------------------------------------------------- utils
@@ -915,9 +1016,11 @@
           "<ul id='var-items'></ul></div>" +
         "<div class='chart-area'>" +
           "<div id='chart-verdict'></div>" +
+          "<div class='sources' id='sources'></div>" +
           "<div class='chart-tools'><span class='legend'>" +
             "<span><span class='sw' style='border-color:var(--series-out)'></span>output</span>" +
             "<span><span class='sw ref' style='border-color:var(--series-ref)'></span>reference</span>" +
+            "<span id='legend-sources' style='display:contents'></span>" +
             "<span title='|output − reference| > " + formatNumber(window.NrtChart.DIVERGENCE_RELATIVE_THRESHOLD) + " × max(1, max |value|)'>" +
               "<span class='sw zone'></span>deviation</span></span>" +
             "<label class='check'><input type='checkbox' id='show-error'" + (state.showError ? " checked" : "") + "> Show difference</label>" +
@@ -926,6 +1029,7 @@
           "</div>" +
           "<div id='chart'></div>" +
           "<div class='viewer-note' style='margin-top:4px'>drag to zoom · double-click to reset</div>" +
+          "<div id='source-charts'></div>" +
         "</div>" +
       "</div>";
 
@@ -971,9 +1075,262 @@
       writePreference("showError", state.showError);
       if (state.chart) state.chart.setShowError(state.showError);
     });
+    // curves of other cases: the displayed curve is drawn again with them
+    const refreshSources = () => {
+      renderSources(document.getElementById("sources"), file, refreshSources);
+      showCurve(testCase, file, variables.find(v => v.name === selected), summary, renderItems);
+    };
+    renderSources(document.getElementById("sources"), file, refreshSources);
     const selectedItem = items.querySelector("li.selected");
     if (selectedItem) selectedItem.scrollIntoView({ block: "nearest" });
     await showCurve(testCase, file, variables.find(v => v.name === selected), summary, renderItems);
+  }
+
+  // ---------------------------------------------------------------- curves of other cases ("Add curves from…")
+
+  // small line drawn with the color and dash pattern of the index-th added source
+  function sourceSwatch(index) {
+    const style = window.NrtChart.sourceStyle(index);
+    return "<svg width='18' height='8' aria-hidden='true'><line x1='0' y1='4' x2='18' y2='4' stroke-width='2' style='stroke:" + style.color + "'" +
+      (style.dash ? " stroke-dasharray='" + style.dash + "'" : "") + "/></svg>";
+  }
+
+  // Bar of the added sources above a chart (name, curves file, removal) and its "Add curves from…" button
+  // @param onChange : called when a source is added, renamed or removed, or when its curves file changes
+  function renderSources(container, file, onChange) {
+    const readOnly = state.results.read_only;
+    container.innerHTML = state.sources.map((source, index) =>
+      "<span class='source' data-index='" + index + "' title='" + escapeHtml(source.path) + "'>" + sourceSwatch(index) +
+        "<input type='text' class='source-label' value='" + escapeHtml(source.label) + "' title='Name of this case in the legend'>" +
+        "<label class='own-graph' title='Display the curves of this case in their own graph, under the main one'>" +
+          "<input type='checkbox' class='source-separate'" + (source.separate ? " checked" : "") + "> own graph</label>" +
+        (source.files.length > 1 ? "<select class='source-file' title='Curves file of this case'>" + source.files.map(f =>
+          "<option value='" + escapeHtml(f.path) + "'" + (f.path === source.file ? " selected" : "") + ">" + escapeHtml(f.label) + "</option>").join("") + "</select>" : "") +
+        "<button type='button' class='remove' title='Remove this case'>×</button></span>").join("") +
+      "<button class='btn btn-small' id='source-add-button'" + (readOnly ? " disabled title='Unavailable in read-only mode'"
+        : " title='Display the curves of another case with these ones'") + ">+ Add curves from…</button>";
+    container.querySelectorAll(".source").forEach(chip => {
+      const source = state.sources[Number(chip.dataset.index)];
+      chip.querySelector(".source-label").addEventListener("change", event => {
+        source.label = event.target.value.trim() || source.label;
+        onChange();
+      });
+      chip.querySelector(".source-separate").addEventListener("change", event => {
+        source.separate = event.target.checked;
+        onChange();
+      });
+      const select = chip.querySelector(".source-file");
+      if (select) select.addEventListener("change", event => {
+        source.file = event.target.value;
+        onChange();
+      });
+      chip.querySelector(".remove").addEventListener("click", () => {
+        state.sources.splice(state.sources.indexOf(source), 1);
+        onChange();
+      });
+    });
+    if (!readOnly) document.getElementById("source-add-button").addEventListener("click", () => openSourceDialog(file, onChange));
+  }
+
+  // Directory shown by the file browser of the path dialogs, kept from one opening to the next
+  let browseDirectory = null;
+
+  // Ask a path on this machine, with a file browser, a search below the browsed directory and completion of the typed path;
+  // submit(path) does the action and throws to display an error
+  // @param curves : whether curves files can be chosen too (not only jobs files and directories)
+  function openPathDialog(title, text, button, submit, curves) {
+    const dialog = document.getElementById("path-dialog");
+    const input = document.getElementById("path-input");
+    const error = document.getElementById("path-error");
+    const completions = document.getElementById("path-completions");
+    const list = document.getElementById("browse-list");
+    const search = document.getElementById("browse-search");
+    const status = document.getElementById("browse-status");
+    document.getElementById("path-title").textContent = title;
+    document.getElementById("path-text").textContent = text;
+    const ok = document.getElementById("path-ok");
+    ok.textContent = button;
+    error.textContent = "";
+    const ICONS = { dir: "📁", jobs: "📄", curves: "📈" };
+    let parent = null;
+    let browseRequest = 0;
+    const showEntries = (entries, truncated, emptyText) => {
+      list.innerHTML = entries.map((entry, position) =>
+        "<div class='browse-entry browse-" + entry.kind + "' data-position='" + position + "' title='" + escapeHtml(entry.path) + "'>" +
+          ICONS[entry.kind] + " " + escapeHtml(entry.name) + "</div>").join("");
+      if (entries.length) status.textContent = truncated ? "Search stopped (too many results or directories): refine it or go to a closer directory" : "";
+      else status.textContent = truncated ? "Nothing found in the part searched (too many directories): go to a closer directory" : emptyText;
+      list.querySelectorAll(".browse-entry").forEach(element => {
+        const entry = entries[Number(element.dataset.position)];
+        element.addEventListener("click", () => {
+          if (entry.kind === "dir" && !search.value.trim()) {
+            browse(entry.path);
+            return;
+          }
+          list.querySelectorAll(".selected").forEach(selected => selected.classList.remove("selected"));
+          element.classList.add("selected");
+          input.value = entry.path;
+          error.textContent = "";
+        });
+        // a double click on a file (or on a directory holding jobs files) opens it
+        element.addEventListener("dblclick", () => {
+          input.value = entry.path;
+          run();
+        });
+      });
+    };
+    const browse = directory => {
+      const request = ++browseRequest;
+      search.value = "";
+      status.textContent = "…";
+      api("browse", { dir: directory || "", curves: curves ? "1" : "0" }).then(result => {
+        if (request !== browseRequest) return;
+        browseDirectory = result.directory;
+        parent = result.parent;
+        document.getElementById("browse-directory").textContent = result.directory;
+        document.getElementById("browse-up").disabled = !parent;
+        input.value = result.directory + "/";
+        showEntries(result.entries, result.truncated, "No directory nor jobs file here");
+      }).catch(exc => {
+        if (request === browseRequest) status.textContent = exc.message;
+      });
+    };
+    let searchTimer = null;
+    search.oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const query = search.value.trim();
+        if (!query) {
+          browse(browseDirectory);
+          return;
+        }
+        const request = ++browseRequest;
+        status.textContent = "Searching…";
+        api("search", { dir: browseDirectory || "", query: query, curves: curves ? "1" : "0" }).then(result => {
+          if (request === browseRequest) showEntries(result.entries, result.truncated, "Nothing found below " + result.directory);
+        }).catch(exc => {
+          if (request === browseRequest) status.textContent = exc.message;
+        });
+      }, 300);
+    };
+    search.onkeydown = event => {
+      // Enter in the search must not submit the dialog
+      if (event.key === "Enter") event.preventDefault();
+    };
+    document.getElementById("browse-up").onclick = () => {
+      if (parent) browse(parent);
+    };
+    let completionTimer = null;
+    input.oninput = () => {
+      clearTimeout(completionTimer);
+      completionTimer = setTimeout(() => {
+        api("complete", { prefix: input.value }).then(result => {
+          completions.innerHTML = result.entries.map(entry => "<option value='" + escapeHtml(entry) + "'>").join("");
+        }).catch(() => {});
+      }, 200);
+    };
+    const run = async () => {
+      const path = input.value.trim();
+      if (!path) return;
+      ok.disabled = true;
+      error.textContent = "…";
+      try {
+        await submit(path);
+        dialog.close();
+      } catch (exc) {
+        error.textContent = exc.message;
+      }
+      ok.disabled = false;
+    };
+    ok.onclick = event => {
+      event.preventDefault();
+      run();
+    };
+    input.onkeydown = event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        run();
+      }
+    };
+    dialog.showModal();
+    browse(browseDirectory);
+    search.focus();
+  }
+
+  // Curves of another case, displayed with the current ones until the page is closed
+  function openSourceDialog(file, onAdded) {
+    openPathDialog("Add curves from another case",
+      "Path, on this machine, of a jobs file, of a case directory or of a curves file (csv, xml, h5). " +
+      "Its curves of the same name are displayed with the current ones.", "Add", async path => {
+        const source = await post("source", { path: path });
+        source.file = pickSourceFile(source.files, file.path);
+        source.separate = false;
+        state.sources.push(source);
+        onAdded();
+      }, true);
+  }
+
+  // Another case added to the list, with its files, comparison with its reference and run again
+  function openCaseDialog() {
+    openPathDialog("Open a case",
+      "Path, on this machine, of a jobs file or of a directory holding jobs files: each one is added to the list of cases " +
+      "(compared with the reference directory next to it, if any).", "Open", async path => {
+        const result = await post("case", { path: path });
+        await reloadResults();
+        state.currentCase = null;
+        location.hash = "#/case/" + encodeURIComponent(result.cases[0]);
+        if (result.cases.length > 1) toast(result.cases.length + " cases added to the list");
+        route();
+      }, false);
+  }
+
+  // Charts of the added cases displayed in their own graph, under the main one; their time zoom follows the main one
+  // @param blocks : [{ source, index (of the source), series: MultiChart series (empty when the case has none of the curves) }]
+  function renderSourceCharts(blocks) {
+    const container = document.getElementById("source-charts");
+    if (!container) return;
+    container.innerHTML = blocks.map((block, position) =>
+      "<div class='source-chart'><div class='source-chart-title'>" + sourceSwatch(block.index) + escapeHtml(block.source.label) +
+        (block.series.length ? "" : " <span class='missing'>(missing)</span>") + "</div>" +
+        "<div id='source-chart-" + position + "'></div></div>").join("");
+    state.extraCharts = [];
+    blocks.forEach((block, position) => {
+      if (block.series.length) {
+        state.extraCharts.push(new window.NrtChart.MultiChart(document.getElementById("source-chart-" + position), { t: [], series: block.series }));
+      }
+    });
+    const charts = [state.chart].concat(state.extraCharts).filter(Boolean);
+    charts.forEach(chart => {
+      chart.onZoom = (x0, x1) => charts.forEach(other => { if (other !== chart) other.setDomain(x0, x1, true); });
+    });
+  }
+
+  // the curves file at the same place as the displayed one when the case has it (e.g. outputs/curves/curves.csv),
+  // else its first output curves file (the reference ones come last)
+  function pickSourceFile(files, displayedPath) {
+    const chosen = files.find(f => f.label === displayedPath) || files.find(f => !f.label.startsWith("reference/")) || files[0];
+    return chosen.path;
+  }
+
+  // values of some curves of a source, kept to avoid asking them again
+  async function sourceSeries(source, names) {
+    if (!source.cache || source.cache.file !== source.file) source.cache = { file: source.file, t: null, values: {} };
+    const cache = source.cache;
+    const missing = names.filter(name => !(name in cache.values));
+    if (missing.length) {
+      const payload = await post("source/series", { source: source.id, file: source.file, names: missing });
+      cache.t = payload.t;
+      missing.forEach(name => { cache.values[name] = null; }); // not in this case
+      payload.series.forEach(series => { cache.values[series.name] = series.v; });
+    }
+    return cache;
+  }
+
+  async function sourceNames(source) {
+    if (!source.names || source.names.file !== source.file) {
+      source.names = { file: source.file, list: (await api("source/names", { source: source.id, file: source.file })).names };
+    }
+    return source.names.list;
   }
 
   // small line drawn with the color and dash pattern of the index-th plotted curve
@@ -993,27 +1350,38 @@
     }
     const maxSeries = summary.max_series || 50;
     const key = testCase.case + "|" + file.path;
-    // plotted curves in order: { name, axis } with axis 1 (left) or 2 (right); a curve may be on both axes
-    let selection = (state.exploreSelection[key] || []).filter(item => names.includes(item.name));
-    if (!selection.length) selection = [{ name: names[0], axis: 1 }];
-    const indexOf = (name, axis) => selection.findIndex(item => item.name === name && item.axis === axis);
+    const sourceOf = id => state.sources.find(source => source.id === id);
+    // plotted curves in order: { name, axis, source } with axis 1 (left) or 2 (right), and source null for this case
+    // or the id of an added case; a curve may be on both axes
+    let selection = (state.exploreSelection[key] || []).filter(item => item.source ? sourceOf(item.source) : names.includes(item.name));
+    if (!selection.length) selection = [{ name: names[0], axis: 1, source: null }];
+    // the curves listed are those of this case or of an added one ("Curves of")
+    let listSource = null;
+    let listNames = names;
+    const indexOf = (name, axis) => selection.findIndex(item => item.name === name && item.axis === axis && (item.source || null) === listSource);
+    const labelOf = item => item.name + (item.source && sourceOf(item.source) ? " (" + sourceOf(item.source).label + ")" : "");
     const range = summary.out_range ? " · t from " + formatNumber(summary.out_range[0]) + " to " + formatNumber(summary.out_range[1]) : "";
 
     body.innerHTML =
       "<div class='viewer-note'>" + names.length + " curves · " + summary.out_points + " points" + range +
         " · tick the curves to plot together (up to " + maxSeries + ")</div>" +
       "<div class='curves'>" +
-        "<div class='var-list'><input type='search' id='var-search' placeholder='Filter curves…'>" +
+        "<div class='var-list'>" +
+          "<div class='var-actions' id='var-source-row' hidden><label for='var-source'>Curves of</label>" +
+            "<select id='var-source' title='Case whose curves are listed'></select></div>" +
+          "<input type='search' id='var-search' placeholder='Filter curves…'>" +
           "<div class='var-actions'><span id='var-count'></span><span class='spacer'></span>" +
             "<button class='btn btn-small' id='var-select-shown' title='Tick every curve matching the filter'>Select shown</button>" +
             "<button class='btn btn-small' id='var-clear'>Clear</button></div>" +
           "<div class='pick-header'><span title='Plot on the left axis'>L</span><span>Curves</span><span title='Plot on the right axis'>R</span></div>" +
           "<ul id='var-items'></ul></div>" +
         "<div class='chart-area'>" +
+          "<div class='sources' id='sources'></div>" +
           "<div class='chart-tools'><span class='spacer' style='flex:1'></span><button class='btn btn-small' id='zoom-reset'>Reset zoom</button></div>" +
           "<div id='chart'></div>" +
           "<div class='series-legend' id='series-legend'></div>" +
           "<div class='viewer-note' style='margin-top:4px'>drag to zoom · double-click to reset</div>" +
+          "<div id='source-charts'></div>" +
         "</div>" +
       "</div>";
 
@@ -1021,11 +1389,11 @@
     const search = document.getElementById("var-search");
     const shownNames = () => {
       const text = search.value.toLowerCase();
-      return names.filter(name => name.toLowerCase().includes(text));
+      return listNames.filter(name => name.toLowerCase().includes(text));
     };
     const renderItems = () => {
       const shown = shownNames();
-      document.getElementById("var-count").textContent = selection.length + " / " + names.length + " plotted";
+      document.getElementById("var-count").textContent = selection.length + " plotted";
       items.innerHTML = shown.length ? shown.map(name => {
         const left = indexOf(name, 1);
         const right = indexOf(name, 2);
@@ -1046,7 +1414,7 @@
           input.checked = false;
           return;
         } else {
-          selection.push({ name: name, axis: axis });
+          selection.push({ name: name, axis: axis, source: listSource });
         }
         update();
       }));
@@ -1067,24 +1435,43 @@
       if (!state.seriesCache || state.seriesCache.key !== key) state.seriesCache = { key: key, t: null, values: {} };
       const cache = state.seriesCache;
       // a curve plotted on both axes is requested once
-      const missing = Array.from(new Set(selection.map(item => item.name))).filter(name => !(name in cache.values));
+      const missing = Array.from(new Set(selection.filter(item => !item.source).map(item => item.name))).filter(name => !(name in cache.values));
       if (missing.length) {
         container.innerHTML = "<p class='placeholder'>Loading…</p>";
         const payload = await post("series", { case: testCase.case, path: file.path, names: missing });
         cache.t = payload.t;
         payload.series.forEach(series => { cache.values[series.name] = series.v; });
       }
+      // curves of the added cases, each with its own time grid
+      const sourceCaches = {};
+      for (const source of state.sources) {
+        const sourceNamesSelected = Array.from(new Set(selection.filter(item => item.source === source.id).map(item => item.name)));
+        if (sourceNamesSelected.length) sourceCaches[source.id] = await sourceSeries(source, sourceNamesSelected);
+      }
       if (request !== plotRequest || !document.body.contains(container)) return;
+      const seriesOf = item => {
+        if (!item.source) return item.name in cache.values ? { t: cache.t, v: cache.values[item.name] } : null;
+        const sourceCache = sourceCaches[item.source];
+        return sourceCache && sourceCache.values[item.name] ? { t: sourceCache.t, v: sourceCache.values[item.name] } : null;
+      };
       // the colors follow the order of the selection, as in the curves list
-      const plotted = selection.map((item, index) => Object.assign({ index: index }, item)).filter(item => item.name in cache.values);
+      const items = selection.map((item, index) => Object.assign({ index: index, series: seriesOf(item) }, item));
+      const separate = item => item.source && sourceOf(item.source) && sourceOf(item.source).separate;
+      const toChart = item => ({ name: labelOf(item), axis: item.axis, t: item.series ? item.series.t : [], v: item.series ? item.series.v : [],
+                                 style: window.NrtChart.seriesStyle(item.index) });
+      // the main graph has the curves of this case and of the cases overlaid on it
+      const mainItems = items.filter(item => !separate(item));
+      const plotted = mainItems.filter(item => item.series);
       const bothAxes = plotted.some(item => item.axis === 1) && plotted.some(item => item.axis === 2);
       container.innerHTML = "";
-      state.chart = new window.NrtChart.MultiChart(container, {
-        t: cache.t,
-        series: selection.map(item => ({ name: item.name, axis: item.axis, v: cache.values[item.name] || [] }))
-      });
-      legend.innerHTML = plotted.map(item => "<span>" + seriesSwatch(item.index) + escapeHtml(item.name) +
+      state.chart = new window.NrtChart.MultiChart(container, { t: cache.t || [], series: mainItems.map(toChart) });
+      legend.innerHTML = plotted.map(item => "<span>" + seriesSwatch(item.index) + escapeHtml(labelOf(item)) +
         (bothAxes ? " (" + (item.axis === 2 ? "right" : "left") + ")" : "") + "</span>").join("");
+      // the cases displayed in their own graph, with the curves ticked for them
+      renderSourceCharts(state.sources.map((source, index) => ({ source: source, index: index })).filter(block => block.source.separate).map(block => ({
+        source: block.source, index: block.index,
+        series: items.filter(item => item.source === block.source.id && item.series).map(toChart)
+      })));
     };
     const fail = error => toast("Unable to plot the curves: " + error.message, true);
     const update = () => {
@@ -1094,9 +1481,39 @@
     };
 
     search.addEventListener("input", renderItems);
+    // list of the curves of this case or of an added one
+    const sourceSelect = document.getElementById("var-source");
+    const renderSourceSelect = () => {
+      if (listSource && !sourceOf(listSource)) listSource = null;
+      document.getElementById("var-source-row").hidden = !state.sources.length;
+      sourceSelect.innerHTML = "<option value=''>this case</option>" + state.sources.map(source =>
+        "<option value='" + escapeHtml(source.id) + "'" + (source.id === listSource ? " selected" : "") + ">" + escapeHtml(source.label) + "</option>").join("");
+    };
+    const listCurvesOf = async sourceId => {
+      listSource = sourceId || null;
+      try {
+        listNames = listSource ? await sourceNames(sourceOf(listSource)) : names;
+      } catch (error) {
+        toast("Curves of " + sourceOf(listSource).label + ": " + error.message, true);
+        listSource = null;
+        listNames = names;
+      }
+      renderSourceSelect();
+      renderItems();
+    };
+    sourceSelect.addEventListener("change", () => listCurvesOf(sourceSelect.value));
+    const refreshSources = () => {
+      // curves of removed cases are not plotted anymore
+      selection = selection.filter(item => !item.source || sourceOf(item.source));
+      renderSources(document.getElementById("sources"), file, refreshSources);
+      listCurvesOf(listSource).then(() => update());
+    };
+    renderSources(document.getElementById("sources"), file, refreshSources);
+    renderSourceSelect();
+
     document.getElementById("var-select-shown").addEventListener("click", () => {
       // added on the left axis, unless already plotted on an axis
-      const added = shownNames().filter(name => indexOf(name, 1) < 0 && indexOf(name, 2) < 0).map(name => ({ name: name, axis: 1 }));
+      const added = shownNames().filter(name => indexOf(name, 1) < 0 && indexOf(name, 2) < 0).map(name => ({ name: name, axis: 1, source: listSource }));
       const room = maxSeries - selection.length;
       if (added.length > room) toast("Only the first " + Math.max(0, room) + " curves were added (at most " + maxSeries + " plotted together)", true);
       selection = selection.concat(added.slice(0, Math.max(0, room)));
@@ -1147,15 +1564,44 @@
     return "<div class='verdict'>" + (summary.criterion_error ? escapeHtml(summary.criterion_error) + " · " : "") + deviation + detail + "</div>";
   }
 
+  // only the last curve asked is drawn (a curve of other cases may take time to be read)
+  let showCurveRequest = 0;
+
   async function showCurve(testCase, file, variable, summary, onVerdictUpdate) {
+    const request = ++showCurveRequest;
     destroyChart();
     const container = document.getElementById("chart");
     if (!container) return;
     container.innerHTML = "<p class='placeholder'>Loading…</p>";
     const data = await api("curve", { case: testCase.case, path: file.path, name: variable.name });
-    if (!document.body.contains(container)) return;
+    // the same curve in the other cases added to the display (null when a case does not have it)
+    const extra = await Promise.all(state.sources.map(async (source, index) => {
+      try {
+        const cache = await sourceSeries(source, [variable.name]);
+        const values = cache.values[variable.name];
+        return values ? { label: source.label, t: cache.t, v: values, index: index } : null;
+      } catch (error) {
+        toast("Curves of " + source.label + ": " + error.message, true);
+        return null;
+      }
+    }));
+    if (request !== showCurveRequest || !document.body.contains(container)) return;
+    // cases displayed in their own graph are not in the legend of the main one
+    const legendSources = document.getElementById("legend-sources");
+    if (legendSources) {
+      legendSources.innerHTML = state.sources.map((source, index) => source.separate ? "" : "<span>" + sourceSwatch(index) + " " + escapeHtml(source.label) +
+        (extra[index] ? "" : " <span class='missing'>(missing)</span>") + "</span>").join("");
+    }
+    destroyChart(); // a previous display may have ended while the curves of the other cases were read
     container.innerHTML = "";
-    state.chart = new window.NrtChart.ComparisonChart(container, { out: data.out, ref: data.ref, tMax: variable.t_max, showError: state.showError });
+    state.chart = new window.NrtChart.ComparisonChart(container, {
+      out: data.out, ref: data.ref, tMax: variable.t_max, showError: state.showError,
+      extra: extra.filter((series, index) => series && !state.sources[index].separate)
+    });
+    renderSourceCharts(state.sources.map((source, index) => ({ source: source, index: index })).filter(block => block.source.separate).map(block => ({
+      source: block.source, index: block.index,
+      series: extra[block.index] ? [{ name: block.source.label, t: extra[block.index].t, v: extra[block.index].v, style: window.NrtChart.sourceStyle(block.index) }] : []
+    })));
     const chart = state.chart;
     const verdict = document.getElementById("chart-verdict");
     verdict.innerHTML = verdictHtml(variable, summary, chart.divergence);
@@ -1178,6 +1624,10 @@
       state.chart.destroy();
       state.chart = null;
     }
+    (state.extraCharts || []).forEach(chart => chart.destroy());
+    state.extraCharts = [];
+    const sourceCharts = document.getElementById("source-charts");
+    if (sourceCharts) sourceCharts.innerHTML = "";
   }
 
   // ---------------------------------------------------------------- run again
@@ -1486,8 +1936,16 @@
   document.getElementById("compare-toggle").addEventListener("change", event => {
     if (state.results) setCompare(event.target.checked);
   });
+  document.getElementById("display-button").addEventListener("click", () => {
+    if (state.display) openDisplayDialog();
+  });
+  document.getElementById("open-case-button").addEventListener("click", () => {
+    if (!state.results) return;
+    if (state.results.read_only) toast("Cases cannot be opened in read-only mode", true);
+    else openCaseDialog();
+  });
 
-  reloadResults().then(() => {
+  loadPreferences().then(reloadResults).then(() => {
     startHeartbeat(state.results.heartbeat_period);
     route();
   }).catch(error => {
