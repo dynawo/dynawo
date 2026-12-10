@@ -189,15 +189,17 @@
   }
 
   class ComparisonChart {
+    // @param data : { out, ref, tMax, showError, extra } with extra the same curve in other cases: [{ label, t, v, index }]
     constructor(container, data) {
       this.container = container;
       this.out = data.out;
       this.ref = data.ref;
+      this.extra = (data.extra || []).filter(series => series && series.t.length);
       this.tMax = data.tMax;
       this.showError = data.showError !== false;
       this.error = this.out && this.ref ? errorSeries(this.out, this.ref) : null;
       this.divergence = computeDivergence(this.error, this.out, this.ref);
-      const all = [this.out, this.ref].filter(Boolean);
+      const all = [this.out, this.ref].concat(this.extra).filter(Boolean);
       this.fullDomain = [
         Math.min(...all.map(s => s.t.length ? s.t[0] : Infinity)),
         Math.max(...all.map(s => s.t.length ? s.t[s.t.length - 1] : -Infinity))
@@ -218,10 +220,12 @@
       this.container.innerHTML = "";
     }
 
-    setDomain(x0, x1) {
+    // @param silent : true when the zoom comes from a linked chart (onZoom is then not called back)
+    setDomain(x0, x1, silent) {
       this.domain = [Math.max(this.fullDomain[0], x0), Math.min(this.fullDomain[1], x1)];
       if (!(this.domain[1] > this.domain[0])) this.domain = this.fullDomain.slice();
       this.draw();
+      if (!silent && this.onZoom) this.onZoom(x0, x1);
     }
 
     resetZoom() { this.setDomain(this.fullDomain[0], this.fullDomain[1]); }
@@ -243,7 +247,13 @@
       const plotWidth = width - MARGIN.left - MARGIN.right;
       // the reference is drawn first as a wide translucent band, the output on top as a thin line:
       // superposed curves show a thin line centered in the band
-      const plots = [{ series: [this.ref, this.out], classes: ["s-ref", "s-out"], height: MAIN_HEIGHT, title: null }];
+      // curves of other cases (added sources) are drawn between the reference and the output
+      const plots = [{
+        series: [this.ref].concat(this.extra, [this.out]),
+        classes: ["s-ref"].concat(this.extra.map(() => "s-extra"), ["s-out"]),
+        styles: [null].concat(this.extra.map(series => sourceStyleAttribute(series.index)), [null]),
+        height: MAIN_HEIGHT, title: null
+      }];
       if (this.error && this.showError) plots.push({ series: [this.error], classes: ["s-err"], height: ERROR_HEIGHT, title: "output − reference", zero: true, threshold: true });
       const totalHeight = plots.reduce((sum, plot) => sum + plot.height + MARGIN.top + MARGIN.bottom, 0) + GAP * (plots.length - 1);
 
@@ -310,7 +320,9 @@
             path += (pen ? "L" : "M") + xScale(series.t[i]).toFixed(1) + " " + yScale(value).toFixed(1);
             pen = true;
           }
-          svgElement("path", { class: plot.classes[seriesIndex], d: path, "clip-path": "url(#" + clipId + plotIndex + ")" }, group);
+          const attributes = { class: plot.classes[seriesIndex], d: path, "clip-path": "url(#" + clipId + plotIndex + ")" };
+          if (plot.styles && plot.styles[seriesIndex]) attributes.style = plot.styles[seriesIndex];
+          svgElement("path", attributes, group);
         });
         plotGeometries.push({ y0, y1 });
         top = y1 + MARGIN.bottom + GAP;
@@ -323,6 +335,9 @@
         if (this.out) html += "<br><span style='color:var(--series-out)'>output</span>    " + formatNumber(out);
         if (this.ref) html += "<br><span style='color:var(--series-ref)'>reference</span> " + formatNumber(ref);
         if (this.out && this.ref && this.showError) html += "<br><span style='color:var(--series-err)'>diff</span>      " + formatNumber(out - ref);
+        for (const series of this.extra) {
+          html += "<br><span style='color:" + sourceStyle(series.index).color + "'>" + escapeText(series.label) + "</span> " + formatNumber(interpolate(series, x));
+        }
         return html;
       });
     }
@@ -387,14 +402,30 @@
     };
   }
 
-  // Several curves sharing the same time grid on one plot, each one on the left (1) or right (2) value axis
-  // @param data : { t: times, series: [{ name, v, axis }] }
+  // curves of the other cases added to a comparison: colors away from the output (blue) and reference (orange) ones
+  const SOURCE_COLORS = [2, 4, 6, 9, 5, 8];
+
+  function sourceStyle(index) {
+    return {
+      color: "var(--cat-" + SOURCE_COLORS[index % SOURCE_COLORS.length] + ")",
+      dash: DASHES[Math.floor(index / SOURCE_COLORS.length) % DASHES.length]
+    };
+  }
+
+  function sourceStyleAttribute(index) {
+    const style = sourceStyle(index);
+    return "stroke:" + style.color + (style.dash ? ";stroke-dasharray:" + style.dash : "");
+  }
+
+  // Several curves on one plot, each one with its own time grid, on the left (1) or right (2) value axis
+  // @param data : { t: times, series: [{ name, v, axis, t (optional, else data.t) }] }
   class MultiChart {
     constructor(container, data) {
       this.container = container;
-      this.series = data.series.map(s => ({ name: s.name, t: data.t, v: s.v, axis: s.axis === 2 ? 2 : 1 }));
-      const t = data.t;
-      this.fullDomain = t.length ? [t[0], t[t.length - 1]] : [0, 1];
+      this.series = data.series.map(s => ({ name: s.name, t: s.t || data.t, v: s.v, axis: s.axis === 2 ? 2 : 1, style: s.style }));
+      const starts = this.series.filter(s => s.t.length).map(s => s.t[0]);
+      const ends = this.series.filter(s => s.t.length).map(s => s.t[s.t.length - 1]);
+      this.fullDomain = starts.length ? [Math.min(...starts), Math.max(...ends)] : [0, 1];
       if (!(this.fullDomain[1] > this.fullDomain[0])) this.fullDomain = [this.fullDomain[0] - 1, this.fullDomain[0] + 1];
       this.domain = this.fullDomain.slice();
       this.tip = document.createElement("div");
@@ -411,10 +442,12 @@
       this.container.innerHTML = "";
     }
 
-    setDomain(x0, x1) {
+    // @param silent : true when the zoom comes from a linked chart (onZoom is then not called back)
+    setDomain(x0, x1, silent) {
       this.domain = [Math.max(this.fullDomain[0], x0), Math.min(this.fullDomain[1], x1)];
       if (!(this.domain[1] > this.domain[0])) this.domain = this.fullDomain.slice();
       this.draw();
+      if (!silent && this.onZoom) this.onZoom(x0, x1);
     }
 
     resetZoom() { this.setDomain(this.fullDomain[0], this.fullDomain[1]); }
@@ -467,7 +500,7 @@
         svgElement("text", { class: "axis-label", x: x, y: y1 + 14, "text-anchor": "middle" }, svg).textContent = formatNumber(tick);
       }
       this.series.forEach((series, index) => {
-        const style = seriesStyle(index);
+        const style = series.style || seriesStyle(index);
         const yScale = scales[series.axis].y;
         let path = "";
         let pen = false;
@@ -489,7 +522,7 @@
           .sort((a, b) => b.value - a.value);
         const shown = values.slice(0, MAX_TOOLTIP_SERIES);
         return "t = " + formatNumber(x) + shown.map(item =>
-          "<br><span style='color:" + seriesStyle(item.index).color + "'>■</span> " + escapeText(item.name) +
+          "<br><span style='color:" + (this.series[item.index].style || seriesStyle(item.index)).color + "'>■</span> " + escapeText(item.name) +
           (hasLeft && hasRight ? (item.axis === 2 ? " (right)" : " (left)") : "") + "  " + formatNumber(item.value)).join("") +
           (values.length > shown.length ? "<br>… " + (values.length - shown.length) + " more" : "");
       });
@@ -502,5 +535,5 @@
     return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  window.NrtChart = { ComparisonChart, MultiChart, seriesStyle, formatNumber, DIVERGENCE_RELATIVE_THRESHOLD };
+  window.NrtChart = { ComparisonChart, MultiChart, seriesStyle, sourceStyle, formatNumber, DIVERGENCE_RELATIVE_THRESHOLD };
 })();
