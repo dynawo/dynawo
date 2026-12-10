@@ -24,6 +24,8 @@
     <label class="compare-toggle" title="Uncheck to only browse the outputs (several curves can then be plotted together)">
       <input type="checkbox" id="compare-toggle" checked> Compare with references</label>
     <div class="run-info" id="run-info"></div>
+    <button class="btn btn-small settings-button" id="open-case-button" title="Add a case (jobs file or directory) to the list">Open a case…</button>
+    <button class="btn btn-small" id="display-button" title="Colors and line widths of the curves">⚙ Display</button>
   </header>
   <main id="app"><p class="placeholder">Loading results…</p></main>
 
@@ -37,6 +39,55 @@
       <div class="dialog-actions">
         <button value="cancel" class="btn">Cancel</button>
         <button value="confirm" class="btn btn-danger" id="accept-confirm">Overwrite reference</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="display-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>Display settings</h2>
+      <p class="dialog-case">Applied at once, and kept in this browser only.</p>
+      <div class="settings-grid">
+        <div class="settings-title">Output</div>
+        <label for="pref-out-color">Color</label><input type="color" id="pref-out-color"><span></span>
+        <label for="pref-out-width">Line width</label><input type="range" id="pref-out-width" min="0.5" max="8" step="0.1"><span class="value" id="pref-out-width-value"></span>
+        <div class="settings-title">Reference</div>
+        <label for="pref-ref-color">Color</label><input type="color" id="pref-ref-color"><span></span>
+        <label for="pref-ref-style">Style</label>
+        <select id="pref-ref-style">
+          <option value="band">Wide translucent band</option>
+          <option value="line">Line</option>
+          <option value="dashed">Dashed line</option>
+        </select><span></span>
+        <label for="pref-ref-width">Line width</label><input type="range" id="pref-ref-width" min="0.5" max="12" step="0.1"><span class="value" id="pref-ref-width-value"></span>
+        <div class="settings-title">Curves plotted together (without reference)</div>
+        <label for="pref-multi-width">Line width</label><input type="range" id="pref-multi-width" min="0.5" max="8" step="0.1"><span class="value" id="pref-multi-width-value"></span>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="pref-reset">Reset</button>
+        <button value="close" class="btn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- path of a case on this machine: "Add curves from…" and "Open a case…" -->
+  <dialog id="path-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2 id="path-title"></h2>
+      <p class="dialog-case" id="path-text"></p>
+      <div class="browser-bar">
+        <button type="button" class="btn" id="browse-up" title="Parent directory">↑</button>
+        <code id="browse-directory"></code>
+      </div>
+      <input type="search" id="browse-search" autocomplete="off" spellcheck="false"
+             placeholder="Search below this directory: words of the path, e.g. IEEE14 fault">
+      <div class="browser-list" id="browse-list"></div>
+      <p class="placeholder" id="browse-status"></p>
+      <input type="text" id="path-input" list="path-completions" autocomplete="off" spellcheck="false" placeholder="/path/to/case/fic.jobs">
+      <datalist id="path-completions"></datalist>
+      <p class="placeholder" id="path-error"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" class="btn btn-update" id="path-ok"></button>
       </div>
     </form>
   </dialog>
