@@ -11,6 +11,7 @@
 
 /** @file  DYNModelLine.cpp */
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <cassert>
@@ -52,8 +53,7 @@ ModelLine::ModelLine(const std::shared_ptr<LineInterface>& line) :
 ModelQuadripole(line->getID()),
 dynBus1_(line->hasConnectionSide1()),
 dynBus2_(line->hasConnectionSide2()),
-omegaNom_(OMEGA_NOM),
-omegaRef_(1.) {
+omegaNom_(OMEGA_NOM) {
   const double r = line->getR();
   const double x = line->getX();
   const double b1 = line->getB1();
@@ -294,8 +294,17 @@ ModelLine::getY0() {
     y_[ii2YNum_] = ii02_;
   }
   if (dynLineModel_) {
-    y_[irbYNum_] = ir01_;
-    y_[iibYNum_] = ii01_;
+    y_[irbYNum_] = 0.;
+    y_[iibYNum_] = 0.;
+    const double denom = resistance_ * resistance_ + reactance_ * reactance_;
+    if (getConnectionState() == CLOSED && !doubleIsZero(denom)) {
+      // steady state of the branch equations of evalF (dIb/dt = 0, omegaRef = 1): U1 - U2 = (R + j * X) * Ib
+      // computed from the initial bus voltages so that the initial point is an equilibrium of the dynamic line
+      const double dur = modelBus1_->ur() - modelBus2_->ur();
+      const double dui = modelBus1_->ui() - modelBus2_->ui();
+      y_[irbYNum_] = (resistance_ * dur + reactance_ * dui) / denom;
+      y_[iibYNum_] = (resistance_ * dui - reactance_ * dur) / denom;
+    }
     y_[omegaRefNum_] = 1;
     yp_[irbYNum_] = 0;
     yp_[iibYNum_] = 0;
@@ -330,9 +339,21 @@ ModelLine::evalDynamicYType() {
     return;
 
   if (dynLineModel_) {
-    bool closedLine = getConnectionState() == CLOSED;
-    yType_[irbYNum_] = closedLine ? DIFFERENTIAL : ALGEBRAIC;
-    yType_[iibYNum_] = closedLine ? DIFFERENTIAL : ALGEBRAIC;
+    const bool seriesDifferential = isSeriesDifferential();
+    yType_[irbYNum_] = seriesDifferential ? DIFFERENTIAL : ALGEBRAIC;
+    yType_[iibYNum_] = seriesDifferential ? DIFFERENTIAL : ALGEBRAIC;
+
+    // closed line whose branch current is algebraic: quasi-static series branch
+    const bool quasiStatic = (getConnectionState() == CLOSED) && !seriesDifferential;
+    if (quasiStatic)
+      network_->addQuasiStaticLine();
+    if (quasiStatic != quasiStaticSeriesBranch_) {
+      if (quasiStatic)
+        Trace::debug(Trace::network()) << DYNLog(LineSeriesBranchQuasiStatic, id_) << Trace::endline;
+      else
+        Trace::debug(Trace::network()) << DYNLog(LineSeriesBranchDynamic, id_) << Trace::endline;
+      quasiStaticSeriesBranch_ = quasiStatic;
+    }
   }
 }
 
@@ -351,9 +372,9 @@ ModelLine::evalDynamicFType() {
     return;
 
   if (dynLineModel_) {
-    bool closedLine = getConnectionState() == CLOSED;
-    fType_[0] = closedLine ? DIFFERENTIAL_EQ : ALGEBRAIC_EQ;
-    fType_[1] = closedLine ? DIFFERENTIAL_EQ : ALGEBRAIC_EQ;
+    const bool seriesDifferential = isSeriesDifferential();
+    fType_[0] = seriesDifferential ? DIFFERENTIAL_EQ : ALGEBRAIC_EQ;
+    fType_[1] = seriesDifferential ? DIFFERENTIAL_EQ : ALGEBRAIC_EQ;
   }
 }
 
@@ -369,8 +390,9 @@ ModelLine::setFequations(std::map<int, std::string>& fEquationIndex) {
     fEquationIndex[eqYNum++] = id() + " - imaginary part of the current side 2: Im(i2) = c4.1 * Re(U1) + c4.2 * Im(U1) + c4.3 * Re(U2) + c4.4 * Im(U2)";
   }
   if (dynLineModel_) {
-    fEquationIndex[eqYNum++] = id() + " - branch re current: 0 = omegaNom * (Re(U1) - Re(U2) + L * omegaRef * Im(Ib) - R * Re(Ib)) - L * d(Re(Ib))/dt";
-    fEquationIndex[eqYNum++] = id() + " - branch im current: 0 = omegaNom * (Im(U1) - Im(U2) - L * omegaRef * Re(Ib) - R * Im(Ib)) - L * d(Im(Ib))/dt";
+    // the derivative term is only present when the branch current is differential
+    fEquationIndex[eqYNum++] = id() + " - branch re current: 0 = omegaNom * (Re(U1) - Re(U2) + L * omegaRef * Im(Ib) - R * Re(Ib)) [- L * d(Re(Ib))/dt]";
+    fEquationIndex[eqYNum++] = id() + " - branch im current: 0 = omegaNom * (Im(U1) - Im(U2) - L * omegaRef * Re(Ib) - R * Im(Ib)) [- L * d(Im(Ib))/dt]";
   }
 }
 
@@ -400,8 +422,16 @@ ModelLine::evalF(const propertyF_t type) {
     return;
   }
 
-  f_[eqFNum]   = -reactance_*yp_[irbYNum_] - omegaNom_*(resistance_*y_[irbYNum_]-reactance_*omegaRef_* y_[iibYNum_]) + omegaNom_*ur1() - omegaNom_*ur2();
-  f_[eqFNum+1] = -reactance_*yp_[iibYNum_] - omegaNom_*(resistance_*y_[iibYNum_]+reactance_*omegaRef_* y_[irbYNum_]) + omegaNom_*ui1() - omegaNom_*ui2();
+  // quasi-static series branch (algebraic branch current) if one of the buses has no capacitance
+  const bool seriesDifferential = isSeriesDifferential();
+  if (!seriesDifferential && type == DIFFERENTIAL_EQ)
+    return;
+
+  const double omegaRefVal = omegaRef();
+  const double ibrp = seriesDifferential ? yp_[irbYNum_] : 0.;
+  const double ibip = seriesDifferential ? yp_[iibYNum_] : 0.;
+  f_[eqFNum]   = -reactance_*ibrp - omegaNom_*(resistance_*y_[irbYNum_]-reactance_*omegaRefVal* y_[iibYNum_]) + omegaNom_*ur1() - omegaNom_*ur2();
+  f_[eqFNum+1] = -reactance_*ibip - omegaNom_*(resistance_*y_[iibYNum_]+reactance_*omegaRefVal* y_[irbYNum_]) + omegaNom_*ui1() - omegaNom_*ui2();
 }
 
 void
@@ -462,19 +492,25 @@ ModelLine::evalJt(const double cj, const int rowOffset, SparseMatrix& jt) {
     return;
   }
 
+  const int omegaRefYNumGlobal = globalYIndex(omegaRefNum_);
+  const double omegaRefVal = omegaRef();
+  const double cjReactance = isSeriesDifferential() ? cj * reactance_ : 0.;
+
   // column for equation IBranch_re
   jt.changeCol();
-  jt.addTerm(irbYNumGlobal + rowOffset, - omegaNom_ * resistance_ - cj * reactance_);
-  jt.addTerm(iibYNumGlobal + rowOffset, omegaNom_ * reactance_ * omegaRef_);
+  jt.addTerm(irbYNumGlobal + rowOffset, - omegaNom_ * resistance_ - cjReactance);
+  jt.addTerm(iibYNumGlobal + rowOffset, omegaNom_ * reactance_ * omegaRefVal);
   jt.addTerm(ur1YNumGlobal() + rowOffset, omegaNom_);
   jt.addTerm(ur2YNumGlobal() + rowOffset, -omegaNom_);
+  jt.addTerm(omegaRefYNumGlobal + rowOffset, omegaNom_ * reactance_ * y_[iibYNum_]);
 
   // column for equation IBranch_im
   jt.changeCol();
-  jt.addTerm(irbYNumGlobal + rowOffset, - omegaNom_ * reactance_ * omegaRef_);
-  jt.addTerm(iibYNumGlobal + rowOffset, -omegaNom_ * resistance_ - cj * reactance_);
+  jt.addTerm(irbYNumGlobal + rowOffset, - omegaNom_ * reactance_ * omegaRefVal);
+  jt.addTerm(iibYNumGlobal + rowOffset, -omegaNom_ * resistance_ - cjReactance);
   jt.addTerm(ui1YNumGlobal() + rowOffset, omegaNom_);
   jt.addTerm(ui2YNumGlobal() + rowOffset, -omegaNom_);
+  jt.addTerm(omegaRefYNumGlobal + rowOffset, - omegaNom_ * reactance_ * y_[irbYNum_]);
 }
 
 void
@@ -492,11 +528,14 @@ ModelLine::evalJtPrim(const int rowOffset, SparseMatrix& jtPrim) {
     jtPrim.changeCol();
   }
 
-  if (dynLineModel_ && (getConnectionState() == CLOSED)) {
+  if (dynLineModel_) {
+    const bool seriesDifferential = isSeriesDifferential();
     jtPrim.changeCol();
-    jtPrim.addTerm(globalYIndex(irbYNum_) + rowOffset, - reactance_);  // column for equation IBranch_re
+    if (seriesDifferential)
+      jtPrim.addTerm(globalYIndex(irbYNum_) + rowOffset, - reactance_);  // column for equation IBranch_re
     jtPrim.changeCol();
-    jtPrim.addTerm(globalYIndex(iibYNum_) + rowOffset, - reactance_);  // column for equation IBranch_im
+    if (seriesDifferential)
+      jtPrim.addTerm(globalYIndex(iibYNum_) + rowOffset, - reactance_);  // column for equation IBranch_im
   }
 }
 
@@ -519,22 +558,67 @@ ModelLine::evalNodeInjection() {
   const double ur2Val = ur2();
   const double ui2Val = ui2();
 
-  if (!dynBus1_) {
+  if (!dynBus1_ && !dynLineModel_) {
     modelBus1_->irAdd(ir1(ur1Val, ui1Val, ur2Val, ui2Val));
     modelBus1_->iiAdd(ii1(ur1Val, ui1Val, ur2Val, ui2Val));
   }
-  if (!dynBus2_) {
+  if (!dynBus2_ && !dynLineModel_) {
     modelBus2_->irAdd(ir2(ur1Val, ui1Val, ur2Val, ui2Val));
     modelBus2_->iiAdd(ii2(ur1Val, ui1Val, ur2Val, ui2Val));
   }
   if (dynLineModel_) {
     if (getConnectionState() != CLOSED)
       return;
-    modelBus1_->irAdd(conduct1_ * ur1Val + suscept1_ * urp1() / omegaNom_ - suscept1_ * omegaRef_ * ui1Val + y_[irbYNum_]);
-    modelBus1_->iiAdd(conduct1_ * ui1Val + suscept1_ * uip1() / omegaNom_ + suscept1_ * omegaRef_ * ur1Val + y_[iibYNum_]);
-    modelBus2_->irAdd(conduct2_ * ur2Val + suscept2_ * urp2() / omegaNom_ - suscept2_ * omegaRef_ * ui2Val - y_[irbYNum_]);
-    modelBus2_->iiAdd(conduct2_ * ui2Val + suscept2_ * uip2() / omegaNom_ + suscept2_ * omegaRef_ * ur2Val - y_[iibYNum_]);
+    double irVal = 0.;
+    double iiVal = 0.;
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+    modelBus1_->irAdd(irVal);
+    modelBus1_->iiAdd(iiVal);
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+    modelBus2_->irAdd(irVal);
+    modelBus2_->iiAdd(iiVal);
   }
+}
+
+bool
+ModelLine::hasDynamicCurrents() const {
+  return dynLineModel_ && !network_->isInitModel();
+}
+
+void
+ModelLine::evalCurrentSide1(const double ur1Val, const double ui1Val, const double ur2Val, const double ui2Val, double& ir, double& ii) const {
+  if (!hasDynamicCurrents()) {
+    ir = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
+    ii = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
+    return;
+  }
+  if (getConnectionState() != CLOSED) {
+    ir = 0.;
+    ii = 0.;
+    return;
+  }
+  // i1 = G1 * U1 + B1 / omegaNom * dU1/dt + j * omegaRef * B1 * U1 + IBranch
+  const double omegaRefVal = omegaRef();
+  ir = conduct1_ * ur1Val + suscept1_ * urp1() / omegaNom_ - suscept1_ * omegaRefVal * ui1Val + y_[irbYNum_];
+  ii = conduct1_ * ui1Val + suscept1_ * uip1() / omegaNom_ + suscept1_ * omegaRefVal * ur1Val + y_[iibYNum_];
+}
+
+void
+ModelLine::evalCurrentSide2(const double ur1Val, const double ui1Val, const double ur2Val, const double ui2Val, double& ir, double& ii) const {
+  if (!hasDynamicCurrents()) {
+    ir = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
+    ii = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+    return;
+  }
+  if (getConnectionState() != CLOSED) {
+    ir = 0.;
+    ii = 0.;
+    return;
+  }
+  // i2 = G2 * U2 + B2 / omegaNom * dU2/dt + j * omegaRef * B2 * U2 - IBranch
+  const double omegaRefVal = omegaRef();
+  ir = conduct2_ * ur2Val + suscept2_ * urp2() / omegaNom_ - suscept2_ * omegaRefVal * ui2Val - y_[irbYNum_];
+  ii = conduct2_ * ui2Val + suscept2_ * uip2() / omegaNom_ + suscept2_ * omegaRefVal * ur2Val - y_[iibYNum_];
 }
 
 void
@@ -546,17 +630,21 @@ ModelLine::evalDerivatives(const double cj) {
     if (getConnectionState() != CLOSED)
       return;
 
+    // ir_k = G_k * ur_k + B_k / omegaNom * d(ur_k)/dt - omegaRef * B_k * ui_k +/- Re(Ib)
+    // ii_k = G_k * ui_k + B_k / omegaNom * d(ui_k)/dt + omegaRef * B_k * ur_k +/- Im(Ib)
+    const double omegaRefVal = omegaRef();
+    const int omegaRefYNumGlobal = globalYIndex(omegaRefNum_);
     const double ir1_dUr1 = conduct1_ + cj * suscept1_ / omegaNom_;
-    const double ir1_dUi1 = - omegaRef_ * suscept1_;
+    const double ir1_dUi1 = - omegaRefVal * suscept1_;
     constexpr double ir1_dIbr = 1.;
-    const double ii1_dUr1 = conduct1_ + cj * suscept1_ / omegaNom_;
-    const double ii1_dUi1 = omegaRef_ * suscept1_;
+    const double ii1_dUr1 = omegaRefVal * suscept1_;
+    const double ii1_dUi1 = conduct1_ + cj * suscept1_ / omegaNom_;
     constexpr double ii1_dIbi = 1.;
     const double ir2_dUr2 = conduct2_ + cj * suscept2_ / omegaNom_;
-    const double ir2_dUi2 = - omegaRef_ * suscept2_;
+    const double ir2_dUi2 = - omegaRefVal * suscept2_;
     constexpr double ir2_dIbr = -1.;
-    const double ii2_dUr2 = conduct2_ + cj * suscept2_ / omegaNom_;
-    const double ii2_dUi2 = omegaRef_ * suscept2_;
+    const double ii2_dUr2 = omegaRefVal * suscept2_;
+    const double ii2_dUi2 = conduct2_ + cj * suscept2_ / omegaNom_;
     constexpr double ii2_dIbi = -1.;
 
     auto& modelBus1 = *modelBus1_;
@@ -577,11 +665,21 @@ ModelLine::evalDerivatives(const double cj) {
     iiDerivatives1.addValue(globalYIndex(iibYNum_), ii1_dIbi);
 
     irDerivatives2.addValue(ur2YNumGlobal(),        ir2_dUr2);
-    irDerivatives2.addValue(ur2YNumGlobal(),        ir2_dUi2);
+    irDerivatives2.addValue(ui2YNumGlobal(),        ir2_dUi2);
     irDerivatives2.addValue(globalYIndex(irbYNum_), ir2_dIbr);
-    iiDerivatives2.addValue(ui2YNumGlobal(),        ii2_dUr2);
+    iiDerivatives2.addValue(ur2YNumGlobal(),        ii2_dUr2);
     iiDerivatives2.addValue(ui2YNumGlobal(),        ii2_dUi2);
     iiDerivatives2.addValue(globalYIndex(iibYNum_), ii2_dIbi);
+
+    // derivatives with respect to omegaRef, only through the shunt susceptances
+    if (!doubleIsZero(suscept1_)) {
+      irDerivatives1.addValue(omegaRefYNumGlobal, - suscept1_ * ui1());
+      iiDerivatives1.addValue(omegaRefYNumGlobal, suscept1_ * ur1());
+    }
+    if (!doubleIsZero(suscept2_)) {
+      irDerivatives2.addValue(omegaRefYNumGlobal, - suscept2_ * ui2());
+      iiDerivatives2.addValue(omegaRefYNumGlobal, suscept2_ * ur2());
+    }
     return;
   }
 
@@ -622,13 +720,18 @@ ModelLine::evalDerivativesPrim() {
   if (getConnectionState() != CLOSED)
     return;
 
-  auto& derivativesPrim1 = modelBus1_->derivativesPrim();
-  derivativesPrim1->addDerivative(IR_DERIVATIVE, ur1YNumGlobal(), suscept1_ / omegaNom_);
-  derivativesPrim1->addDerivative(II_DERIVATIVE, ui1YNumGlobal(), suscept1_ / omegaNom_);
+  // the derivatives of the bus voltages only appear through the shunt susceptances
+  if (!doubleIsZero(suscept1_)) {
+    auto& derivativesPrim1 = modelBus1_->derivativesPrim();
+    derivativesPrim1->addDerivative(IR_DERIVATIVE, ur1YNumGlobal(), suscept1_ / omegaNom_);
+    derivativesPrim1->addDerivative(II_DERIVATIVE, ui1YNumGlobal(), suscept1_ / omegaNom_);
+  }
 
-  auto& derivativesPrim2 = modelBus2_->derivativesPrim();
-  derivativesPrim2->addDerivative(IR_DERIVATIVE, ur2YNumGlobal(), suscept2_ / omegaNom_);
-  derivativesPrim2->addDerivative(II_DERIVATIVE, ui2YNumGlobal(), suscept2_ / omegaNom_);
+  if (!doubleIsZero(suscept2_)) {
+    auto& derivativesPrim2 = modelBus2_->derivativesPrim();
+    derivativesPrim2->addDerivative(IR_DERIVATIVE, ur2YNumGlobal(), suscept2_ / omegaNom_);
+    derivativesPrim2->addDerivative(II_DERIVATIVE, ui2YNumGlobal(), suscept2_ / omegaNom_);
+  }
 }
 
 void
@@ -839,10 +942,12 @@ ModelLine::evalCalculatedVars() {
   const double ui1Val = ui1();
   const double ur2Val = ur2();
   const double ui2Val = ui2();
-  const double ir1Val = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ii1Val = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ir2Val = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
-  const double ii2Val = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+  double ir1Val = 0.;
+  double ii1Val = 0.;
+  double ir2Val = 0.;
+  double ii2Val = 0.;
+  evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, ir1Val, ii1Val);
+  evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, ir2Val, ii2Val);
 
   calculatedVars_[u1Num_] = hypot(ur1Val, ui1Val);  // Voltage amplitude side 1
   calculatedVars_[u2Num_] = hypot(ur2Val, ui2Val);  // Voltage amplitude side 2
@@ -897,8 +1002,9 @@ ModelLine::evalCalculatedVarI(unsigned i) const {
 
   // variables side 1, requiring i only this side
   if (varSide(i) == 1) {
-    double ir1Val = ir1(ur1Val, ui1Val, ur2Val, ui2Val);
-    double ii1Val = ii1(ur1Val, ui1Val, ur2Val, ui2Val);
+    double ir1Val = 0.;
+    double ii1Val = 0.;
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, ir1Val, ii1Val);
 
     if (i == p1Num_)
       return ur1Val * ir1Val + ui1Val * ii1Val;  // Active power side 1
@@ -923,8 +1029,9 @@ ModelLine::evalCalculatedVarI(unsigned i) const {
 
   // variables side 2, requiring i only this side
   if (varSide(i) == 2) {
-    double ir2Val = ir2(ur1Val, ui1Val, ur2Val, ui2Val);
-    double ii2Val = ii2(ur1Val, ui1Val, ur2Val, ui2Val);
+    double ir2Val = 0.;
+    double ii2Val = 0.;
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, ir2Val, ii2Val);
 
     if (i == p2Num_)
       return ur2Val * ir2Val + ui2Val * ii2Val;  // Active power side 2
@@ -991,6 +1098,12 @@ ModelLine::getIndexesOfVariablesUsedForCalculatedVarI(unsigned i, vector<int> & 
     numVars.push_back(ur2YNumGlobal());
     numVars.push_back(ui2YNumGlobal());
   }
+  if (needU1 && needU2 && dynLineModel_) {
+    // the currents of a dynamic line also depend on the branch current and on omegaRef (see evalJCalculatedVarIDynamicLine)
+    numVars.push_back(globalYIndex(irbYNum_));
+    numVars.push_back(globalYIndex(iibYNum_));
+    numVars.push_back(globalYIndex(omegaRefNum_));
+  }
 }
 
 void
@@ -1012,6 +1125,11 @@ ModelLine::evalJCalculatedVarI(unsigned i, vector<double>& res) const {
     double U2 = evalCalculatedVarI(u2Num_);
     res[0] = (doubleIsZero(U2)) ? 0 : ur2() / U2;  // dU2/dUr2
     res[1] = (doubleIsZero(U2)) ? 0 : ui2() / U2;  // dU2/dUi2
+    return;
+  }
+
+  if (dynLineModel_) {
+    evalJCalculatedVarIDynamicLine(i, res);
     return;
   }
 
@@ -1109,6 +1227,92 @@ ModelLine::evalJCalculatedVarI(unsigned i, vector<double>& res) const {
   }
 }
 
+void
+ModelLine::evalJCalculatedVarIDynamicLine(const unsigned i, vector<double>& res) const {
+  // variables order, see getIndexesOfVariablesUsedForCalculatedVarI
+  constexpr int ur1Idx = 0;
+  constexpr int ui1Idx = 1;
+  constexpr int ur2Idx = 2;
+  constexpr int ui2Idx = 3;
+  constexpr int irbIdx = 4;
+  constexpr int iibIdx = 5;
+  constexpr int omegaRefIdx = 6;
+  constexpr int nbVars = 7;
+  assert(res.size() == static_cast<size_t>(nbVars) && "ModelLine: unexpected size for the calculated variable jacobian of a dynamic line");
+  std::fill(res.begin(), res.end(), 0.);
+
+  if (getConnectionState() != CLOSED)
+    return;
+
+  const double ur1Val = ur1();
+  const double ui1Val = ui1();
+  const double ur2Val = ur2();
+  const double ui2Val = ui2();
+  const bool side1 = varSide(i) == 1;
+  const double urVal = side1 ? ur1Val : ur2Val;
+  const double uiVal = side1 ? ui1Val : ui2Val;
+  double irVal = 0.;
+  double iiVal = 0.;
+  if (side1)
+    evalCurrentSide1(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+  else
+    evalCurrentSide2(ur1Val, ui1Val, ur2Val, ui2Val, irVal, iiVal);
+
+  // partial derivatives of the current of the side: i = G * U + B / omegaNom * dU/dt + j * omegaRef * B * U +/- IBranch
+  // the term B / omegaNom * dU/dt depends on the derivatives and is not taken into account
+  // (calculated variables are assumed not to depend on the derivatives)
+  const double conduct = side1 ? conduct1_ : conduct2_;
+  const double suscept = side1 ? suscept1_ : suscept2_;
+  const double branchSign = side1 ? 1. : -1.;
+  const int urIdx = side1 ? ur1Idx : ur2Idx;
+  const int uiIdx = side1 ? ui1Idx : ui2Idx;
+  const double omegaRefVal = omegaRef();
+  double dIr[nbVars] = {0.};
+  double dIi[nbVars] = {0.};
+  dIr[urIdx] = conduct;
+  dIr[uiIdx] = - suscept * omegaRefVal;
+  dIr[irbIdx] = branchSign;
+  dIr[omegaRefIdx] = - suscept * uiVal;
+  dIi[urIdx] = suscept * omegaRefVal;
+  dIi[uiIdx] = conduct;
+  dIi[iibIdx] = branchSign;
+  dIi[omegaRefIdx] = suscept * urVal;
+
+  if (i == p1Num_ || i == p2Num_) {
+    // P = ur * ir + ui * ii
+    for (int k = 0; k < nbVars; ++k)
+      res[k] = urVal * dIr[k] + uiVal * dIi[k];
+    res[urIdx] += irVal;
+    res[uiIdx] += iiVal;
+    return;
+  }
+
+  if (i == q1Num_ || i == q2Num_) {
+    // Q = ir * ui - ii * ur
+    for (int k = 0; k < nbVars; ++k)
+      res[k] = uiVal * dIr[k] - urVal * dIi[k];
+    res[uiIdx] += irVal;
+    res[urIdx] -= iiVal;
+    return;
+  }
+
+  // i1Num_, iSide1Num_, iS1ToS2Side1Num_, iS2ToS1Side1Num_ or their side 2 counterparts left
+  const double iVal = hypot(irVal, iiVal);
+  if (doubleIsZero(iVal))
+    return;
+
+  double factor = 1.;
+  if (i != i1Num_ && i != i2Num_) {
+    factor *= factorPuToA_;
+    if (i != iSide1Num_ && i != iSide2Num_)
+      factor *= sign(urVal * irVal + uiVal * iiVal);  // sign(P)
+    if (i == iS2ToS1Side1Num_ || i == iS1ToS2Side2Num_)
+      factor *= -1;
+  }
+  for (int k = 0; k < nbVars; ++k)
+    res[k] = factor * (irVal * dIr[k] + iiVal * dIi[k]) / iVal;
+}
+
 NetworkComponent::StateChange_t
 ModelLine::evalState(const double /*time*/) {
   if (topologyModified_) {
@@ -1156,10 +1360,18 @@ ModelLine::setSubModelParameters(const std::unordered_map<std::string, Parameter
 
     if (dynBus1_ || dynBus2_)
       throw DYNError(Error::MODELER, DynamicLineStatusNotSupported2, id_);
-
-    modelBus1_->setHasDifferentialVoltages(true);
-    modelBus2_->setHasDifferentialVoltages(true);
   }
+}
+
+void
+ModelLine::flagDifferentialBuses() {
+  // the bus voltages are differential while at least one dynamic line with a shunt susceptance on the bus side is closed
+  if (!dynLineModel_ || getConnectionState() != CLOSED)
+    return;
+  if (!doubleIsZero(suscept1_))
+    modelBus1_->setHasDifferentialVoltages(true);
+  if (!doubleIsZero(suscept2_))
+    modelBus2_->setHasDifferentialVoltages(true);
 }
 
 void
@@ -1186,6 +1398,21 @@ ModelLine::printInternalParameters(std::ofstream& fstream) const {
   fstream << std::setw(50) << std::left << paramName << std::right << " =" << std::setw(15) << resistance_ << std::endl;
   paramName = id() + "_" + "reactance";
   fstream << std::setw(50) << std::left << paramName << std::right << " =" << std::setw(15) << reactance_ << std::endl;
+}
+
+double
+ModelLine::omegaRef() const {
+  if (network_->isInitModel() || omegaRefNum_ < 0)
+    return 1.;
+  return y_[omegaRefNum_];
+}
+
+bool
+ModelLine::isSeriesDifferential() const {
+  // without capacitance on a bus, a differential branch current would be frozen at the bus (or index 2 if only such branches)
+  return getConnectionState() == CLOSED
+      && modelBus1_->hasDifferentialVoltages() && !modelBus1_->getSwitchOff()
+      && modelBus2_->hasDifferentialVoltages() && !modelBus2_->getSwitchOff();
 }
 
 double

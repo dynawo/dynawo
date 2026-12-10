@@ -1004,7 +1004,8 @@ ModelNetwork::evalF(double /*t*/, const propertyF_t type) {
   Timer timer("ModelNetwork::evalF");
 #endif
 
-  if (type != DIFFERENTIAL_EQ) {
+  // the nodal current injections are also needed by the differential equations of the buses with differential voltages
+  if (type != DIFFERENTIAL_EQ || hasDifferentialVoltages_) {
     // compute nodal current injections (convention: > 0 if the current goes out of the node)
     busContainer_->resetInjections();
 
@@ -1289,10 +1290,16 @@ ModelNetwork::evalStaticYType() {
 
 void
 ModelNetwork::evalDynamicYType() {
+  flagDifferentialBuses();
+  nbQuasiStaticLines_ = 0;
   for (const auto& component : getComponents()) {
     if (component->sizeY() != 0) {
       component->evalDynamicYType();
     }
+  }
+  if (nbQuasiStaticLines_ != nbQuasiStaticLinesLogged_) {
+    Trace::info() << DYNLog(NbQuasiStaticLines, nbQuasiStaticLines_) << Trace::endline;
+    nbQuasiStaticLinesLogged_ = nbQuasiStaticLines_;
   }
 }
 
@@ -1321,10 +1328,20 @@ ModelNetwork::collectSilentZ(BitMask* silentZTable) {
 
 void
 ModelNetwork::evalDynamicFType() {
+  flagDifferentialBuses();
   for (const auto& component : getComponents()) {
     if (component->sizeF() != 0)
       component->evalDynamicFType();
   }
+}
+
+void
+ModelNetwork::flagDifferentialBuses() {
+  // the buses are evaluated before the lines: their differential state is set beforehand
+  busContainer_->resetDifferentialVoltages();
+  for (const auto& component : getComponents())
+    component->flagDifferentialBuses();
+  hasDifferentialVoltages_ = busContainer_->hasDifferentialVoltages();
 }
 
 void

@@ -111,6 +111,17 @@ class ModelBusContainer {
    */
   void resetInjections();
 
+  /**
+   * @brief whether at least one bus has differential voltages
+   * @return @b true if at least one bus has differential voltages
+   */
+  bool hasDifferentialVoltages() const;
+
+  /**
+   * @brief set the voltages of every bus as algebraic, before the branches flag the differential ones
+   */
+  void resetDifferentialVoltages();
+
 
  private:
   std::vector<std::shared_ptr<ModelBus> > models_;  ///< model bus

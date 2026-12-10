@@ -51,6 +51,21 @@ ModelBusContainer::resetInjections() {
   }
 }
 
+bool
+ModelBusContainer::hasDifferentialVoltages() const {
+  for (const auto& bus : models_) {
+    if (bus->hasDifferentialVoltages())
+      return true;
+  }
+  return false;
+}
+
+void
+ModelBusContainer::resetDifferentialVoltages() {
+  for (const auto& bus : models_)
+    bus->setHasDifferentialVoltages(false);
+}
+
 void
 ModelBusContainer::resetDerivatives() {
   for (const auto& busModel : models_)

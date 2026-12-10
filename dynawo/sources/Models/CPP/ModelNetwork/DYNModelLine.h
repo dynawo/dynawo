@@ -90,6 +90,7 @@ class ModelLine : public ModelQuadripole {
   void evalDynamicYType() override;
   void evalStaticFType() override;
   void evalDynamicFType() override;
+  void flagDifferentialBuses() override;
   void collectSilentZ(BitMask* silentZTable) override;
   void evalYMat() override;
   void init(int & yNum) override;
@@ -155,6 +156,44 @@ class ModelLine : public ModelQuadripole {
    * @return the imaginary part of the current on side 2
    */
   double ii2(double ur1, double ui1, double ur2, double ui2) const;
+
+  /**
+   * @brief compute the current flowing from the bus into the line on side 1, as injected into the bus:
+   * dynamic line model when the line is dynamic (out of the initialization model), static admittance model otherwise
+   * @param ur1 real part of the voltage on side 1
+   * @param ui1 imaginary part of the voltage on side 1
+   * @param ur2 real part of the voltage on side 2
+   * @param ui2 imaginary part of the voltage on side 2
+   * @param ir real part of the current on side 1
+   * @param ii imaginary part of the current on side 1
+   */
+  void evalCurrentSide1(double ur1, double ui1, double ur2, double ui2, double& ir, double& ii) const;
+
+  /**
+   * @brief compute the current flowing from the bus into the line on side 2, as injected into the bus:
+   * dynamic line model when the line is dynamic (out of the initialization model), static admittance model otherwise
+   * @param ur1 real part of the voltage on side 1
+   * @param ui1 imaginary part of the voltage on side 1
+   * @param ur2 real part of the voltage on side 2
+   * @param ui2 imaginary part of the voltage on side 2
+   * @param ir real part of the current on side 2
+   * @param ii imaginary part of the current on side 2
+   */
+  void evalCurrentSide2(double ur1, double ui1, double ur2, double ui2, double& ir, double& ii) const;
+
+  /**
+   * @brief whether the currents are computed with the dynamic line model (dynamic line, out of the initialization model)
+   * @return @b true if the dynamic line model is used for the currents
+   */
+  bool hasDynamicCurrents() const;
+
+  /**
+   * @brief compute the jacobian of a current-dependent calculated variable of a dynamic line
+   * with respect to (ur1, ui1, ur2, ui2, IBranch_re, IBranch_im, omegaRef)
+   * @param numCalculatedVar index of the calculated variable (current, active or reactive power)
+   * @param res values of the jacobian
+   */
+  void evalJCalculatedVarIDynamicLine(unsigned numCalculatedVar, std::vector<double>& res) const;
 
   /**
    * @brief get the partial derivative of ir1 with respect to Ur1
@@ -251,6 +290,19 @@ class ModelLine : public ModelQuadripole {
    * @return the partial derivative of ii2 with respect to Ui2
    */
   double ii2_dUi2() const;
+
+  /**
+   * @brief get the reference angular frequency of the dynamic line model (connected variable)
+   * @return reference angular frequency in pu, 1 in the initialization model
+   */
+  double omegaRef() const;
+
+  /**
+   * @brief whether the branch current of the dynamic line is differential: closed line between two buses with differential voltages
+   * otherwise the branch current is algebraic (quasi-static series branch)
+   * @return @b true if the branch current is differential
+   */
+  bool isSeriesDifferential() const;
 
   /**
    * @brief get the real part of the voltage at side 1
@@ -352,6 +404,7 @@ class ModelLine : public ModelQuadripole {
   bool updateYMat_ = true;  ///< true if the YMat need to be updated(= topologyModified)
   double currentLimitsDesactivate_ = 0;  ///< current limit desactivate
   bool dynLineModel_ = false;  ///< when true, extend model with differential equations to mirror DynLine.mo
+  bool quasiStaticSeriesBranch_ = false;  ///< whether the series branch was quasi-static at the last type evaluation (for the logs)
   bool dynBus1_ = false;   ///< whether the bus on side 1 has a dynamic model from DLL or is implemented by ModelNetwork
   bool dynBus2_ = false;   ///< whether the bus on side 2 has a dynamic model from DLL or is implemented by ModelNetwork
 
@@ -403,7 +456,6 @@ class ModelLine : public ModelQuadripole {
   int offsetGCl2_ = 0;  ///< start of embedded current limit 2 variables in G vector of line
 
   double omegaNom_;  ///< nominal angular frequency
-  double omegaRef_;  ///< reference angular frequency in pu
 };
 }  // namespace DYN
 #endif  // MODELS_CPP_MODELNETWORK_DYNMODELLINE_H_

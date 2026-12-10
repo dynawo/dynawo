@@ -20,6 +20,11 @@ target_include_directories(compileModelicaModel SYSTEM
   $<TARGET_PROPERTY:Boost::boost,INTERFACE_INCLUDE_DIRECTORIES>
   )
 
+target_compile_definitions(compileModelicaModel
+  PRIVATE
+    MODELICA_LIB_VERSION="${MODELICA_LIB_VERSION}"
+  )
+
 target_link_libraries(compileModelicaModel
   PRIVATE
     dynawo_Common
