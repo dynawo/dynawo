@@ -33,6 +33,12 @@ set(MODEL_FILES
   DynCCVSMPlantControlFull.mo
   DynCCVSMPlantControlFull.extvar
   DynCCVSMPlantControlFull.mandatoryParam
+  DynVSMVirtualPowerPlantControl.mo
+  DynVSMVirtualPowerPlantControl.extvar
+  DynVSMVirtualPowerPlantControl.mandatoryParam
+  DynVSMVirtualPowerPlantControlFull.mo
+  DynVSMVirtualPowerPlantControlFull.extvar
+  DynVSMVirtualPowerPlantControlFull.mandatoryParam
   )
 
 #

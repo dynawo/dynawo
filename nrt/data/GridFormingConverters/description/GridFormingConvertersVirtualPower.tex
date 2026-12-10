@@ -1,0 +1,416 @@
+%% Copyright (c) 2015-2019, RTE (http://www.rte-france.com)
+%% See AUTHORS.txt
+%% All rights reserved.
+%% This Source Code Form is subject to the terms of the Mozilla Public
+%% License, v. 2.0. If a copy of the MPL was not distributed with this
+%% file, you can obtain one at http://mozilla.org/MPL/2.0/.
+%% SPDX-License-Identifier: MPL-2.0
+%%
+%% This file is part of Dynawo, an hybrid C++/Modelica open source time domain simulation tool for power systems.
+\documentclass[a4paper, 12pt]{report}
+\input{../../../documentation/latex_setup.tex}
+% filter discard warning=false: do not write a log message for each point dropped by a coordinate filter
+% (each nth point, restrict x to domain), which makes the compilation slow and the log unreadable
+\pgfplotsset{compat=1.18, filter discard warning=false}
+\begin{document}
+\chapter*{Grid Forming Converters with Virtual Power method}
+% Long model names in \texttt cannot be hyphenated: allow more space between words instead of overfull lines
+\sloppy
+\section*{Test case description}
+These test cases, located in the \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak Fault} and \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak PhaseJump} directories, assess the large-disturbance behaviour of a Grid-Forming VSM with current saturation and \textbf{virtual power}, following the scenarios of Y.~Laba, \textit{Grid-Forming Control for Transmission System Restoration Based on the Distribution Grid}, PhD thesis, Centrale Lille, 2025 (HAL: tel-05494981), section~3.2.2: a bolted fault at the PCC (Figure~3.4 of the thesis) and a phase jump of the grid (Figure~3.5 of the thesis).
+
+\textbf{The aim is to reproduce the trends shown in the thesis, not its exact curves.} The parameters are close to those of the thesis but not identical, and several modelling differences remain (see below): the curves of this document are therefore expected to follow the same sequence of events (current limitation, evolution of the virtual power, resynchronization), with different values.
+
+\paragraph{Converter and control}
+The converter is the Grid-Forming converter \texttt{DynGFMVSM\allowbreak VirtualPower} (preassembled model \texttt{DynGridForming\allowbreak VirtualSynchronous\allowbreak Machine\allowbreak VirtualPower}). Its active power loop is a VSM, but the power fed to the swing equation is not the measured power $P_{Filter}$: it is the virtual power
+\begin{equation*}
+P_{Virt} = u_{dFilter}\, i^{*}_{dConv} + u_{qFilter}\, i^{*}_{qConv},
+\end{equation*}
+computed from the current references \textbf{before} the current saturation (block \texttt{VirtualPower}). These unsaturated references are obtained by inverting the PI current loop (block \texttt{Inverse\allowbreak CurrentLoop}), which uses the integral terms of the current loop delayed by one sampling period $t_S$ (block \texttt{DynCurrent\allowbreak LoopDelay}). When the current is saturated, the measured power is limited but the virtual power is not: the synchronization loop keeps a power image of the unsaturated converter, which enlarges the stability margin and helps the converter to resynchronize after the disturbance. Without saturation, $P_{Virt} = P_{Filter}$ in steady state.
+
+\paragraph{Network and operating point}
+The converter ($S_{Nom} = 100$~MW) is connected to an infinite bus through a single static RL line with $X_g = 0.05$~p.u. and $R_g/X_g = 0.1$ ($SCR = 20$), as in the thesis. The operating point is defined at the converter: $P_{Filter} = 1$~p.u., $Q_{Filter} = 0$ and a PCC voltage of 1~p.u. The voltage of the infinite bus and the references of the converter ($P_{FilterRef} = 1$~p.u., $Q_{FilterRef} = 0$, $U_{FilterRef} = |E_0| = 1.083$~p.u.) are set to the corresponding initial values, so that the simulation starts in steady state.
+
+Table~\ref{tab:vp_thesis_parameters} compares the main parameters with those of the thesis.
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|}
+\hline
+ & Thesis (Tables 2.1, 2.2 and 2.4) & Test case \\
+\hline
+Connection inductance & $L_c = 0.15$~p.u. & $L_{Filter} + L_{Transformer} = 0.10 + 0.06 = 0.16$~p.u. \\
+Virtual reactance & $X_v = 0.30$~p.u. & $X_{VI} = 0.30$~p.u. \\
+VSM damping & $\zeta = 1$ & $k_{VSM} = 158.5$ ($\zeta \approx 1$) \\
+Current loop bandwidth & 1200~rad/s & $\Omega_c = 1200$~rad/s \\
+Maximum current & $I_{Max} = 1.2$~p.u. & $I_{Max} = 1.2$~p.u. \\
+Initial active power / PCC voltage & 1~p.u. / 1~p.u. & 1~p.u. ($P_{Filter}$) / 1~p.u. \\
+Control implementation & discrete, sampling period 50~$\mu$s & continuous, $t_S = 50~\mu$s, VSC time response $t_{VSC} = 0.1$~ms \\
+\hline
+\end{tabular}}
+\caption{Main parameters of the virtual power test cases compared with the thesis.}
+\label{tab:vp_thesis_parameters}
+\end{table}
+
+Beyond these parameters, two modelling differences should be kept in mind. First, the thesis converter model represents the discrete implementation of the control, whereas the Dynawo model is a continuous-time average model. Second, Figures~3.4 and~3.5 of the thesis are obtained with a current-controlled GFM (section~3.2). \texttt{DynGFMVSM\allowbreak VirtualPower} contains the same blocks (quasi-static model, current saturation, PI current loop always active) and adds the inverse current loop of section~3.3 (Figure~3.11), which makes the current loop transparent in normal operation: the thesis refers to this architecture as the proposed VCGFM and reports the same trends with it (Figures~3.12 and~3.14). In the continuous-time model, this inversion is exact in steady state only: during transients, the current loop is not perfectly transparent.
+
+\paragraph{Events and simulation}
+\begin{itemize}
+\item \texttt{Fault}: 250~ms bolted fault at the PCC, from $t = 1$~s to $t = 1.25$~s.
+\item \texttt{PhaseJump}: permanent phase jump of $-\pi/3$ of the infinite bus voltage at $t = 1$~s (\texttt{InfiniteBus\allowbreak WithVariations}), without any change of the voltage magnitude.
+\end{itemize}
+The simulations run from 0 to 5~s with the IDA solver (maximum time step of 1~ms).
+
+In the following figures, $\delta = \theta - \theta_{grid}$ is the angle between the internal voltage of the converter and the infinite bus voltage, where $\theta$ is the VSM angle (\texttt{control\_theta}) and $\theta_{grid}$ the phase of the infinite bus ($-0.0501$~rad, minus $\pi/3$ after the phase jump). The current is shown through the module of the current reference after saturation (\texttt{IConvSatRefPu}), which is limited to $I_{Max}$, and before saturation (\texttt{IConvRefPu}), which is the unsaturated current used to compute the virtual power. The same colour code is used in all the figures of this chapter: \textcolor{blue}{blue} for the quantities after the current saturation (saturated current reference, measured power $P_{Filter}$) and \textcolor{orange}{orange} for the quantities before the current saturation (unsaturated current reference, virtual power $P_{Virt}$).
+
+% The curves of the virtual power test cases are read from small files written next to this document by
+% filterVirtualPowerCurves.py from the reference curves of the test cases (same columns, slow parts thinned out,
+% fast transients kept): run 'python3 filterVirtualPowerCurves.py' again each time these references are updated.
+% Curve styles of the virtual power figures: in the SMIB chapter, blue after the current saturation and orange before it;
+% in the comparisons with/without PPC, red with PPC and green without PPC; in the figure of the PPC references, the
+% phase jump case is drawn with a wide and light line, so that both events stay visible when they are superimposed.
+\pgfplotsset{
+  vpSaturated/.style={color=blue, no marks},
+  vpUnsaturated/.style={color=orange, no marks},
+  vpAngle/.style={color=black, no marks},
+  vpPRef/.style={color=green!50!black, no marks},
+  vpQRef/.style={color=violet, no marks},
+  vpWithPPC/.style={line width=1.8pt, opacity=0.55},
+  vpPPC/.style={color=red, no marks},
+  vpNoPPC/.style={color=green!60!black, no marks}}
+\subsection*{Results: bolted fault (Figure 3.4 of the thesis)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={Active power [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpSaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_PFilterPu]
+        {VirtualPowerSmibFault.csv};
+\addplot[vpUnsaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_virtualPower_PVirtPu]
+        {VirtualPowerSmibFault.csv};
+\legend{Measured power $P_{Filter}$, Virtual power $P_{Virt}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: measured and virtual active power.}
+\label{fig:vp_smib_fault_P}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpSaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerSmibFault.csv};
+\addplot[vpUnsaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvRefPu]
+        {VirtualPowerSmibFault.csv};
+\addplot[color=black, dotted, domain=0.8:3] {1.2};
+\legend{Saturated reference, Unsaturated reference, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: module of the current reference after and before the current saturation.}
+\label{fig:vp_smib_fault_I}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={$\delta$ [rad]}]
+\addplot[vpAngle, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y expr=\thisrow{GFMPvirt_GFMPvirt_control_theta}+0.0500581]
+        {VirtualPowerSmibFault.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: angle between the converter and the grid.}
+\label{fig:vp_smib_fault_delta}
+\end{figure}
+
+The response follows the phases described in the thesis:
+\begin{itemize}
+\item \textbf{Initial operating point}: $P_{Filter} = P_{Virt} = 1$~p.u., $\delta_0 = 0.486$~rad.
+\item \textbf{Fault} ($1 < t < 1.25$~s): the PCC voltage collapses, the measured and virtual powers drop to zero and the current is limited to $I_{Max} = 1.2$~p.u., while the unsaturated reference reaches 4.5~p.u. Since no power is delivered, the VSM accelerates and $\delta$ increases.
+\item \textbf{Fault clearance} ($t = 1.25$~s): the virtual power reaches 2.2~p.u., well above the measured power, which is limited to about 1.2~p.u. by the current saturation. This large virtual power decelerates the VSM: $\delta$ reaches its maximum, 0.885~rad, at $t = 1.29$~s and then decreases.
+\item \textbf{Resynchronization}: the current leaves the saturation at $t \approx 1.54$~s and $\delta$ is back within 0.02~rad of its initial value from $t \approx 1.7$~s. The converter resynchronizes without any pole slip and returns to its initial operating point.
+\end{itemize}
+As in the thesis, the post-fault trajectory is driven by the virtual power, which can exceed the current-limited measured power: the converter is decelerated as if its current were not limited, which avoids the loss of synchronism observed with a classical VSM with current saturation (see the \texttt{DynGFMCCVSMWindUp} test case).
+
+\subsection*{Results: phase jump (Figure 3.5 of the thesis)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={Active power [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpSaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_PFilterPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\addplot[vpUnsaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_virtualPower_PVirtPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\legend{Measured power $P_{Filter}$, Virtual power $P_{Virt}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: measured and virtual active power.}
+\label{fig:vp_smib_jump_P}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpSaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\addplot[vpUnsaturated, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvRefPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\addplot[color=black, dotted, domain=0.8:3] {1.2};
+\legend{Saturated reference, Unsaturated reference, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: module of the current reference after and before the current saturation.}
+\label{fig:vp_smib_jump_I}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
+      xlabel={Time [s]}, ylabel={$\delta$ [rad]}]
+\addplot[vpAngle, restrict x to domain=0.8:3]
+        table[col sep=semicolon, x=time, y expr=\thisrow{GFMPvirt_GFMPvirt_control_theta}+0.0500581-\thisrow{Grid_infiniteBus_UPhaseStep}]
+        {VirtualPowerSmibPhaseJump.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: angle between the converter and the grid.}
+\label{fig:vp_smib_jump_delta}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Phase jump} ($t = 1$~s): the angle $\delta$ jumps from 0.486~rad to 1.534~rad ($+\pi/3$). The voltage magnitude is not affected, but the current immediately reaches its limit: the unsaturated reference reaches 4.9~p.u., the saturated one is limited to $I_{Max}$.
+\item \textbf{Saturation} ($1 < t < 1.11$~s): the measured power is limited to 1.2~p.u. whereas the virtual power reaches 2.2~p.u. The VSM is thus strongly decelerated and $\delta$ decreases quickly.
+\item \textbf{Resynchronization}: the current leaves the saturation after 111~ms. $\delta$ undershoots down to 0.326~rad at $t = 1.27$~s and is back within 0.02~rad of its initial value from $t \approx 1.67$~s.
+\end{itemize}
+As in the thesis, the converter handles a large phase jump at a high initial loading without losing synchronism. Contrary to the bolted fault, the voltage magnitude remains close to 1~p.u.: the measured power is not lost, but limited by the current saturation, and the virtual power keeps the synchronization loop active during the saturation.
+\newpage
+
+%% ======================================================================================
+\chapter*{Virtual power with a Plant Controller}
+\section*{Test case description}
+These test cases, located in the \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak Fault} and \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak PhaseJump} directories, apply the same two events to a Grid-Forming power plant: the converter with virtual power of the previous chapter, driven by the generic plant controller (PPC) described in the chapter \textit{Grid Forming Converters with a Plant Controller} of the \texttt{GridFormingConverters} description. The aim is to compare the behaviour of the converter with and without PPC: each figure compares one internal variable of the Grid-Forming converter with and without PPC: \textcolor{red}{red} with PPC, \textcolor{green!60!black}{green} without PPC.
+
+\paragraph{Plant and converter}
+The preassembled model is \texttt{DynGridForming\allowbreak VirtualSynchronous\allowbreak Machine\allowbreak VirtualPower\allowbreak PlantControlFull} ($S_{Nom} = 1000$~MW). The converter parameters are \textbf{identical} to those of the SMIB cases (Table~\ref{tab:vp_thesis_parameters}). The plant transformer and the plant line of the preassembled model are given a negligible impedance ($R = 10^{-5}$~p.u., $X = 10^{-4}$~p.u. on the $S_{Ref} = 100$~MVA base, i.e. 0.001~p.u. on the $S_{Nom}$ base), so that the converter sees the same grid as in the SMIB cases: an infinite bus behind \texttt{Line1} ($R = 0.0005$~p.u., $X = 0.005$~p.u. on the $S_{Ref}$ base, i.e. $X_g = 0.05$~p.u. and $R_g/X_g = 0.1$ on the $S_{Nom}$ base).
+
+The PPC settings are those of the \texttt{PlantControl/VSM} test case: active power loop with $K_{pp} = 0.3$, $K_{ip} = 0.3$~s$^{-1}$, $t_{PFilt} = 1$~s and no frequency droop ($K_{droop} = 0$); voltage/reactive power loop with $K_{pq} = 0.01$, $K_{iq} = 0.1$~s$^{-1}$ and $\lambda = 0.1$.
+
+\paragraph{Operating point}
+The operating point is defined at the PCC (regulated bus): $U = 1$~p.u., $P = 1$~p.u. and $Q = 0$ (generator convention, base $S_{Nom}$). The quantities of the converter follow from this operating point: $P_{Filter} = 1.006$~p.u., $Q_{Filter} = 0.062$~p.u. and $|E_0| = 1.110$~p.u. This operating point therefore differs slightly from the SMIB cases, where $P_{Filter} = 1$~p.u. and $Q_{Filter} = 0$ at the converter.
+
+\paragraph{Events and simulation}
+The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC from $t = 1$~s, and a phase jump of $-\pi/3$ of the infinite bus at $t = 1$~s. The fault impedance is not exactly zero ($R = 10^{-6}$~p.u., $X = 10^{-5}$~p.u. on the $S_{Ref}$ base, residual voltage of about 0.002~p.u.): with a zero voltage, the voltage modules computed inside the plant model would give a NaN in the Jacobian. The simulations run from 0 to 5~s with the same IDA solver settings as the SMIB cases.
+
+\subsection*{Results: bolted fault, with and without PPC}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_virtualPower_PVirtPu]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_virtualPower_PVirtPu]
+        {VirtualPowerSmibFault.csv};
+\legend{With PPC, Without PPC}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: virtual power of the converter, with and without PPC.}
+\label{fig:vp_ppc_fault_P}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerSmibFault.csv};
+\addplot[color=black, dotted, domain=0.8:4] {1.2};
+\legend{With PPC, Without PPC, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: module of the saturated current reference, with and without PPC.}
+\label{fig:vp_ppc_fault_Isat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvRefPu]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvRefPu]
+        {VirtualPowerSmibFault.csv};
+\addplot[color=black, dotted, domain=0.8:4] {1.2};
+\legend{With PPC, Without PPC, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: module of the unsaturated current reference, with and without PPC.}
+\label{fig:vp_ppc_fault_Iunsat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={$\delta$ [rad]},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y expr=\thisrow{PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_theta}+0.0502090]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y expr=\thisrow{GFMPvirt_GFMPvirt_control_theta}+0.0500581]
+        {VirtualPowerSmibFault.csv};
+\legend{With PPC, Without PPC}
+\end{axis}
+\end{tikzpicture}
+\caption{Bolted fault: angle between the converter and the grid, with and without PPC.}
+\label{fig:vp_ppc_fault_delta}
+\end{figure}
+
+\subsection*{Results: phase jump, with and without PPC}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_virtualPower_PVirtPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_virtualPower_PVirtPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\legend{With PPC, Without PPC}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: virtual power of the converter, with and without PPC.}
+\label{fig:vp_ppc_jump_P}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\addplot[color=black, dotted, domain=0.8:4] {1.2};
+\legend{With PPC, Without PPC, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: module of the saturated current reference, with and without PPC.}
+\label{fig:vp_ppc_jump_Isat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvRefPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvRefPu]
+        {VirtualPowerSmibPhaseJump.csv};
+\addplot[color=black, dotted, domain=0.8:4] {1.2};
+\legend{With PPC, Without PPC, $I_{Max}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: module of the unsaturated current reference, with and without PPC.}
+\label{fig:vp_ppc_jump_Iunsat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
+      xlabel={Time [s]}, ylabel={$\delta$ [rad]},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y expr=\thisrow{PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_theta}+0.0502090-\thisrow{Grid_infiniteBus_UPhaseStep}]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpNoPPC, restrict x to domain=0.8:4]
+        table[col sep=semicolon, x=time, y expr=\thisrow{GFMPvirt_GFMPvirt_control_theta}+0.0500581-\thisrow{Grid_infiniteBus_UPhaseStep}]
+        {VirtualPowerSmibPhaseJump.csv};
+\legend{With PPC, Without PPC}
+\end{axis}
+\end{tikzpicture}
+\caption{Phase jump of $-\pi/3$: angle between the converter and the grid, with and without PPC.}
+\label{fig:vp_ppc_jump_delta}
+\end{figure}
+
+\subsection*{Results: references sent by the PPC}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0, xmax=5,
+      xlabel={Time [s]}, ylabel={PPC references [p.u.] (base $S_{Nom}$)},
+      legend style={font=\small, at={(0.98,0.5)}, anchor=east}]
+\addplot[vpPRef, vpWithPPC]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_PInjRefPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpPRef]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_PInjRefPu]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpQRef, vpWithPPC]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\addplot[vpQRef]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
+        {VirtualPowerPlantControlFault.csv};
+\legend{$P_{FilterRef}$ -- phase jump, $P_{FilterRef}$ -- fault, $Q_{FilterRef}$ -- phase jump, $Q_{FilterRef}$ -- fault}
+\end{axis}
+\end{tikzpicture}
+\caption{Active and reactive power references sent by the PPC to the converter (wide light lines: phase jump).}
+\label{fig:vp_ppc_refs}
+\end{figure}
+\paragraph{Comparison}
+\begin{itemize}
+\item \textbf{Phase jump}: the responses with and without PPC are almost superimposed. The current is saturated during 110~ms in both cases, the virtual power reaches 2.3~p.u. (2.2~p.u. without PPC), $\delta$ undershoots down to 0.313~rad (0.326~rad without PPC) and settles within 0.02~rad of its initial value from $t \approx 1.62$~s (1.67~s without PPC). The disturbance is much faster than the PPC: the active power reference sent by the PPC only varies by 0.03~p.u. (Figure~\ref{fig:vp_ppc_refs}), and the dynamics are set by the converter control.
+\item \textbf{Bolted fault}: the duration of the current saturation is the same (from $t = 1$~s to $t \approx 1.54$~s) and the virtual power reaches 2.3~p.u. at fault clearance (2.2~p.u. without PPC), but the angle excursion is larger with PPC: $\delta$ reaches 1.12~rad instead of 0.885~rad, and settles within 0.02~rad of its initial value from $t \approx 3.4$~s instead of 1.7~s. During the fault, the power measured by the PPC at the PCC drops to zero: its active power loop increases the reference sent to the converter (up to $+0.08$~p.u. at $t \approx 1.4$~s), which adds to the acceleration of the VSM; the slightly different initial operating point ($|E_0| = 1.110$~p.u. instead of 1.083~p.u.) may also contribute, these two effects have not been separated. In both cases, the converter resynchronizes without any pole slip.
+\item \textbf{Slow PPC dynamics}: after the fault, the references sent by the PPC are not back to their initial values at the end of the simulation, $t = 5$~s ($P_{FilterRef} = 1.030$~p.u. for 1.006~p.u. initially, $Q_{FilterRef} = 0.090$~p.u. for 0.062~p.u.): the slow integral actions of the PPC loops ($K_{ip} = 0.3$~s$^{-1}$, $K_{iq} = 0.1$~s$^{-1}$) are still restoring the PCC power and voltage, while the converter has already resynchronized.
+\end{itemize}
+\end{document}
