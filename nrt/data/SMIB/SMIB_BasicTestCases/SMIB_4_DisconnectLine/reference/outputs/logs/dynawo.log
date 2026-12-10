@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :  4167_fix_nrt-865463cd49b
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -34,6 +34,7 @@ INFO | number of mode evaluations                                 = 2
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 2
 INFO | number of algebraic restoration Jacobian evaluations       = 1
 INFO | number of algebraic prim restoration residual evaluations  = 2
@@ -52,8 +53,8 @@ INFO | starting simulation with solver IDASolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 80
-INFO | number of discrete variables : 31
-INFO | number of root functions : 44
+INFO | number of discrete variables : 32
+INFO | number of root functions : 42
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   order (k)      time step (h)
 INFO | -----------------------------------------------------------------------
@@ -85,7 +86,6 @@ INFO |        0.754 ¦       24           2              0.131
 INFO |        0.885 ¦       25           2              0.131 
 INFO | Algebraic mode (with J recalculation) change at t = 1.07
 INFO |        1.070 ¦       26           2              0.262 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.070 ¦        0           0              0.000 
 INFO |        1.070 ¦        1           1              0.000 
 INFO |        1.070 ¦        2           1              0.000 
@@ -1059,7 +1059,8 @@ INFO | number of discrete variables evaluations                   = 4
 INFO | number of mode evaluations                                 = 2
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
-INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J update mode                          = 2
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 3
 INFO | number of algebraic restoration Jacobian evaluations       = 2
 INFO | number of algebraic prim restoration residual evaluations  = 2

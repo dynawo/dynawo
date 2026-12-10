@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :  4167_fix_nrt-865463cd49b
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -33,8 +33,9 @@ INFO | number of internal root functions evaluations              = 2
 INFO | number of discrete variables evaluations                   = 2
 INFO | number of mode evaluations                                 = 2
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic mode                                   = 1
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 2
 INFO | number of algebraic restoration Jacobian evaluations       = 1
 INFO | number of algebraic prim restoration residual evaluations  = 2
@@ -53,7 +54,7 @@ INFO | starting simulation with solver IDASolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 67
-INFO | number of discrete variables : 37
+INFO | number of discrete variables : 38
 INFO | number of root functions : 36
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   order (k)      time step (h)
@@ -86,7 +87,6 @@ INFO |        0.727 ¦       24           1              0.118
 INFO |        0.845 ¦       25           1              0.118 
 INFO | Algebraic mode change at t = 1
 INFO |        1.000 ¦       26           1              0.236 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.000 ¦        0           0              0.000 
 INFO |        1.000 ¦        1           1              0.000 
 INFO |        1.000 ¦        2           1              0.000 
@@ -435,8 +435,9 @@ INFO | number of internal root functions evaluations              = 2
 INFO | number of discrete variables evaluations                   = 1
 INFO | number of mode evaluations                                 = 1
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic mode                                   = 2
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 2
 INFO | number of algebraic restoration Jacobian evaluations       = 0
 INFO | number of algebraic prim restoration residual evaluations  = 2

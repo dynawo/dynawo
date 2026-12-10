@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :  2292_om_1.24.4-ef9186887f1
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -32,8 +32,8 @@ INFO | starting simulation with solver SimplifiedSolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 46
-INFO | number of discrete variables : 20
-INFO | number of root functions : 26
+INFO | number of discrete variables : 21
+INFO | number of root functions : 25
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   Nonlinear iter   jac eval      time step (h)
 INFO | -----------------------------------------------------------------------
@@ -539,7 +539,6 @@ INFO |      498.000 ¦      498              436          1              1.000
 INFO |      499.000 ¦      499              436          1              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 500
 INFO |      500.000 ¦      500              436          1              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      500.000 ¦      500              438          3              1.000 
 INFO |      501.000 ¦      501              439          4              1.000 
 INFO |      502.000 ¦      502              440          4              1.000 
@@ -1556,7 +1555,8 @@ INFO | number of discrete variables evaluations                   = 6
 INFO | number of mode evaluations                                 = 3
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
-INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J update mode                          = 1
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 3
 INFO | number of algebraic restoration Jacobian evaluations       = 2
 INFO | number of algebraic prim restoration residual evaluations  = 0

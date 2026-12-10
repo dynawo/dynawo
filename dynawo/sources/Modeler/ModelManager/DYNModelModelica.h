@@ -113,7 +113,7 @@ class ModelModelica {
    * @param jt jacobian matrix to fullfill
    * @param rowOffset offset to use to identify the row where data should be added
    */
- virtual void evalF(double* f, propertyF_t type) = 0;
+  virtual void evalF(double* f, propertyF_t type) = 0;
 
   /**
    * @brief  calculates the roots of the model
@@ -339,29 +339,29 @@ class ModelModelica {
    */
   inline bool hasCheckDataCoherence() const { return hasCheckDataCoherence_; }
 
- /**
+  /**
    * @brief Determines if the sub model has a data check coherence operation (non-empty function)
    * @return true if the sub model has a data check coherence operation, false if not
    */
- inline bool isEvalJSymbolic() const { return symbolicJ_; }
+  inline bool isEvalJSymbolic() const { return symbolicJ_; }
 
- /**
+  /**
    * @brief Determines if the sub model has a data check coherence operation (non-empty function)
    * @return true if the sub model has a data check coherence operation, false if not
    */
- inline bool isEvalFSymbolic() const { return symbolicF_; }
+  inline bool isEvalFSymbolic() const { return symbolicF_; }
 
- /**
+  /**
    * @brief Determines if the sub model has a data check coherence operation (non-empty function)
    * @return true if the sub model has a data check coherence operation, false if not
    */
- inline void setEvalJIsSymbolic() { symbolicJ_ = true; }
+  inline void setEvalJIsSymbolic() { symbolicJ_ = true; }
 
- /**
+  /**
    * @brief Determines if the sub model has a data check coherence operation (non-empty function)
    * @return true if the sub model has a data check coherence operation, false if not
    */
- inline void setEvalFIsSymbolic() { symbolicF_ = true; }
+  inline void setEvalFIsSymbolic() { symbolicF_ = true; }
 
  protected:
   bool hasCheckDataCoherence_;  ///< Determines if the modelica model has a data check coherence operation

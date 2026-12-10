@@ -51,6 +51,51 @@ def get_code_snippet(node):
         f.seek(start)
         return f.read(end - start).strip()
 
+# relationhysteresis(res, exp1, exp2, exp1_nominal, exp2_nominal, index, op);
+# OpenModelica 1.24.5 writes literal nominals (0.) and may omit the space after a comma
+RELATION_HYSTERESIS_PATTERN = re.compile(r'relationhysteresis\(\s*(?P<res>\w+)\s*,\s*(?P<exprs>.*)\s*,\s*(?P<nom1>[\w.]+)\s*,\s*(?P<nom2>[\w.]+)\s*,\s*(?P<index>\d+)\s*,\s*(?P<op>\w+(?:<[\w:]+>)?)\s*\);')
+
+def simplify_relation_hysteresis(lines):
+    """
+    The nominal arguments of relationhysteresis are not used by the Dynawo macro:
+    replace them by 0. and remove the temporary variables holding them, so that only the relation remains.
+    """
+    nominal_tmps = set()
+    for line in lines:
+        match = RELATION_HYSTERESIS_PATTERN.search(line)
+        if match:
+            for nominal in (match.group('nom1'), match.group('nom2')):
+                if re.fullmatch(r'tmp\d+', nominal):
+                    nominal_tmps.add(nominal)
+
+    if nominal_tmps:
+        nominal_alternatives = '|'.join(sorted(nominal_tmps))
+        nominal_assignment = re.compile(r'^\s*(?:' + nominal_alternatives + r')\s*=[^=].*;\s*$')
+        nominal_declaration = re.compile(r'^\s*[\w:]+\s+(?:' + nominal_alternatives + r');\s*$')
+        lines = [line for line in lines if not nominal_assignment.match(line) and not nominal_declaration.match(line)]
+
+    return [RELATION_HYSTERESIS_PATTERN.sub(r'tmpHysteresis = relationhysteresis(\g<res>, \g<exprs>, 0., 0., \g<index>, \g<op>);', line)
+            for line in lines]
+
+# if (data->simulationInfo->noThrowAsserts) {
+#   data->simulationInfo->needToReThrow = 1;
+# } else {
+#   throwStreamPrint(, "message", args);
+# }
+THROW_ASSERT_PATTERN = re.compile(
+    r'^(?P<indent>[ \t]*)if \((?:data->simulationInfo->)?noThrowAsserts\) \{[ \t]*\n'
+    r'[ \t]*(?:data->simulationInfo->)?needToReThrow = 1;[ \t]*\n'
+    r'[ \t]*\} else \{[ \t]*\n'
+    r'[ \t]*throwStreamPrint\([ \t]*\w*[ \t]*,[ \t]*(?P<args>.*\));[ \t]*\n'
+    r'[ \t]*\}[ \t]*$', re.MULTILINE)
+
+def simplify_throw_asserts(code):
+    """
+    Dynawo always throws on a failed assert (noThrowAsserts is never set):
+    replace the noThrowAsserts/needToReThrow block by the single throw statement handled by computeJacobian.py.
+    """
+    return THROW_ASSERT_PATTERN.sub(r'\g<indent>throwStreamPrintWithEquationIndexes( equationIndexes, \g<args>;', code)
+
 def main(input_file, model_name, model_type):
     cursor = parse_cpp_file(input_file)
     func_cursor = find_evalFAdept_function(cursor)
@@ -59,10 +104,10 @@ def main(input_file, model_name, model_type):
         print("evalFAdept function not found.")
         return
 
-    initial_code = get_code_snippet(func_cursor)
+    initial_code = simplify_throw_asserts(get_code_snippet(func_cursor))
     output_code = []
 
-    initial_code_lines = initial_code.splitlines()
+    initial_code_lines = simplify_relation_hysteresis(initial_code.splitlines())
     numBracket = 0
     for line in initial_code_lines:
         line = line.replace(model_name + "_" + model_type + "::", "")
@@ -73,7 +118,6 @@ def main(input_file, model_name, model_type):
         line = line.replace("data->localData[0]->", "")
         line = line.replace("data->simulationInfo->", "")
         line = line.replace("data->constCalcVars", "constCalcVars")
-        line = line.replace("RELATIONHYSTERESIS", "tmpHysteresis = RELATIONHYSTERESIS")
         line = line.replace("derDelayImpl(data,", "derDelayImpl(")
         line = line.replace("throwStreamPrintWithEquationIndexes( equationIndexes,", "throwStreamPrintWithEquationIndexes(")
         pattern = r'x\[(\d+)\]\.value\(\)'
@@ -84,8 +128,15 @@ def main(input_file, model_name, model_type):
             line = line.replace('}if', "}\n" + match_indent.group(1) + "if")
 
         if 'derDelayImpl' in line:
-            pattern = r'derDelayImpl\(\s*(\d+)\s*,\s*x\[(\d+)],\s*timeValue\s*,\s*(?:realParameter\[(\d+)\]|(.*?))\s*,\s*(?:realParameter\[(\d+)\]|(.*?))\s*\)'
+            # OpenModelica may wrap each argument in parentheses: remove them around simple variables
+            line = re.sub(r'\(\s*((?:x|xValue|realParameter)\[\d+\])\s*\)', r'\1', line)
+            # the time argument is optional: the Dynawo derDelayImpl macro reads the time itself
+            # the delayed expression may already be converted to its value: x is used to keep its derivative
+            pattern = r'derDelayImpl\(\s*(\d+)\s*,\s*(?:x|xValue)\[(\d+)]\s*,\s*(?:timeValue\s*,\s*)?(?:realParameter\[(\d+)\]|(.*?))\s*,\s*(?:realParameter\[(\d+)\]|(.*?))\s*\)'
             match = re.search(pattern, line)
+            if match is None:
+                print("derDelayImpl call not handled: " + line)
+                sys.exit(1)
             indent_pattern = r'(\s*).*'
             match_indent = re.search(indent_pattern, line)
             tmpDelay = line.split(' = ')[0].strip()

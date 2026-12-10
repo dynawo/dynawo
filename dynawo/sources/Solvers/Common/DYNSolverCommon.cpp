@@ -30,20 +30,49 @@
 
 namespace DYN {
 
+/**
+ * @brief check whether a matrix has the structure saved by saveMatrixStructure
+ *
+ * The saved structure is the number of terms, the column pointers and the row indexes of the terms:
+ * comparing only the row indexes would miss a term moving from one column to the next one or a decrease of the number of terms.
+ *
+ * @param smj matrix to check
+ * @param lastStructure saved structure
+ * @return @b true if the structure is the same
+ */
+static bool
+hasSameMatrixStructure(const SparseMatrix& smj, const std::vector<sunindextype>& lastStructure) {
+  const std::size_t nbColumnPointers = static_cast<std::size_t>(smj.nbCol()) + 1;
+  const std::size_t nbTerms = static_cast<std::size_t>(smj.nbElem());
+  if (lastStructure.size() != 1 + nbColumnPointers + nbTerms || lastStructure[0] != static_cast<sunindextype>(nbTerms))
+    return false;
+  const std::vector<int64_t>& Ap = smj.getAp();
+  const std::vector<int64_t>& Ai = smj.getAi();
+  return std::equal(Ap.begin(), Ap.begin() + nbColumnPointers, lastStructure.begin() + 1) &&
+      std::equal(Ai.begin(), Ai.begin() + nbTerms, lastStructure.begin() + 1 + nbColumnPointers);
+}
+
+/**
+ * @brief save the structure of a matrix: number of terms, column pointers and row indexes of the terms
+ *
+ * @param smj matrix
+ * @param lastStructure saved structure
+ */
+static void
+saveMatrixStructure(const SparseMatrix& smj, std::vector<sunindextype>& lastStructure) {
+  const std::size_t nbColumnPointers = static_cast<std::size_t>(smj.nbCol()) + 1;
+  const std::size_t nbTerms = static_cast<std::size_t>(smj.nbElem());
+  lastStructure.clear();
+  lastStructure.reserve(1 + nbColumnPointers + nbTerms);
+  lastStructure.push_back(static_cast<sunindextype>(nbTerms));
+  lastStructure.insert(lastStructure.end(), smj.getAp().begin(), smj.getAp().begin() + nbColumnPointers);
+  lastStructure.insert(lastStructure.end(), smj.getAi().begin(), smj.getAi().begin() + nbTerms);
+}
+
 bool
 SolverCommon::copySparseToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix, const std::vector<sunindextype>& lastRowVals) {
-  bool matrixStructChange = false;
-  if (SM_NNZ_S(sundialsMatrix) < smj.nbElem()) {
-    matrixStructChange = true;
-  }
-
   copySparseMatrixToSUNMatrix(smj, sundialsMatrix);
-
-  if (!std::equal(lastRowVals.begin(), lastRowVals.end(), smj.getAi().begin())) {
-    matrixStructChange = true;
-  }
-
-  return matrixStructChange;
+  return !hasSameMatrixStructure(smj, lastRowVals);
 }
 
 void
@@ -93,8 +122,7 @@ void SolverCommon::propagateMatrixStructureChangeToKINSOL(SparseMatrix& smj, SUN
 
   if (matrixStructChange) {
     SUNLinSol_KLUReInit(LS, sundialsMatrix, SM_NNZ_S(sundialsMatrix), 2);  // reinit symbolic factorisation
-    lastRowVals.resize(SM_NNZ_S(sundialsMatrix));
-    lastRowVals = smj.getAi();
+    saveMatrixStructure(smj, lastRowVals);
     if (log)
       Trace::debug() << DYNLog(MatrixStructureChange) << Trace::endline;
   }

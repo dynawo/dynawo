@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
 INFO | DYNAWO VERSION  :     2.0.0
-INFO | DYNAWO REVISION :  4223_add_running_nodefault-c4645a596d7
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -34,6 +34,7 @@ INFO | number of mode evaluations                                 = 2
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 2
 INFO | number of algebraic restoration Jacobian evaluations       = 1
 INFO | number of algebraic prim restoration residual evaluations  = 2
@@ -52,7 +53,7 @@ INFO | starting simulation with solver IDASolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 84
-INFO | number of discrete variables : 35
+INFO | number of discrete variables : 36
 INFO | number of root functions : 47
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   order (k)      time step (h)
@@ -83,9 +84,8 @@ INFO |        0.492 ¦       22           1              0.131
 INFO |        0.623 ¦       23           1              0.131 
 INFO |        0.754 ¦       24           2              0.131 
 INFO |        0.885 ¦       25           2              0.131 
-INFO | Algebraic mode (with J recalculation) change at t = 1
+INFO |  at t = 1
 INFO |        1.000 ¦       26           2              0.262 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1
 INFO |        1.000 ¦        0           0              0.000 
 INFO |        1.000 ¦        1           1              0.000 
@@ -162,9 +162,8 @@ INFO |        1.063 ¦       71           2              0.002
 INFO |        1.065 ¦       72           2              0.002 
 INFO |        1.067 ¦       73           2              0.002 
 INFO |        1.069 ¦       74           2              0.002 
-INFO | Algebraic mode (with J recalculation) change at t = 1.07
+INFO |  at t = 1.07
 INFO |        1.070 ¦       75           2              0.002 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.070 ¦        0           0              0.000 
 INFO |        1.070 ¦        1           1              0.000 
 INFO |        1.070 ¦        2           1              0.000 
@@ -196,7 +195,6 @@ INFO |        1.087 ¦       27           2              0.001
 INFO |        1.088 ¦       28           2              0.001 
 INFO | Algebraic mode change at t = 1.08879
 INFO |        1.089 ¦       29           2              0.001 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.089 ¦        0           0              0.000 
 INFO |        1.089 ¦        1           1              0.000 
 INFO |        1.089 ¦        2           1              0.000 
@@ -1236,8 +1234,9 @@ INFO | number of internal root functions evaluations              = 11
 INFO | number of discrete variables evaluations                   = 9
 INFO | number of mode evaluations                                 = 5
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic mode                                   = 3
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 2
 INFO | number of algebraic restoration residual evaluations       = 11
 INFO | number of algebraic restoration Jacobian evaluations       = 9
 INFO | number of algebraic prim restoration residual evaluations  = 8

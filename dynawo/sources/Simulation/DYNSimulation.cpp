@@ -952,7 +952,12 @@ Simulation::init() {
 
 void
 Simulation::calculateIC() {
-  bool symbolicJacobian = jobEntry_->getModelerEntry()->getSymbolicJacobian();
+  // DYNAWO_FORCE_SYMBOLIC_JACOBIAN=true forces the symbolic jacobian whatever the job says (e.g. to run the non-regression tests with it)
+  const bool symbolicJacobian = jobEntry_->getModelerEntry()->getSymbolicJacobian() ||
+      (hasEnvVar("DYNAWO_FORCE_SYMBOLIC_JACOBIAN") && getEnvVar("DYNAWO_FORCE_SYMBOLIC_JACOBIAN") == "true");
+  // DYNAWO_FORCE_SYMBOLIC_RESIDUAL=true forces the symbolic residuals whatever the job says
+  const bool symbolicResidual = jobEntry_->getModelerEntry()->getSymbolicResidual() ||
+      (hasEnvVar("DYNAWO_FORCE_SYMBOLIC_RESIDUAL") && getEnvVar("DYNAWO_FORCE_SYMBOLIC_RESIDUAL") == "true");
 
   // ensure locally satisfactory values for initial models
   Trace::info() << "-----------------------------------------------------------------------" << Trace::endline;
@@ -991,6 +996,9 @@ Simulation::calculateIC() {
 
   if (symbolicJacobian) {
     model_->setSymbolicJacobian();
+  }
+  if (symbolicResidual) {
+    model_->setSymbolicResidual();
   }
 
   Trace::info() << "-----------------------------------------------------------------------" << Trace::endline;

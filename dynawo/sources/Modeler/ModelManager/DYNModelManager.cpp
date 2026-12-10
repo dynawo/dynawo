@@ -15,10 +15,13 @@
  *
  */
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <set>
+#include <tuple>
 #include <vector>
 
 #include <boost/archive/binary_iarchive.hpp>
@@ -31,6 +34,7 @@
 #include "DYNCommon.h"
 #include "DYNMacrosMessage.h"
 #include "DYNElement.h"
+#include "DYNExecUtils.h"
 #include "DYNFileSystemUtils.h"
 #include "DYNModelManager.h"
 
@@ -244,6 +248,7 @@ ModelManager::evalF(double t, propertyF_t type) {
 
   if (modelModelica()->isEvalFSymbolic()) {
     modelModelica()->evalF(fLocal_, type);
+    checkSymbolicResidual(t, type);
   } else {
     modelModelica()->setFomc(fLocal_, type);
   }
@@ -384,7 +389,131 @@ ModelManager::evalJtAdept(const double t, double* y, double* yp, const double cj
     throw DYNError(DYN::Error::MODELER, AdeptFailure);
   }
 }
+
+/**
+ * @brief check whether the symbolic jacobian is compared with the adept one (DYNAWO_CHECK_SYMBOLIC_JACOBIAN=true)
+ * @return @b true if the symbolic jacobian is checked
+ */
+static bool
+isSymbolicJacobianChecked() {
+  static const bool check = hasEnvVar("DYNAWO_CHECK_SYMBOLIC_JACOBIAN") && getEnvVar("DYNAWO_CHECK_SYMBOLIC_JACOBIAN") == "true";
+  return check;
+}
+
+/**
+ * @brief index of the next column of a matrix being filled column by column
+ *
+ * The column pointers of the columns already started are the cumulated numbers of terms (changeCol copies the previous one),
+ * the next ones are still 0: the next column is the last one whose pointer is not 0 (nbElem is only valid once the matrix is complete).
+ * If no term was added yet, the next column is assumed to be 0.
+ * The number of columns of a model (its number of equations) may differ from its number of variables (the row offset).
+ *
+ * @param matrix matrix being filled
+ * @return index of the next column
+ */
+static int
+currentColumn(const SparseMatrix& matrix) {
+  const std::vector<int64_t>& Ap = matrix.getAp();
+  for (int column = matrix.nbCol(); column > 0; --column) {
+    if (Ap[column] != 0)
+      return column;
+  }
+  return 0;
+}
+
+void
+ModelManager::checkSymbolicJacobian(const double t, const double cj, const bool complete, const int rowOffset, const int firstColumn,
+    const SparseMatrix& symbolic) {
+  if (!isSymbolicJacobianChecked() || sizeY() == 0)
+    return;
+  // kept outside of the class: adding a member to ModelManager would change the layout seen by the preassembled models
+  static std::map<const ModelManager*, std::set<std::tuple<bool, int, int> > > reportedDifferences;  // (complete, equation, variable)
+  const bool firstCheck = reportedDifferences.find(this) == reportedDifferences.end();
+  std::set<std::tuple<bool, int, int> >& reportedJacobianDifferences = reportedDifferences[this];
+  // each equation of the model must give one column: otherwise the columns of the next models are shifted
+  const int nbColumns = currentColumn(symbolic) - firstColumn;
+  if (firstCheck)
+    Trace::info() << "symbolic jacobian check active for model " << name() << " (" << modelType() << "), row offset " << rowOffset
+      << ", first column " << firstColumn << ", " << sizeF() << " equations, " << nbColumns << " columns written" << Trace::endline;
+  if (nbColumns != static_cast<int>(sizeF())) {
+    if (reportedJacobianDifferences.insert(std::make_tuple(complete, -1, -1)).second)
+      Trace::warn() << "symbolic jacobian check (" << (complete ? "J" : "JPrim") << ") model " << name() << " (" << modelType() << ") t=" << t
+        << " : " << nbColumns << " columns written for " << sizeF() << " equations" << Trace::endline;
+    return;
+  }
+
+  const int size = sizeY();
+  SparseMatrix reference;
+  reference.init(size, size);
+  evalJtAdept(t, yLocal_, ypLocal_, cj, reference, 0, complete);
+
+  // the symbolic matrix is the one given to the solver: the block of this model starts at the column firstColumn, its rows are shifted by rowOffset
+  // in Jt, column i holds the derivatives of the residual i
+  const std::vector<int64_t>& apS = symbolic.getAp();
+  const std::vector<int64_t>& aiS = symbolic.getAi();
+  const std::vector<double>& axS = symbolic.getAx();
+  const std::vector<int64_t>& apA = reference.getAp();
+  const std::vector<int64_t>& aiA = reference.getAi();
+  const std::vector<double>& axA = reference.getAx();
+  const std::vector<std::string>& variableNames = xNames();
+  for (unsigned int i = 0; i < sizeF(); ++i) {
+    // variable -> (symbolic, adept) values and number of terms: a term added twice is invalid for the linear solver
+    map<int, std::pair<double, double> > values;
+    map<int, std::pair<int, int> > nbTerms;
+    for (int64_t k = apS[firstColumn + i]; k < apS[firstColumn + i + 1]; ++k) {
+      values[static_cast<int>(aiS[k]) - rowOffset].first += axS[k];
+      ++nbTerms[static_cast<int>(aiS[k]) - rowOffset].first;
+    }
+    for (int64_t k = apA[i]; k < apA[i + 1]; ++k) {
+      values[static_cast<int>(aiA[k])].second += axA[k];
+      ++nbTerms[static_cast<int>(aiA[k])].second;
+    }
+    for (map<int, std::pair<double, double> >::const_iterator it = values.begin(); it != values.end(); ++it) {
+      const double valueSymbolic = it->second.first;
+      const double valueAdept = it->second.second;
+      const int nbTermsSymbolic = nbTerms[it->first].first;
+      const int nbTermsAdept = nbTerms[it->first].second;
+      const double tolerance = 1e-6 * std::max(std::fabs(valueSymbolic), std::fabs(valueAdept));
+      // a term present in one matrix only changes the structure (and possibly the pivots) even if its value is small
+      const bool differ = std::isnan(valueSymbolic) != std::isnan(valueAdept) || std::fabs(valueSymbolic - valueAdept) > tolerance ||
+          nbTermsSymbolic != nbTermsAdept;
+      if (!differ || !reportedJacobianDifferences.insert(std::make_tuple(complete, static_cast<int>(i), it->first)).second)
+        continue;
+      Trace::warn() << "symbolic jacobian check (" << (complete ? "J" : "JPrim") << ") model " << name() << " (" << modelType() << ") t=" << t
+        << " cj=" << cj << " : equation " << i << " [" << getFequationByLocalIndex(i) << "] / variable " << it->first << " ["
+        << (it->first >= 0 && it->first < static_cast<int>(variableNames.size()) ? variableNames[it->first] : std::string("outside of the model"))
+        << "] : symbolic=" << valueSymbolic
+        << " (" << nbTermsSymbolic << " term(s)) adept=" << valueAdept << " (" << nbTermsAdept << " term(s))" << Trace::endline;
+    }
+  }
+}
 #endif
+
+void
+ModelManager::checkSymbolicResidual(const double t, const propertyF_t type) {
+  static const bool check = hasEnvVar("DYNAWO_CHECK_SYMBOLIC_JACOBIAN") && getEnvVar("DYNAWO_CHECK_SYMBOLIC_JACOBIAN") == "true";
+  if (!check || sizeF() == 0)
+    return;
+  // kept outside of the class: adding a member to ModelManager would change the layout seen by the preassembled models
+  static std::map<const ModelManager*, std::set<int> > reportedDifferences;
+  std::set<int>& reportedResidualDifferences = reportedDifferences[this];
+
+  std::vector<double> reference(sizeF(), 0.);
+  modelModelica()->setFomc(&reference[0], type);
+  for (unsigned int i = 0; i < sizeF(); ++i) {
+    // the symbolic evalF computes every residual whereas setFomc only computes the ones of the requested type
+    if (type != UNDEFINED_EQ && fType_ != NULL && fType_[i] != type)
+      continue;
+    const double valueSymbolic = fLocal_[i];
+    const double valueOmc = reference[i];
+    const double tolerance = 1e-9 * std::max(1., std::max(std::fabs(valueSymbolic), std::fabs(valueOmc)));
+    const bool differ = std::isnan(valueSymbolic) != std::isnan(valueOmc) || std::fabs(valueSymbolic - valueOmc) > tolerance;
+    if (!differ || !reportedResidualDifferences.insert(static_cast<int>(i)).second)
+      continue;
+    Trace::warn() << "symbolic residual check model " << name() << " (" << modelType() << ") t=" << t << " : equation " << i
+      << " [" << getFequationByLocalIndex(i) << "] : symbolic=" << valueSymbolic << " omc=" << valueOmc << Trace::endline;
+  }
+}
 
 void
 ModelManager::evalG(const double t) {
@@ -411,7 +540,14 @@ ModelManager::evalJt(const double t, const double cj, const int rowOffset, Spars
 
 #ifdef _ADEPT_
   if (modelModelica()->isEvalJSymbolic()) {
+    // the symbolic jacobian reads the time of the model data: the solver may evaluate it before any residual at this time.
+    // As with adept (evalJtAdept calls evalF only if sizeY() > 0), the time of a model without variables is not changed:
+    // its calculated variables, read by the connectors, keep the time of its last evaluation
+    if (sizeY() > 0)
+      setManagerTime(t);
+    const int firstColumn = isSymbolicJacobianChecked() ? currentColumn(jt) : 0;
     modelModelica()->evalJt(cj, rowOffset, jt);
+    checkSymbolicJacobian(t, cj, true, rowOffset, firstColumn, jt);
   } else {
     evalJtAdept(t, yLocal_, ypLocal_, cj, jt, rowOffset, true);
   }
@@ -429,7 +565,14 @@ ModelManager::evalJtPrim(const double t, const double cj, const int rowOffset, S
 
 #ifdef _ADEPT_
   if (modelModelica()->isEvalJSymbolic()) {
+    // the symbolic jacobian reads the time of the model data: the solver may evaluate it before any residual at this time.
+    // As with adept (evalJtAdept calls evalF only if sizeY() > 0), the time of a model without variables is not changed:
+    // its calculated variables, read by the connectors, keep the time of its last evaluation
+    if (sizeY() > 0)
+      setManagerTime(t);
+    const int firstColumn = isSymbolicJacobianChecked() ? currentColumn(jtPrim) : 0;
     modelModelica()->evalJtPrim(cj, rowOffset, jtPrim);
+    checkSymbolicJacobian(t, cj, false, rowOffset, firstColumn, jtPrim);
   } else {
     evalJtAdept(t, yLocal_, ypLocal_, cj, jtPrim, rowOffset, false);
   }

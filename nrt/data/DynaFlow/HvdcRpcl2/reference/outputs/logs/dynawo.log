@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :    master-e45f50c3ddf
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -46,7 +46,7 @@ INFO | starting simulation with solver SimplifiedSolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 128
-INFO | number of discrete variables : 167
+INFO | number of discrete variables : 168
 INFO | number of root functions : 121
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   Nonlinear iter   jac eval      time step (h)
@@ -64,7 +64,6 @@ INFO |       90.000 ¦        9                9          9             10.000
 INFO | initial guess of the algebraic solver is accurate, following SimplifiedSolver iterations will be skipped until the next mode change
 INFO | Algebraic mode (with J recalculation) change at t = 100
 INFO |      100.000 ¦       10                9         10             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 100
 INFO |      100.000 ¦       10               12         13             10.000 
 INFO |      110.000 ¦       11               13         14             10.000 
@@ -151,30 +150,25 @@ INFO |      910.000 ¦       91               93         94             10.000
 INFO |      920.000 ¦       92               94         95             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 930
 INFO |      930.000 ¦       93               95         96             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 930
 INFO |      930.000 ¦       93               97         98             10.000 
 INFO |      940.000 ¦       94               98         99             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 950
 INFO |      950.000 ¦       95               99        100             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 950
 INFO |      950.000 ¦       95              101        102             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 960
 INFO |      960.000 ¦       96              102        103             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 960
 INFO |      960.000 ¦       96              104        105             10.000 
 INFO |      970.000 ¦       97              105        106             10.000 
 INFO |      980.000 ¦       98              106        107             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 990
 INFO |      990.000 ¦       99              107        108             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 990
 INFO |      990.000 ¦       99              109        110             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 1000
 INFO |     1000.000 ¦      100              110        111             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1000
 INFO |     1000.000 ¦      100              112        113             10.000 
 INFO |     1010.000 ¦      101              113        114             10.000 
@@ -186,12 +180,10 @@ INFO |     1060.000 ¦      106              118        119             10.000
 INFO |     1070.000 ¦      107              119        120             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 1080
 INFO |     1080.000 ¦      108              120        121             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1080
 INFO |     1080.000 ¦      108              122        123             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 1090
 INFO |     1090.000 ¦      109              123        124             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1090
 INFO |     1090.000 ¦      109              125        126             10.000 
 INFO |     1100.000 ¦      110              126        127             10.000 
@@ -217,12 +209,10 @@ INFO |     1290.000 ¦      129              145        146             10.000
 INFO |     1300.000 ¦      130              146        147             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 1310
 INFO |     1310.000 ¦      131              147        148             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1310
 INFO |     1310.000 ¦      131              149        150             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 1320
 INFO |     1320.000 ¦      132              150        151             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1320
 INFO |     1320.000 ¦      132              152        153             10.000 
 INFO |     1330.000 ¦      133              153        154             10.000 
@@ -295,11 +285,9 @@ INFO |     1990.000 ¦      199              219        220             10.000
 INFO |     2000.000 ¦      200              220        221             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 2010
 INFO |     2010.000 ¦      201              221        222             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     2010.000 ¦      201              222        223             10.000 
 INFO | Algebraic mode (with J recalculation) change at t = 2020
 INFO |     2020.000 ¦      202              223        224             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 2020
 INFO |     2020.000 ¦      202              225        226             10.000 
 INFO |     2030.000 ¦      203              226        227             10.000 
@@ -657,24 +645,19 @@ INFO |     5540.000 ¦      554              577        578             10.000
 INFO |     5550.000 ¦      555              578        579             10.000 
 INFO | Algebraic mode change at t = 5560
 INFO |     5560.000 ¦      556              579        580             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     5560.000 ¦      556              580        581             10.000 
 INFO | Algebraic mode change at t = 5570
 INFO |     5570.000 ¦      557              581        582             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     5570.000 ¦      557              582        583             10.000 
 INFO | Algebraic mode change at t = 5580
 INFO |     5580.000 ¦      558              583        584             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     5580.000 ¦      558              584        585             10.000 
 INFO |     5590.000 ¦      559              585        586             10.000 
 INFO | Algebraic mode change at t = 5600
 INFO |     5600.000 ¦      560              586        587             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     5600.000 ¦      560              587        588             10.000 
 INFO | Algebraic mode change at t = 5610
 INFO |     5610.000 ¦      561              588        589             10.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |     5610.000 ¦      561              589        590             10.000 
 INFO |     5620.000 ¦      562              590        591             10.000 
 INFO |     5630.000 ¦      563              591        592             10.000 
@@ -719,13 +702,22 @@ INFO |     6000.000 ¦      600              593        595             10.000
 INFO | 
 INFO | execution statistics :
 INFO | 
-INFO | number of time iterations                  = 600
-INFO | number of residual evaluations             = 1187
-INFO | number of Jacobian evaluations             = 595
-INFO | number of nonlinear iterations             = 593
-INFO | number of error test failures              = 0
-INFO | number of nonlinear convergence failures   = 0
-INFO | number of root functions evaluations       = 935
-INFO | number of discrete variables evaluations   = 931
-INFO | number of mode evaluations                 = 624
+INFO | number of time iterations                                  = 600
+INFO | number of residual evaluations                             = 1131
+INFO | number of Jacobian evaluations                             = 567
+INFO | number of nonlinear iterations                             = 564
+INFO | number of error test failures                              = 0
+INFO | number of nonlinear convergence failures                   = 0
+INFO | number of solver root functions evaluations                = 0
+INFO | number of internal root functions evaluations              = 935
+INFO | number of discrete variables evaluations                   = 931
+INFO | number of mode evaluations                                 = 624
+INFO | number of differential mode                                = 0
+INFO | number of algebraic mode                                   = 18
+INFO | number of algebraic J update mode                          = 12
+INFO | number of algebraic J J update mode                        = 0
+INFO | number of algebraic restoration residual evaluations       = 57
+INFO | number of algebraic restoration Jacobian evaluations       = 29
+INFO | number of algebraic prim restoration residual evaluations  = 0
+INFO | number of algebraic prim restoration Jacobian evaluations  = 0
 INFO | end of job 'HvdcRpcl2'

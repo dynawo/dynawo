@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
 INFO | DYNAWO VERSION  :     2.0.0
-INFO | DYNAWO REVISION :  4223_add_running_nodefault-c4645a596d7
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -34,6 +34,7 @@ INFO | number of mode evaluations                                 = 1
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 2
 INFO | number of algebraic restoration Jacobian evaluations       = 1
 INFO | number of algebraic prim restoration residual evaluations  = 2
@@ -52,7 +53,7 @@ INFO | starting simulation with solver IDASolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 69
-INFO | number of discrete variables : 24
+INFO | number of discrete variables : 25
 INFO | number of root functions : 25
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   order (k)      time step (h)
@@ -78,9 +79,8 @@ INFO |        0.066 ¦       17           2              0.033
 INFO |        0.131 ¦       18           2              0.066 
 INFO |        0.262 ¦       19           1              0.131 
 INFO |        0.524 ¦       20           1              0.262 
-INFO | Algebraic mode (with J recalculation) change at t = 1
+INFO |  at t = 1
 INFO |        1.000 ¦       21           1              0.524 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.000 ¦        0           0              0.000 
 INFO |        1.000 ¦        1           1              0.000 
 INFO |        1.000 ¦        2           1              0.000 
@@ -109,9 +109,8 @@ INFO |        1.049 ¦       24           2              0.004
 INFO |        1.053 ¦       25           2              0.004 
 INFO |        1.057 ¦       26           2              0.004 
 INFO |        1.066 ¦       27           2              0.008 
-INFO | Algebraic mode (with J recalculation) change at t = 1.07
+INFO |  at t = 1.07
 INFO |        1.070 ¦       28           2              0.007 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.070 ¦        0           0              0.000 
 INFO |        1.070 ¦        1           1              0.000 
 INFO |        1.070 ¦        2           1              0.000 
@@ -244,6 +243,7 @@ INFO | number of mode evaluations                                 = 3
 INFO | number of differential mode                                = 0
 INFO | number of algebraic mode                                   = 0
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 2
 INFO | number of algebraic restoration residual evaluations       = 6
 INFO | number of algebraic restoration Jacobian evaluations       = 4
 INFO | number of algebraic prim restoration residual evaluations  = 4

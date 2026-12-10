@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :  2292_om_1.24.4-ef9186887f1
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -34,8 +34,8 @@ INFO | starting simulation with solver SimplifiedSolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 38
-INFO | number of discrete variables : 25
-INFO | number of root functions : 26
+INFO | number of discrete variables : 26
+INFO | number of root functions : 25
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   Nonlinear iter   jac eval      time step (h)
 INFO | -----------------------------------------------------------------------
@@ -141,7 +141,6 @@ INFO |        9.800 ¦       98                0          0              0.100
 INFO |        9.900 ¦       99                0          0              0.100 
 INFO | Algebraic mode change at t = 10
 INFO |       10.000 ¦      100                0          0              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |       10.000 ¦      100                5          1              0.100 
 INFO |       10.100 ¦      101                6          2              0.100 
 INFO |       10.200 ¦      102                7          2              0.100 
@@ -393,7 +392,6 @@ INFO |       34.700 ¦      347              252          2              0.100
 INFO |       34.800 ¦      348              253          2              0.100 
 INFO | Algebraic mode change at t = 34.9
 INFO |       34.900 ¦      349              254          2              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |       34.900 ¦      349              254          3              0.100 
 INFO |       35.000 ¦      350              255          3              0.100 
 INFO |       35.100 ¦      351              256          3              0.100 
@@ -703,7 +701,6 @@ INFO |       65.400 ¦      654              559          3              0.100
 INFO |       65.500 ¦      655              560          3              0.100 
 INFO | Algebraic mode change at t = 65.6
 INFO |       65.600 ¦      656              561          3              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |       65.600 ¦      656              562          3              0.100 
 INFO |       65.700 ¦      657              563          3              0.100 
 INFO |       65.800 ¦      658              564          3              0.100 
@@ -2051,7 +2048,6 @@ INFO |      199.900 ¦     1999             1905          3              0.100
 INFO | state of Load Load3 change from 1 to 2
 INFO | Algebraic mode change at t = 200
 INFO |      200.000 ¦     2000             1906          3              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |      200.000 ¦     2000             1909          3              0.100 
 INFO |      200.100 ¦     2001             1910          3              0.100 
 INFO |      200.200 ¦     2002             1911          3              0.100 
@@ -3055,7 +3051,6 @@ INFO |      299.900 ¦     2999             2908          3              0.100
 INFO | state of Load Load2 change from 2 to 1
 INFO | Algebraic mode change at t = 300
 INFO |      300.000 ¦     3000             2909          3              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |      300.000 ¦     3000             2915          4              0.100 
 INFO |      300.100 ¦     3001             2916          4              0.100 
 INFO |      300.200 ¦     3002             2917          4              0.100 
@@ -3300,7 +3295,6 @@ INFO |      324.000 ¦     3240             3155          4              0.100
 INFO |      324.100 ¦     3241             3156          4              0.100 
 INFO | Algebraic mode change at t = 324.2
 INFO |      324.200 ¦     3242             3157          4              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |      324.200 ¦     3242             3158          4              0.100 
 INFO |      324.300 ¦     3243             3159          4              0.100 
 INFO |      324.400 ¦     3244             3160          4              0.100 
@@ -3363,7 +3357,6 @@ INFO |      330.000 ¦     3300             3216          4              0.100
 INFO |      330.100 ¦     3301             3217          4              0.100 
 INFO | Algebraic mode change at t = 330.2
 INFO |      330.200 ¦     3302             3218          4              0.100 
-INFO | calculation of the new starting point of the simulation.
 INFO |      330.200 ¦     3302             3219          4              0.100 
 INFO |      330.300 ¦     3303             3220          4              0.100 
 INFO |      330.400 ¦     3304             3221          4              0.100 
@@ -6077,8 +6070,9 @@ INFO | number of internal root functions evaluations              = 6009
 INFO | number of discrete variables evaluations                   = 11
 INFO | number of mode evaluations                                 = 8
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic mode                                   = 8
 INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 24
 INFO | number of algebraic restoration Jacobian evaluations       = 3
 INFO | number of algebraic prim restoration residual evaluations  = 0

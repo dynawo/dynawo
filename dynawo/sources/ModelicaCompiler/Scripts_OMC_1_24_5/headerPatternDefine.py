@@ -94,10 +94,10 @@ class HeaderPatternDefine:
     inline void setModelManager (ModelManager * model) { modelManager_ = model; }
     void checkSum(std::string & checkSum) { checkSum = std::string("__fill_model_checkSum__"); }
     inline bool isDataStructInitialized() const { return dataStructInitialized_; }
-    void evalJt(double cj, int rowOffset, SparseMatrix& jt) override;
-    void evalJtPrim(double cj, int rowOffset, SparseMatrix& jtPrim) override;
-    void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) const override;
-    void evalF(double* f, propertyF_t type) override;
+    void evalJt(double cj, int rowOffset, SparseMatrix& jt);
+    void evalJtPrim(double cj, int rowOffset, SparseMatrix& jtPrim);
+    void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) const;
+    void evalF(double* f, propertyF_t type);
 
     private:
     DYNDATA * data;
@@ -189,10 +189,10 @@ namespace DYN {
     inline void setModelManager (ModelManager * model) { modelManager_ = model; }
     void checkSum(std::string & checkSum) { checkSum = std::string("__fill_model_checkSum__"); }
     inline bool isDataStructInitialized() const { return dataStructInitialized_; }
-    void evalJt(double cj, int rowOffset, SparseMatrix& jt) override;
-    void evalJtPrim(double cj, int rowOffset, SparseMatrix& jtPrim) override;
-    void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) const override;
-    void evalF(double* f, propertyF_t type) override;
+    void evalJt(double cj, int rowOffset, SparseMatrix& jt);
+    void evalJtPrim(double cj, int rowOffset, SparseMatrix& jtPrim);
+    void evalJCalculatedVarI(unsigned iCalculatedVar, std::vector<double>& res) const;
+    void evalF(double* f, propertyF_t type);
 
     private:
     DYNDATA * data;

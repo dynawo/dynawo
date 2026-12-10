@@ -75,26 +75,26 @@ class ModelerEntry {
   const std::string& getCompileDir() const;
 
   /**
-   * @brief Compiling directory setter
-   * @param compileDir : Compiling directory for the job
+   * @brief Symbolic jacobian setter
+   * @param symbolicJacobian : @b true to use the symbolic jacobian of the Modelica models
    */
   void setSymbolicJacobian(bool symbolicJacobian);
 
   /**
-  * @brief Compiling directory getter
-  * @return Compiling directory for the job
+  * @brief Symbolic jacobian getter
+  * @return @b true if the symbolic jacobian of the Modelica models is used
   */
   bool getSymbolicJacobian() const;
 
- /**
-   * @brief Compiling directory setter
-   * @param compileDir : Compiling directory for the job
+  /**
+   * @brief Symbolic residual setter
+   * @param symbolicResidual : @b true to use the symbolic residuals of the Modelica models
    */
- void setSymbolicResidual(bool symbolicResidual);
+  void setSymbolicResidual(bool symbolicResidual);
 
   /**
-  * @brief Compiling directory getter
-  * @return Compiling directory for the job
+  * @brief Symbolic residual getter
+  * @return @b true if the symbolic residuals of the Modelica models are used
   */
   bool getSymbolicResidual() const;
 
@@ -157,8 +157,8 @@ class ModelerEntry {
 
  private:
   std::string compileDir_;                                          ///< Compiling directory for the simulation
-  bool symbolicJacobian_;                                             ///< Use symbolic jacobian
-  bool symbolicResidual_;                                             ///< Use symbolic jacobian
+  bool symbolicJacobian_ = false;                                   ///< Use symbolic jacobian
+  bool symbolicResidual_ = false;                                   ///< Use symbolic residuals
   std::shared_ptr<ModelsDirEntry> preCompiledModelsDirEntry_;       ///< preCompiled models directories
   std::shared_ptr<ModelsDirEntry> modelicaModelsDirEntry_;          ///< modelica models directories
   std::shared_ptr<NetworkEntry> networkEntry_;                      ///< static network description

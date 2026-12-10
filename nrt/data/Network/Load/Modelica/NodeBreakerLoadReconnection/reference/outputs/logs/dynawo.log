@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :  2292_om_1.24.4-ef9186887f1
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  0_dynaswing_temporary_branch-dd89e690ece
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -35,8 +35,8 @@ INFO | starting simulation with solver SimplifiedSolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
 INFO | number of continuous variables : 139
-INFO | number of discrete variables : 104
-INFO | number of root functions : 95
+INFO | number of discrete variables : 105
+INFO | number of root functions : 94
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   Nonlinear iter   jac eval      time step (h)
 INFO | -----------------------------------------------------------------------
@@ -52,7 +52,6 @@ INFO |        8.000 ¦        8                8          1              1.000
 INFO |        9.000 ¦        9                9          1              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 10
 INFO |       10.000 ¦       10               10          1              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |       10.000 ¦       10               11          2              1.000 
 INFO |       11.000 ¦       11               12          3              1.000 
 INFO |       12.000 ¦       12               13          3              1.000 
@@ -65,7 +64,6 @@ INFO |       18.000 ¦       18               19          3              1.000
 INFO |       19.000 ¦       19               20          3              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 20
 INFO |       20.000 ¦       20               21          3              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |       20.000 ¦       20               22          4              1.000 
 INFO |       21.000 ¦       21               23          5              1.000 
 INFO |       22.000 ¦       22               24          5              1.000 
@@ -100,7 +98,6 @@ INFO | state of Switch VL2_Load0_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_3
 INFO | Algebraic mode (with J recalculation) change at t = 50
 INFO |       50.000 ¦       50               52          5              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |       50.000 ¦       50               54          7              1.000 
 INFO |       51.000 ¦       51               55          8              1.000 
 INFO |       52.000 ¦       52               56          8              1.000 
@@ -115,7 +112,6 @@ INFO | state of Switch VL2_Load0_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_3
 INFO | Algebraic mode (with J recalculation) change at t = 60
 INFO |       60.000 ¦       60               64          8              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |       60.000 ¦       60               66         10              1.000 
 INFO |       61.000 ¦       61               67         11              1.000 
 INFO |       62.000 ¦       62               68         11              1.000 
@@ -168,7 +164,6 @@ INFO |      108.000 ¦      108              114         11              1.000
 INFO |      109.000 ¦      109              115         11              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 110
 INFO |      110.000 ¦      110              116         11              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 110
 INFO |      110.000 ¦      110              117         13              1.000 
 INFO |      111.000 ¦      111              118         14              1.000 
@@ -182,7 +177,6 @@ INFO |      118.000 ¦      118              125         14              1.000
 INFO |      119.000 ¦      119              126         14              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 120
 INFO |      120.000 ¦      120              127         14              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      120.000 ¦      120              129         16              1.000 
 INFO |      121.000 ¦      121              130         17              1.000 
 INFO |      122.000 ¦      122              131         17              1.000 
@@ -217,7 +211,6 @@ INFO | state of Switch VL2_Load1_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_4
 INFO | Algebraic mode (with J recalculation) change at t = 150
 INFO |      150.000 ¦      150              159         17              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      150.000 ¦      150              161         19              1.000 
 INFO |      151.000 ¦      151              162         20              1.000 
 INFO |      152.000 ¦      152              163         20              1.000 
@@ -232,7 +225,6 @@ INFO | state of Switch VL2_Load1_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_4
 INFO | Algebraic mode (with J recalculation) change at t = 160
 INFO |      160.000 ¦      160              171         20              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      160.000 ¦      160              173         22              1.000 
 INFO |      161.000 ¦      161              174         23              1.000 
 INFO |      162.000 ¦      162              175         23              1.000 
@@ -266,7 +258,6 @@ INFO |      189.000 ¦      189              202         23              1.000
 INFO |      190.000 ¦      190              203         23              1.000 
 INFO | Algebraic mode change at t = 191
 INFO |      191.000 ¦      191              204         23              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      191.000 ¦      191              205         23              1.000 
 INFO |      192.000 ¦      192              207         23              1.000 
 INFO |      193.000 ¦      193              209         23              1.000 
@@ -288,7 +279,6 @@ INFO |      208.000 ¦      208              239         23              1.000
 INFO |      209.000 ¦      209              241         23              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 210
 INFO |      210.000 ¦      210              243         23              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      210.000 ¦      210              244         24              1.000 
 INFO |      211.000 ¦      211              245         25              1.000 
 INFO |      212.000 ¦      212              246         25              1.000 
@@ -301,7 +291,6 @@ INFO |      218.000 ¦      218              252         25              1.000
 INFO |      219.000 ¦      219              253         25              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 220
 INFO |      220.000 ¦      220              254         25              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      220.000 ¦      220              255         26              1.000 
 INFO |      221.000 ¦      221              256         27              1.000 
 INFO |      222.000 ¦      222              257         27              1.000 
@@ -336,7 +325,6 @@ INFO | state of Switch VL2_Load2_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_5
 INFO | Algebraic mode (with J recalculation) change at t = 250
 INFO |      250.000 ¦      250              285         27              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      250.000 ¦      250              287         29              1.000 
 INFO |      251.000 ¦      251              288         30              1.000 
 INFO |      252.000 ¦      252              289         30              1.000 
@@ -351,7 +339,6 @@ INFO | state of Switch VL2_Load2_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_5
 INFO | Algebraic mode (with J recalculation) change at t = 260
 INFO |      260.000 ¦      260              297         30              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      260.000 ¦      260              299         32              1.000 
 INFO |      261.000 ¦      261              300         33              1.000 
 INFO |      262.000 ¦      262              301         33              1.000 
@@ -404,7 +391,6 @@ INFO |      308.000 ¦      308              347         33              1.000
 INFO |      309.000 ¦      309              348         33              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 310
 INFO |      310.000 ¦      310              349         33              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      310.000 ¦      310              350         34              1.000 
 INFO |      311.000 ¦      311              351         35              1.000 
 INFO |      312.000 ¦      312              352         35              1.000 
@@ -417,7 +403,6 @@ INFO |      318.000 ¦      318              358         35              1.000
 INFO |      319.000 ¦      319              359         35              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 320
 INFO |      320.000 ¦      320              360         35              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      320.000 ¦      320              361         36              1.000 
 INFO |      321.000 ¦      321              362         37              1.000 
 INFO |      322.000 ¦      322              363         37              1.000 
@@ -452,7 +437,6 @@ INFO | state of Switch VL2_Load3_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_6
 INFO | Algebraic mode (with J recalculation) change at t = 350
 INFO |      350.000 ¦      350              391         37              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      350.000 ¦      350              393         39              1.000 
 INFO |      351.000 ¦      351              394         40              1.000 
 INFO |      352.000 ¦      352              395         40              1.000 
@@ -467,7 +451,6 @@ INFO | state of Switch VL2_Load3_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_6
 INFO | Algebraic mode (with J recalculation) change at t = 360
 INFO |      360.000 ¦      360              403         40              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      360.000 ¦      360              405         42              1.000 
 INFO |      361.000 ¦      361              406         43              1.000 
 INFO |      362.000 ¦      362              407         43              1.000 
@@ -520,7 +503,6 @@ INFO |      408.000 ¦      408              453         43              1.000
 INFO |      409.000 ¦      409              454         43              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 410
 INFO |      410.000 ¦      410              455         43              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      410.000 ¦      410              456         44              1.000 
 INFO |      411.000 ¦      411              457         45              1.000 
 INFO |      412.000 ¦      412              458         45              1.000 
@@ -533,7 +515,6 @@ INFO |      418.000 ¦      418              464         45              1.000
 INFO |      419.000 ¦      419              465         45              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 420
 INFO |      420.000 ¦      420              466         45              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      420.000 ¦      420              467         46              1.000 
 INFO |      421.000 ¦      421              468         47              1.000 
 INFO |      422.000 ¦      422              469         47              1.000 
@@ -568,7 +549,6 @@ INFO | state of Switch VL2_Load4_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_7
 INFO | Algebraic mode (with J recalculation) change at t = 450
 INFO |      450.000 ¦      450              497         47              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      450.000 ¦      450              499         49              1.000 
 INFO |      451.000 ¦      451              500         50              1.000 
 INFO |      452.000 ¦      452              501         50              1.000 
@@ -583,7 +563,6 @@ INFO | state of Switch VL2_Load4_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_7
 INFO | Algebraic mode (with J recalculation) change at t = 460
 INFO |      460.000 ¦      460              509         50              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      460.000 ¦      460              511         52              1.000 
 INFO |      461.000 ¦      461              512         53              1.000 
 INFO |      462.000 ¦      462              513         53              1.000 
@@ -636,7 +615,6 @@ INFO |      508.000 ¦      508              559         53              1.000
 INFO |      509.000 ¦      509              560         53              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 510
 INFO |      510.000 ¦      510              561         53              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 510
 INFO |      510.000 ¦      510              562         55              1.000 
 INFO |      511.000 ¦      511              563         56              1.000 
@@ -650,7 +628,6 @@ INFO |      518.000 ¦      518              570         56              1.000
 INFO |      519.000 ¦      519              571         56              1.000 
 INFO | Algebraic mode (with J recalculation) change at t = 520
 INFO |      520.000 ¦      520              572         56              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 520
 INFO |      520.000 ¦      520              573         58              1.000 
 INFO |      521.000 ¦      521              574         59              1.000 
@@ -686,7 +663,6 @@ INFO | state of Switch VL2_Load5_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_8
 INFO | Algebraic mode (with J recalculation) change at t = 550
 INFO |      550.000 ¦      550              603         59              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 550
 INFO |      550.000 ¦      550              605         63              1.000 
 INFO |      551.000 ¦      551              606         64              1.000 
@@ -702,7 +678,6 @@ INFO | state of Switch VL2_Load5_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_8
 INFO | Algebraic mode (with J recalculation) change at t = 560
 INFO |      560.000 ¦      560              615         64              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 560
 INFO |      560.000 ¦      560              617         66              1.000 
 INFO |      561.000 ¦      561              618         67              1.000 
@@ -760,7 +735,6 @@ INFO | state of Switch VL2_Load6_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_9
 INFO | Algebraic mode (with J recalculation) change at t = 610
 INFO |      610.000 ¦      610              667         67              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      610.000 ¦      610              669         69              1.000 
 INFO |      611.000 ¦      611              670         70              1.000 
 INFO |      612.000 ¦      612              671         70              1.000 
@@ -777,7 +751,6 @@ INFO | state of Switch VL2_Load6_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_9
 INFO | Algebraic mode (with J recalculation) change at t = 620
 INFO |      620.000 ¦      620              679         70              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      620.000 ¦      620              681         72              1.000 
 INFO |      621.000 ¦      621              682         73              1.000 
 INFO |      622.000 ¦      622              683         73              1.000 
@@ -812,7 +785,6 @@ INFO | state of Switch VL2_Load6_switch change from 2 to 1
 INFO | switch Off bus : calculatedBus_VL2_9
 INFO | Algebraic mode (with J recalculation) change at t = 650
 INFO |      650.000 ¦      650              711         73              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      650.000 ¦      650              713         75              1.000 
 INFO |      651.000 ¦      651              714         76              1.000 
 INFO |      652.000 ¦      652              715         76              1.000 
@@ -827,7 +799,6 @@ INFO | state of Switch VL2_Load6_switch change from 1 to 2
 INFO | switch ON bus : calculatedBus_VL2_9
 INFO | Algebraic mode (with J recalculation) change at t = 660
 INFO |      660.000 ¦      660              723         76              1.000 
-INFO | calculation of the new starting point of the simulation.
 INFO |      660.000 ¦      660              725         78              1.000 
 INFO |      661.000 ¦      661              726         79              1.000 
 INFO |      662.000 ¦      662              727         79              1.000 
@@ -1183,8 +1154,9 @@ INFO | number of internal root functions evaluations              = 1123
 INFO | number of discrete variables evaluations                   = 145
 INFO | number of mode evaluations                                 = 51
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
-INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic mode                                   = 8
+INFO | number of algebraic J update mode                          = 28
+INFO | number of algebraic J J update mode                        = 0
 INFO | number of algebraic restoration residual evaluations       = 80
 INFO | number of algebraic restoration Jacobian evaluations       = 50
 INFO | number of algebraic prim restoration residual evaluations  = 0

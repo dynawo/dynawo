@@ -39,7 +39,7 @@ class SolverCommon {
   *
   * @param smj Sparse matrix to copy to the KINSOL structure
   * @param sundialsMatrix KINSOL structure where to copy the matrix
-  * @param lastRowVals pointer to the latest value of the previous matrix
+  * @param lastRowVals structure of the previous matrix (number of terms, column pointers and row indexes)
   *
   * @return @b true if the matrix structure has changed, @b false else
   */
@@ -76,7 +76,7 @@ class SolverCommon {
    *
    * @param smj Sparse matrix to copy to the KINSOL structure
    * @param sundialsMatrix KINSOL structure where to copy the matrix
-   * @param lastRowVals pointer to the latest value of the previous matrix
+   * @param lastRowVals structure of the previous matrix (number of terms, column pointers and row indexes)
    * @param LS linear solver pointer
    * @param log @b true if a log should be added if a complete re-initialization is done
    */

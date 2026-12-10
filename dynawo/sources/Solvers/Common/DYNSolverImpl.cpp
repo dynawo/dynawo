@@ -317,6 +317,9 @@ Solver::Impl::evalZMode(vector<state_g>& G0, vector<state_g>& G1, const double t
       case ALGEBRAIC_J_UPDATE_MODE:
         ++stats_.nmeAlgJ_;
         break;
+      case ALGEBRAIC_J_J_UPDATE_MODE:
+        ++stats_.nmeAlgJJ_;
+        break;
       case NO_MODE:
         break;
     }
@@ -564,7 +567,7 @@ void Solver::Impl::setSolverCommonParameters() {
     else if (value == "ALGEBRAIC_J_UPDATE")
       minimumModeChangeTypeForAlgebraicRestorationInit_ = ALGEBRAIC_J_UPDATE_MODE;
     else if (value == "ALGEBRAIC_J_J_UPDATE")
-      minimumModeChangeTypeForAlgebraicRestoration_ = ALGEBRAIC_J_J_UPDATE_MODE;
+      minimumModeChangeTypeForAlgebraicRestorationInit_ = ALGEBRAIC_J_J_UPDATE_MODE;
     else
       Trace::warn() << DYNLog(IncoherentParamMinimumModeChangeType, value) << Trace::endline;
   }

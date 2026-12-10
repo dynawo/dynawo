@@ -1,13 +1,15 @@
  ====== VARIABLES VALUES ======
 infiniteBus_terminal_i_im                         : y =      -0.097163 yp =       0.000000
 infiniteBus_terminal_i_re                         : y =      -0.277628 yp =       0.000000
- ====== INIT CALCULATED VARIABLES VALUES ======
+ ====== CALCULATED VARIABLES VALUES ======
+infiniteBus_OutputZero                            : y =       0.000000
 infiniteBus_U                                     : y =       1.000000
 infiniteBus_terminal_V_im                         : y =       0.000000
 infiniteBus_terminal_V_re                         : y =       1.000000
 infiniteBus_UPhaseVar                             : y =       0.000000
 infiniteBus_UPuVar                                : y =       1.000000
- ====== INIT DISCRETE VARIABLES VALUES ======
+ ====== DISCRETE VARIABLES VALUES ======
+infiniteBus_state                                 : z =       2.000000
  ====== PARAMETERS VALUES ======
 infiniteBus_UNom                                   =       1.000000
 infiniteBus_UPhase                                 =       0.000000

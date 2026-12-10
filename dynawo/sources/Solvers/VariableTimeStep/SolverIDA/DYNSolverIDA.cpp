@@ -979,16 +979,6 @@ SolverIDA::reinit() {
   modeChangeType_t modeChangeType = model_->getModeChangeType();
   if (modeChangeType == NO_MODE) return;
 
-  if (modeChangeType == DIFFERENTIAL_MODE) {
-    ++stats_.nmeDiff_;
-  } else if (modeChangeType == ALGEBRAIC_MODE) {
-    ++stats_.nmeAlg_;
-  } else if (modeChangeType == ALGEBRAIC_J_UPDATE_MODE) {
-    ++stats_.nmeAlgJ_;
-  } else if (modeChangeType == ALGEBRAIC_J_J_UPDATE_MODE) {
-    ++stats_.nmeAlgJJ_;
-  }
-
   const bool evaluateOnlyMode = optimizeReinitAlgebraicResidualsEvaluations_;
   if (modeChangeType >= minimumModeChangeTypeForAlgebraicRestoration_) {
     do {
@@ -1155,7 +1145,10 @@ SolverIDA::updateStatistics() {
 void
 SolverIDA::errHandlerFn(int error_code, const char* module, const char* function,
         char* msg, void* /*eh_data*/) {
-  if (error_code == IDA_WARNING) {
+  if (error_code == IDA_DEBUG) {
+    // debug messages added by the Dynawo patch of sundials (step size, Newton convergence...)
+    Trace::debug() << module << " " << function << " :" << msg << Trace::endline;
+  } else if (error_code == IDA_WARNING) {
     Trace::warn() << module << " " << function << " :" << msg << Trace::endline;
   } else {
     Trace::error() << module << " " << function << " :" << msg << Trace::endline;

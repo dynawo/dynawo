@@ -397,7 +397,7 @@ class ModelManager : public SubModel, public ConstraintSource, private boost::no
                     double & valueFinal,
                     boost::optional<double> & valueMin,
                     boost::optional<double> & valueMax) const override;
- /** 
+ /**
   * @brief get delay manager
   *
   * @return delay manager
@@ -440,7 +440,29 @@ class ModelManager : public SubModel, public ConstraintSource, private boost::no
    * @param complete @b true if \f$( J=@F/@x + cj * @F/@x')\f$ else \f$( J = @F/@x')\f$
    */
   void evalJtAdept(double t, double *y, double* yp, double cj, SparseMatrix& Jt, int rowOffset, bool complete = true);
+
+  /**
+   * @brief debug: compare the symbolic jacobian with the adept one (DYNAWO_CHECK_SYMBOLIC_JACOBIAN=true)
+   * and log each coefficient that differs (once per equation/variable/kind)
+   *
+   * @param t time to use for the evaluation
+   * @param cj Jacobian prime coefficient
+   * @param complete @b true to compare \f$( J=@F/@x + cj * @F/@x')\f$ else \f$( J = @F/@x')\f$
+   * @param rowOffset offset of the variables of the model in the matrix given to the solver
+   * @param firstColumn first column of the model (its first equation) in the matrix given to the solver
+   * @param symbolic matrix given to the solver, already filled with the symbolic jacobian of the model
+   */
+  void checkSymbolicJacobian(double t, double cj, bool complete, int rowOffset, int firstColumn, const SparseMatrix& symbolic);
 #endif
+
+  /**
+   * @brief debug: compare the symbolic residuals with the OpenModelica ones (DYNAWO_CHECK_SYMBOLIC_JACOBIAN=true)
+   * and log each residual that differs (once per equation)
+   *
+   * @param t time to use for the evaluation
+   * @param type type of the residuals to compare
+   */
+  void checkSymbolicResidual(double t, propertyF_t type);
 
   /**
    * @brief initialization
