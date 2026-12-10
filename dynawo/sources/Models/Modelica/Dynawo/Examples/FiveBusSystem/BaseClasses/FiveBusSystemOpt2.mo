@@ -15,7 +15,7 @@ within Dynawo.Examples.FiveBusSystem.BaseClasses;
 partial model FiveBusSystemOpt2 "Five-bus system operating point 2"
   extends Dynawo.Examples.FiveBusSystem.BaseClasses.FiveBusSystemBase(gen.P0Pu = P0Gen2Pu, gen.Q0Pu = Q0Gen2Pu, gen.U0Pu = U0Gen2Pu, gen.UPhase0 = UPhase0Gen2, infiniteBusWithVariations.U0Pu = UGrid2Pu, infiniteBusWithVariations.UPhase = UPhaseGrid2, tfo.SNom = SNomTfo2, tfo.UTarget = U0Load2Pu, tfo.U0 = U0Load2Pu);
 
-  // Operating point 2 (STEPSS load flow lf2solv.dat: load 400 MW / 80 Mvar, generator 300 MW, U1 = 1.05 pu, transformer 2-3 rated 600 MVA)
+  // Operating point 2 (STEPSS load flow: load 400 MW / 80 Mvar, generator 300 MW, U1 = 1.05 pu, transformer 2-3 rated 600 MVA)
   parameter Types.ActivePowerPu P0Gen2Pu = -3.0;
   parameter Types.ReactivePowerPu Q0Gen2Pu = -0.5256134;
   parameter Types.VoltageModulePu U0Gen2Pu = 1.0;

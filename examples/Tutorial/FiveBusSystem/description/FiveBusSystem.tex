@@ -1,0 +1,321 @@
+%% Copyright (c) 2026, RTE (http://www.rte-france.com)
+%% See AUTHORS.txt
+%% All rights reserved.
+%% This Source Code Form is subject to the terms of the Mozilla Public
+%% License, v. 2.0. If a copy of the MPL was not distributed with this
+%% file, you can obtain one at http://mozilla.org/MPL/2.0/.
+%% SPDX-License-Identifier: MPL-2.0
+%%
+%% This file is part of Dynawo, an hybrid C++/Modelica open source suite
+%% of simulation tools for power systems.
+
+\documentclass[a4paper, 12pt]{report}
+
+% Standalone preamble. In the Dynawo documentation tree, it can be replaced by
+% \input{<relative path>/nrt/documentation/latex_setup.tex} as in the other examples documents.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subfigure}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16, table/col sep=semicolon}
+\pgfkeys{/pgf/number format/read comma as period}
+\pgfplotsset{/pgfplots/warning/empty column name/.code={}} % Dynawo curves end each line with ';'
+\usepackage[margin=2.5cm]{geometry}
+
+% Reference curves (Dynawo CSV outputs) and one-line diagram (in the same folder as this file)
+\newcommand{\CaseTwoCurves}{../OperatingPoint1/Case2/reference/outputs/curves/curves.csv}
+\newcommand{\CaseThreeCurves}{../OperatingPoint1/Case3/reference/outputs/curves/curves.csv}
+\newcommand{\CaseThreeNoPssCurves}{../OperatingPoint1/Case3/reference/outputs/curves/curvesNoPSS.csv}
+\newcommand{\CaseFourCurves}{../OperatingPoint1/Case4/reference/outputs/curves/curves.csv}
+
+\begin{document}
+
+\title{Five-bus system use examples}
+\date\today
+
+\maketitle
+\tableofcontents
+
+\chapter{Five-bus system}
+
+The five-bus system is a small but complete system that exhibits the main short-term dynamics of interest: electromechanical oscillations of a synchronous machine, voltage and speed control, load tap changer action and induction motor loads.
+
+\section{Test case description}
+
+The system has 5 buses, 1 synchronous generator, 1 external grid, 4 lines, 2 transformers and 1 load. There are three voltage levels: 225 kV (buses 1, 3 and 4), 20 kV (bus 2) and 15 kV (bus 5).
+
+\begin{figure}[H]
+  \includegraphics[width=\textwidth]{5_bus_oneline.png}
+  \caption{Five-bus system diagram}
+\end{figure}
+
+\subsection{Initial Conditions}
+
+In the initial operating point, the generator covers the consumption of the load and exports power to the grid. The reference angle is set at bus 1.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+  \hline
+  Bus & U (pu) & $\Theta$ (rad) & Injection / consumption \\
+  \hline
+  1 & 1.020000 & 0.000000 & external grid: -295.19 MW, 38.52 Mvar\\
+  2 & 1.003771 & 0.032197 & load: 150 MW, 30 Mvar\\
+  3 & 1.015371 & 0.119733 & -\\
+  4 & 1.018372 & 0.147188 & -\\
+  5 & 1.000000 & 0.284158 & generator: 450 MW, 68.5 Mvar\\
+  \hline
+\end{tabular}
+\end{center}
+
+\subsection{Models}
+
+\subsubsection{Network}
+
+The lines are modeled with a $\pi$ model:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+  \hline
+  Lines & R ($\Omega$) & X ($\Omega$) & $\omega C/2$ ($\mu$S) \\
+  \hline
+  1-3 and 1-3b (130 km) & 4.16 & 41.6 & 195\\
+  3-4 and 3-4b (20 km) & 0.64 & 6.4 & 30\\
+  \hline
+\end{tabular}
+\end{center}
+
+The external grid is modeled by an infinite bus behind its short-circuit reactance $X = S_{nRef} / S_{sc} = 100 / 6000 = 0.01667 \ pu$.
+
+\subsubsection{Synchronous Machine}
+
+The generator is a four windings synchronous machine without saturation, with its step-up transformer (500 MVA, $X = 0.15 \ pu$, 231.75/15 kV) included into the machine model:
+
+\begin{center}
+\begin{tabular}{l|l|l}
+   $S_{Nom} = 500 \ MVA$ & $P_{Nom} = 460 \ MW$ & $H = 4 \ s$ \\
+   $X_{d} = 2.2 \ pu$ & $X'_{d} = 0.3 \ pu$ & $X''_{d} = 0.2 \ pu$ \\
+   $X_{q} = 2 \ pu$ & $X'_{q} = 0.4 \ pu$ & $X''_{q} = 0.2 \ pu$ \\
+   $T'_{d0} = 7 \ s$ & $T''_{d0} = 0.05 \ s$ & $X_{l} = 0.15 \ pu$ \\
+   $T'_{q0} = 1.5 \ s$ & $T''_{q0} = 0.05 \ s$ & \\
+\end{tabular}
+\end{center}
+
+It is controlled by a simplified voltage regulator with a power system stabilizer (PSS) and an over-excitation limiter (OEL), and by a steam turbine governor:
+
+\begin{center}
+\begin{tabular}{c|c|c}
+   \textbf{Voltage regulator} & \textbf{PSS and OEL} & \textbf{Governor} \\
+   \hline
+   \\
+   $G = 70$ & $K_{PSS} = 50$ & $\sigma = 0.04$ \\
+   $T_{E} = 0.4 \ s$ & $T_{w} = 5 \ s$ & $T_{meas} = 0.1 \ s$ \\
+   $Efd_{Min} = 0 \ pu$ & $T_{1} = T_{3} = 0.323 \ s$ & $T_{sm} = 0.4 \ s$ \\
+   $Efd_{Max} = 5 \ pu$ & $T_{2} = T_{4} = 0.0138 \ s$ & $T_{HP} = 0.3 \ s$, $F_{HP} = 0.4$ \\
+   & $V_{PSS,Max} = 0.06 \ pu$ & $T_{R} = 5 \ s$, $F_{MP} = 0.3$ \\
+   & $I_{f,Lim1} = 2.9 \ pu$, $I_{f,Lim2} = 1 \ pu$ & $T_{LP} = 0.3 \ s$ \\
+   & $T_{OEL} = 8 \ s$, $K_{OEL} = 2$ & $\dot{z} \in [-0.05, 0.05] \ pu/s$ \\
+\end{tabular}
+\end{center}
+
+\subsubsection{Load and tap changer}
+
+The load at bus 2 consumes 60 \% of its active power as a voltage-dependent load and 20 \% in each of two simplified induction motors:
+
+\[
+\begin{aligned}
+& P = P_{ref} (\frac{U}{U_{0}})^\alpha \\
+& Q = Q_{ref} (\frac{U}{U_{0}})^\beta
+\end{aligned}
+\]
+with $\alpha$ = 2 and $\beta$ = 2 (constant impedance). \\
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+  \hline
+  Motor & $R_{s}$ (pu) & $X_{s}$ (pu) & $X_{m}$ (pu) & $R_{r}$ (pu) & $X_{r}$ (pu) & H (s)\\
+  \hline
+  Small motor & 0.031 & 0.1 & 3.2 & 0.018 & 0.18 & 0.7\\
+  Large motor & 0.013 & 0.067 & 3.8 & 0.009 & 0.17 & 1.5\\
+  \hline
+\end{tabular}
+\end{center}
+
+The load is connected to bus 3 through a 250 MVA transformer ($X = 0.15 \ pu$) equipped with a tap changer regulating the voltage at bus 2:
+
+\begin{center}
+\begin{tabular}{c}
+   $U_{Target}=1.0038 \ pu $  \\
+   $U_{Deadband}=0.01 \ pu $ \\
+   $r_{Min}=0.88 $ \\
+   $r_{Max}=1.2 $ \\
+   $tap_{Min}=0 $  \\
+   $tap_{Max}=32 $ \\
+   $t_{1st}=25 \ s $ \\
+   $t_{Next}=10 \ s $  \\
+\end{tabular}
+\end{center}
+
+The initialization models of the transformer and of the load are connected: the transformer is initialized from the load flow values at bus 3, estimates its initial tap (tap 13, ratio 1.01) and gives the voltage and current at bus 2 to the load initialization model.
+
+\subsection{Solver}
+The solver used is a variable time step IDA solver (order 2, tolerance $10^{-6}$).
+
+\newpage
+\section{Voltage set-point step}
+
+\subsection{Scenario}
+
+At $t = 1 \ s$, the voltage set-point of the generator voltage regulator is increased by $0.05 \ pu$ with a ramp of $2 \ s$.
+
+\subsection{Results}
+
+The voltage at bus 3 rises from $1.0154 \ pu$ to a peak of about $1.050 \ pu$ and settles at about $1.048 \ pu$. To raise the voltage, the generator increases its reactive power from about $68.5 \ Mvar$ to about $119 \ Mvar$, while its active power stays close to $450 \ MW$: the electromechanical oscillation excited by the voltage change is damped by the PSS within about $10 \ s$. \\
+
+The higher transmission voltage pushes the voltage at bus 2 above the upper limit of the tap changer dead band. After the first delay of $25 \ s$, the tap changer lowers the tap three times ($t \approx 27 \ s$, $37 \ s$ and $47 \ s$), which brings the voltage at bus 2 back into the dead band. Each tap change is visible as a short transient on the generator powers.
+
+\begin{figure}[H]
+\subfigure[Voltage at bus 3 (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U1Pu]
+        {\CaseTwoCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\subfigure[Voltage at bus 2 (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U2Pu]
+        {\CaseTwoCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\caption{Voltages at buses 3 and 2}
+\end{figure}
+
+\begin{figure}[H]
+\subfigure[Generator active power (MW)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=synchronousGenerator_generator_PGen]
+        {\CaseTwoCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\subfigure[Generator reactive power (Mvar)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=synchronousGenerator_generator_QGen]
+        {\CaseTwoCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\caption{Generator powers}
+\end{figure}
+
+\begin{figure}[H]
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50, const plot]
+        table[x=time,y=loadTransformer_transformerVariableTapControlled_tapChanger_tap]
+        {\CaseTwoCurves};
+    \end{axis}
+  \end{tikzpicture}
+\caption{Tap of the load transformer}
+\end{figure}
+
+\newpage
+\section{Voltage dip in the external grid}
+
+\subsection{Scenario}
+
+At $t = 1 \ s$, the voltage of the external grid drops from $1.027 \ pu$ to $0.82 \ pu$ during $40 \ ms$. The case is simulated with the PSS ($K_{PSS} = 50$) and without the PSS ($K_{PSS} = 0$).
+
+\subsection{Results}
+
+During the dip, the voltage at bus 3 falls from $1.0154 \ pu$ to about $0.88 \ pu$. The reduction of the electrical power delivered by the generator accelerates its rotor, which then swings around the synchronous speed with a period of about $1 \ s$. \\
+
+With the PSS, the first backswing is halved and the oscillation is damped within about two periods: the system is back to its initial operating point after about $5 \ s$. Without the PSS, the electromechanical mode is lightly damped and the oscillations are still visible at the end of the simulation.
+
+\begin{figure}[H]
+\subfigure[Generator speed (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=synchronousGenerator_generator_omegaPu]
+        {\CaseThreeCurves};
+        \addplot[dashed, color=red!50]
+        table[x=time,y=synchronousGenerator_generator_omegaPu]
+        {\CaseThreeNoPssCurves};
+    \legend{with PSS, without PSS}
+    \end{axis}
+  \end{tikzpicture}
+}
+\subfigure[Voltage at bus 3 (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U1Pu]
+        {\CaseThreeCurves};
+        \addplot[dashed, color=red!50]
+        table[x=time,y=loadTransformer_transformerVariableTapControlled_transformerVariableTap_U1Pu]
+        {\CaseThreeNoPssCurves};
+    \legend{with PSS, without PSS}
+    \end{axis}
+  \end{tikzpicture}
+}
+\caption{Generator speed and voltage at bus 3, with and without PSS}
+\end{figure}
+
+\newpage
+\section{Solid fault at bus 3}
+
+\subsection{Scenario}
+
+At $t = 1 \ s$, a solid three-phase fault ($X = 0.0001 \ pu$) is applied at bus 3. It is cleared after 4 cycles ($80 \ ms$) by opening one circuit of the line 1-3. The system then operates with a single circuit between buses 1 and 3.
+
+\subsection{Results}
+
+During the fault, the generator terminal voltage collapses from $1 \ pu$ to about $0.36 \ pu$ and the rotor accelerates (speed of about $1.009 \ pu$ at the fault clearing). After the clearing, the voltage regulator rapidly increases the excitation: the terminal voltage overshoots to about $1.12 \ pu$, then oscillates following the rotor swings. \\
+
+The generator remains in synchronism. The rotor oscillates with a period of about $1.15 \ s$, slightly longer than in the voltage dip case because of the weaker connection to the external grid, and the oscillation is damped within a few seconds by the PSS. The speed and the terminal voltage are back to $1 \ pu$ after about $8 \ s$.
+
+\begin{figure}[H]
+\subfigure[Generator speed (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=synchronousGenerator_generator_omegaPu]
+        {\CaseFourCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\subfigure[Generator terminal voltage (pu)]
+{%
+  \begin{tikzpicture}
+    \begin{axis}[height = 2in]
+        \addplot[color=blue!50]
+        table[x=time,y=synchronousGenerator_generator_UStatorPu]
+        {\CaseFourCurves};
+    \end{axis}
+  \end{tikzpicture}
+}
+\caption{Generator speed and terminal voltage}
+\end{figure}
+
+\end{document}
