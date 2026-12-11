@@ -16,7 +16,6 @@ set(MODEL_FILES
   DynGFMVSMSmib.mo
   DynGFMVSMSmibConvPLL.mo
   DynGFMVSMVirtualPowerSmib.mo
-  DynGFMVSMVirtualPowerSmibRoCoF.mo
   )
 
 #
