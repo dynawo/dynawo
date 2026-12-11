@@ -1,0 +1,397 @@
+INFO |  ============================================================ 
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :  3152_dummy_der-a26ba69869c
+INFO |  ============================================================ 
+INFO | 
+INFO | -----------------------------------------------------------------------
+INFO | building model from input files
+INFO | -----------------------------------------------------------------------
+INFO | model was built successfully
+INFO | -----------------------------------------------------------------------
+INFO | 
+INFO | -----------------------------------------------------------------------
+INFO | starting local initialization
+INFO | -----------------------------------------------------------------------
+INFO | end of local initialization
+INFO | -----------------------------------------------------------------------
+INFO | 
+INFO | -----------------------------------------------------------------------
+INFO | starting global initialization
+INFO | -----------------------------------------------------------------------
+INFO | 
+INFO | execution statistics :
+INFO | 
+INFO | number of time iterations                                  = 0
+INFO | number of residual evaluations                             = 39
+INFO | number of Jacobian evaluations                             = 3
+INFO | number of nonlinear iterations                             = 37
+INFO | number of error test failures                              = 0
+INFO | number of nonlinear convergence failures                   = 0
+INFO | number of solver root functions evaluations                = 0
+INFO | number of internal root functions evaluations              = 2
+INFO | number of discrete variables evaluations                   = 1
+INFO | number of mode evaluations                                 = 1
+INFO | number of differential mode                                = 0
+INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic restoration residual evaluations       = 1
+INFO | number of algebraic restoration Jacobian evaluations       = 0
+INFO | number of algebraic prim restoration residual evaluations  = 2
+INFO | number of algebraic prim restoration Jacobian evaluations  = 1
+INFO | end of global initialization
+INFO | -----------------------------------------------------------------------
+INFO | 
+INFO | -----------------------------------------------------------------------
+INFO | starting curve initialization
+INFO | -----------------------------------------------------------------------
+INFO | end of curve initialization, added 12 curves
+INFO | -----------------------------------------------------------------------
+INFO | 
+INFO | -----------------------------------------------------------------------
+INFO | starting simulation with solver IDASolver
+INFO | -----------------------------------------------------------------------
+INFO | -----------------------------------------------------------------------
+INFO | number of continuous variables : 24
+INFO | number of discrete variables : 0
+INFO | number of root functions : 0
+INFO | -----------------------------------------------------------------------
+INFO |         time ¦ iter num   order (k)      time step (h)
+INFO | -----------------------------------------------------------------------
+INFO |        0.000 ¦        0           0              0.000 
+INFO |        0.000 ¦        1           1              0.000 
+INFO |        0.000 ¦        2           1              0.000 
+INFO |        0.000 ¦        3           1              0.000 
+INFO |        0.000 ¦        4           1              0.000 
+INFO |        0.000 ¦        5           1              0.000 
+INFO |        0.000 ¦        6           1              0.000 
+INFO |        0.001 ¦        7           1              0.000 
+INFO |        0.002 ¦        8           1              0.001 
+INFO |        0.003 ¦        9           1              0.001 
+INFO |        0.004 ¦       10           1              0.001 
+INFO |        0.005 ¦       11           2              0.002 
+INFO |        0.007 ¦       12           2              0.002 
+INFO |        0.009 ¦       13           2              0.002 
+INFO |        0.011 ¦       14           2              0.002 
+INFO |        0.012 ¦       15           2              0.002 
+INFO |        0.014 ¦       16           2              0.002 
+INFO |        0.016 ¦       17           2              0.002 
+INFO |        0.017 ¦       18           2              0.002 
+INFO |        0.019 ¦       19           2              0.002 
+INFO |        0.021 ¦       20           2              0.002 
+INFO |        0.022 ¦       21           2              0.002 
+INFO |        0.024 ¦       22           2              0.002 
+INFO |        0.025 ¦       23           2              0.002 
+INFO |        0.027 ¦       24           2              0.002 
+INFO |        0.029 ¦       25           2              0.002 
+INFO |        0.030 ¦       26           2              0.002 
+INFO |        0.032 ¦       27           2              0.002 
+INFO |        0.033 ¦       28           2              0.002 
+INFO |        0.035 ¦       29           2              0.002 
+INFO |        0.037 ¦       30           2              0.002 
+INFO |        0.038 ¦       31           2              0.002 
+INFO |        0.040 ¦       32           2              0.002 
+INFO |        0.042 ¦       33           2              0.002 
+INFO |        0.043 ¦       34           2              0.002 
+INFO |        0.045 ¦       35           2              0.002 
+INFO |        0.046 ¦       36           2              0.002 
+INFO |        0.048 ¦       37           2              0.002 
+INFO |        0.050 ¦       38           2              0.002 
+INFO |        0.051 ¦       39           2              0.002 
+INFO |        0.053 ¦       40           2              0.002 
+INFO |        0.055 ¦       41           2              0.002 
+INFO |        0.056 ¦       42           2              0.002 
+INFO |        0.058 ¦       43           2              0.002 
+INFO |        0.059 ¦       44           2              0.002 
+INFO |        0.061 ¦       45           2              0.002 
+INFO |        0.063 ¦       46           2              0.002 
+INFO |        0.064 ¦       47           2              0.002 
+INFO |        0.066 ¦       48           2              0.002 
+INFO |        0.068 ¦       49           2              0.002 
+INFO |        0.069 ¦       50           2              0.002 
+INFO |        0.071 ¦       51           2              0.002 
+INFO |        0.072 ¦       52           2              0.002 
+INFO |        0.074 ¦       53           2              0.002 
+INFO |        0.076 ¦       54           2              0.002 
+INFO |        0.077 ¦       55           2              0.002 
+INFO |        0.079 ¦       56           2              0.002 
+INFO |        0.080 ¦       57           2              0.002 
+INFO |        0.082 ¦       58           2              0.002 
+INFO |        0.084 ¦       59           2              0.002 
+INFO |        0.085 ¦       60           2              0.002 
+INFO |        0.087 ¦       61           2              0.002 
+INFO |        0.089 ¦       62           2              0.002 
+INFO |        0.090 ¦       63           2              0.002 
+INFO |        0.092 ¦       64           2              0.002 
+INFO |        0.093 ¦       65           2              0.002 
+INFO |        0.095 ¦       66           2              0.002 
+INFO |        0.097 ¦       67           2              0.002 
+INFO |        0.098 ¦       68           2              0.002 
+INFO |        0.100 ¦       69           2              0.002 
+INFO |        0.102 ¦       70           2              0.002 
+INFO |        0.103 ¦       71           2              0.002 
+INFO |        0.105 ¦       72           2              0.002 
+INFO |        0.106 ¦       73           2              0.002 
+INFO |        0.108 ¦       74           2              0.002 
+INFO |        0.110 ¦       75           2              0.002 
+INFO |        0.111 ¦       76           2              0.002 
+INFO |        0.113 ¦       77           2              0.002 
+INFO |        0.114 ¦       78           2              0.002 
+INFO |        0.116 ¦       79           2              0.002 
+INFO |        0.118 ¦       80           2              0.002 
+INFO |        0.119 ¦       81           2              0.002 
+INFO |        0.121 ¦       82           2              0.002 
+INFO |        0.123 ¦       83           2              0.002 
+INFO |        0.124 ¦       84           2              0.002 
+INFO |        0.126 ¦       85           2              0.002 
+INFO |        0.127 ¦       86           2              0.002 
+INFO |        0.129 ¦       87           2              0.002 
+INFO |        0.131 ¦       88           2              0.002 
+INFO |        0.132 ¦       89           2              0.002 
+INFO |        0.134 ¦       90           2              0.002 
+INFO |        0.136 ¦       91           2              0.002 
+INFO |        0.137 ¦       92           2              0.002 
+INFO |        0.139 ¦       93           2              0.002 
+INFO |        0.140 ¦       94           2              0.002 
+INFO |        0.142 ¦       95           2              0.002 
+INFO |        0.144 ¦       96           2              0.002 
+INFO |        0.145 ¦       97           2              0.002 
+INFO |        0.147 ¦       98           2              0.002 
+INFO |        0.149 ¦       99           2              0.002 
+INFO |        0.150 ¦      100           2              0.002 
+INFO |        0.152 ¦      101           2              0.002 
+INFO |        0.153 ¦      102           2              0.002 
+INFO |        0.155 ¦      103           2              0.002 
+INFO |        0.157 ¦      104           2              0.002 
+INFO |        0.158 ¦      105           2              0.002 
+INFO |        0.160 ¦      106           2              0.002 
+INFO |        0.161 ¦      107           2              0.002 
+INFO |        0.163 ¦      108           2              0.002 
+INFO |        0.165 ¦      109           2              0.002 
+INFO |        0.166 ¦      110           2              0.002 
+INFO |        0.168 ¦      111           2              0.002 
+INFO |        0.170 ¦      112           2              0.002 
+INFO |        0.171 ¦      113           2              0.002 
+INFO |        0.173 ¦      114           2              0.002 
+INFO |        0.174 ¦      115           2              0.002 
+INFO |        0.176 ¦      116           2              0.002 
+INFO |        0.178 ¦      117           2              0.002 
+INFO |        0.179 ¦      118           2              0.002 
+INFO |        0.181 ¦      119           2              0.002 
+INFO |        0.183 ¦      120           2              0.002 
+INFO |        0.184 ¦      121           2              0.002 
+INFO |        0.186 ¦      122           2              0.002 
+INFO |        0.187 ¦      123           2              0.002 
+INFO |        0.189 ¦      124           2              0.002 
+INFO |        0.191 ¦      125           2              0.002 
+INFO |        0.192 ¦      126           2              0.002 
+INFO |        0.194 ¦      127           2              0.002 
+INFO |        0.195 ¦      128           2              0.002 
+INFO |        0.197 ¦      129           2              0.002 
+INFO |        0.199 ¦      130           2              0.002 
+INFO |        0.200 ¦      131           2              0.002 
+INFO |        0.202 ¦      132           2              0.002 
+INFO |        0.204 ¦      133           2              0.002 
+INFO |        0.205 ¦      134           2              0.002 
+INFO |        0.207 ¦      135           2              0.002 
+INFO |        0.208 ¦      136           2              0.002 
+INFO |        0.210 ¦      137           2              0.002 
+INFO |        0.212 ¦      138           2              0.002 
+INFO |        0.213 ¦      139           2              0.002 
+INFO |        0.215 ¦      140           2              0.002 
+INFO |        0.217 ¦      141           2              0.002 
+INFO |        0.218 ¦      142           2              0.002 
+INFO |        0.220 ¦      143           2              0.002 
+INFO |        0.221 ¦      144           2              0.002 
+INFO |        0.223 ¦      145           2              0.002 
+INFO |        0.225 ¦      146           2              0.002 
+INFO |        0.226 ¦      147           2              0.002 
+INFO |        0.228 ¦      148           2              0.002 
+INFO |        0.230 ¦      149           2              0.002 
+INFO |        0.231 ¦      150           2              0.002 
+INFO |        0.233 ¦      151           2              0.002 
+INFO |        0.234 ¦      152           2              0.002 
+INFO |        0.236 ¦      153           2              0.002 
+INFO |        0.238 ¦      154           2              0.002 
+INFO |        0.239 ¦      155           2              0.002 
+INFO |        0.241 ¦      156           2              0.002 
+INFO |        0.242 ¦      157           2              0.002 
+INFO |        0.244 ¦      158           2              0.002 
+INFO |        0.246 ¦      159           2              0.002 
+INFO |        0.247 ¦      160           2              0.002 
+INFO |        0.249 ¦      161           2              0.002 
+INFO |        0.251 ¦      162           2              0.002 
+INFO |        0.252 ¦      163           2              0.002 
+INFO |        0.254 ¦      164           2              0.002 
+INFO |        0.255 ¦      165           2              0.002 
+INFO |        0.257 ¦      166           2              0.002 
+INFO |        0.259 ¦      167           2              0.002 
+INFO |        0.260 ¦      168           2              0.002 
+INFO |        0.262 ¦      169           2              0.002 
+INFO |        0.264 ¦      170           2              0.002 
+INFO |        0.265 ¦      171           2              0.002 
+INFO |        0.267 ¦      172           2              0.002 
+INFO |        0.268 ¦      173           2              0.002 
+INFO |        0.270 ¦      174           2              0.002 
+INFO |        0.272 ¦      175           2              0.002 
+INFO |        0.273 ¦      176           2              0.002 
+INFO |        0.275 ¦      177           2              0.002 
+INFO |        0.276 ¦      178           2              0.002 
+INFO |        0.278 ¦      179           2              0.002 
+INFO |        0.280 ¦      180           2              0.002 
+INFO |        0.281 ¦      181           2              0.002 
+INFO |        0.283 ¦      182           2              0.002 
+INFO |        0.285 ¦      183           2              0.002 
+INFO |        0.286 ¦      184           2              0.002 
+INFO |        0.288 ¦      185           2              0.002 
+INFO |        0.289 ¦      186           2              0.002 
+INFO |        0.291 ¦      187           2              0.002 
+INFO |        0.293 ¦      188           2              0.002 
+INFO |        0.294 ¦      189           2              0.002 
+INFO |        0.296 ¦      190           2              0.002 
+INFO |        0.298 ¦      191           2              0.002 
+INFO |        0.299 ¦      192           2              0.002 
+INFO |        0.301 ¦      193           2              0.002 
+INFO |        0.302 ¦      194           2              0.002 
+INFO |        0.304 ¦      195           2              0.002 
+INFO |        0.306 ¦      196           2              0.002 
+INFO |        0.307 ¦      197           2              0.002 
+INFO |        0.309 ¦      198           2              0.002 
+INFO |        0.311 ¦      199           2              0.002 
+INFO |        0.312 ¦      200           2              0.002 
+INFO |        0.314 ¦      201           2              0.002 
+INFO |        0.315 ¦      202           2              0.002 
+INFO |        0.317 ¦      203           2              0.002 
+INFO |        0.319 ¦      204           2              0.002 
+INFO |        0.320 ¦      205           2              0.002 
+INFO |        0.322 ¦      206           2              0.002 
+INFO |        0.323 ¦      207           2              0.002 
+INFO |        0.325 ¦      208           2              0.002 
+INFO |        0.327 ¦      209           2              0.002 
+INFO |        0.328 ¦      210           2              0.002 
+INFO |        0.330 ¦      211           2              0.002 
+INFO |        0.332 ¦      212           2              0.002 
+INFO |        0.333 ¦      213           2              0.002 
+INFO |        0.335 ¦      214           2              0.002 
+INFO |        0.336 ¦      215           2              0.002 
+INFO |        0.338 ¦      216           2              0.002 
+INFO |        0.340 ¦      217           2              0.002 
+INFO |        0.341 ¦      218           2              0.002 
+INFO |        0.343 ¦      219           2              0.002 
+INFO |        0.345 ¦      220           2              0.002 
+INFO |        0.346 ¦      221           2              0.002 
+INFO |        0.348 ¦      222           2              0.002 
+INFO |        0.349 ¦      223           2              0.002 
+INFO |        0.351 ¦      224           2              0.002 
+INFO |        0.353 ¦      225           2              0.002 
+INFO |        0.354 ¦      226           2              0.002 
+INFO |        0.356 ¦      227           2              0.002 
+INFO |        0.357 ¦      228           2              0.002 
+INFO |        0.359 ¦      229           2              0.002 
+INFO |        0.361 ¦      230           2              0.002 
+INFO |        0.362 ¦      231           2              0.002 
+INFO |        0.364 ¦      232           2              0.002 
+INFO |        0.366 ¦      233           2              0.002 
+INFO |        0.367 ¦      234           2              0.002 
+INFO |        0.369 ¦      235           2              0.002 
+INFO |        0.370 ¦      236           2              0.002 
+INFO |        0.372 ¦      237           2              0.002 
+INFO |        0.374 ¦      238           2              0.002 
+INFO |        0.375 ¦      239           2              0.002 
+INFO |        0.377 ¦      240           2              0.002 
+INFO |        0.379 ¦      241           2              0.002 
+INFO |        0.380 ¦      242           2              0.002 
+INFO |        0.382 ¦      243           2              0.002 
+INFO |        0.383 ¦      244           2              0.002 
+INFO |        0.385 ¦      245           2              0.002 
+INFO |        0.387 ¦      246           2              0.002 
+INFO |        0.388 ¦      247           2              0.002 
+INFO |        0.390 ¦      248           2              0.002 
+INFO |        0.392 ¦      249           2              0.002 
+INFO |        0.393 ¦      250           2              0.002 
+INFO |        0.395 ¦      251           2              0.002 
+INFO |        0.396 ¦      252           2              0.002 
+INFO |        0.398 ¦      253           2              0.002 
+INFO |        0.400 ¦      254           2              0.002 
+INFO |        0.401 ¦      255           2              0.002 
+INFO |        0.403 ¦      256           2              0.002 
+INFO |        0.404 ¦      257           2              0.002 
+INFO |        0.406 ¦      258           2              0.002 
+INFO |        0.408 ¦      259           2              0.002 
+INFO |        0.409 ¦      260           2              0.002 
+INFO |        0.411 ¦      261           2              0.002 
+INFO |        0.413 ¦      262           2              0.002 
+INFO |        0.414 ¦      263           2              0.002 
+INFO |        0.416 ¦      264           2              0.002 
+INFO |        0.417 ¦      265           2              0.002 
+INFO |        0.419 ¦      266           2              0.002 
+INFO |        0.421 ¦      267           2              0.002 
+INFO |        0.422 ¦      268           2              0.002 
+INFO |        0.424 ¦      269           2              0.002 
+INFO |        0.426 ¦      270           2              0.002 
+INFO |        0.427 ¦      271           2              0.002 
+INFO |        0.429 ¦      272           2              0.002 
+INFO |        0.430 ¦      273           2              0.002 
+INFO |        0.432 ¦      274           2              0.002 
+INFO |        0.434 ¦      275           2              0.002 
+INFO |        0.435 ¦      276           2              0.002 
+INFO |        0.437 ¦      277           2              0.002 
+INFO |        0.438 ¦      278           2              0.002 
+INFO |        0.440 ¦      279           2              0.002 
+INFO |        0.442 ¦      280           2              0.002 
+INFO |        0.443 ¦      281           2              0.002 
+INFO |        0.445 ¦      282           2              0.002 
+INFO |        0.447 ¦      283           2              0.002 
+INFO |        0.448 ¦      284           2              0.002 
+INFO |        0.450 ¦      285           2              0.002 
+INFO |        0.451 ¦      286           2              0.002 
+INFO |        0.453 ¦      287           2              0.002 
+INFO |        0.455 ¦      288           2              0.002 
+INFO |        0.456 ¦      289           2              0.002 
+INFO |        0.458 ¦      290           2              0.002 
+INFO |        0.460 ¦      291           2              0.002 
+INFO |        0.461 ¦      292           2              0.002 
+INFO |        0.463 ¦      293           2              0.002 
+INFO |        0.464 ¦      294           2              0.002 
+INFO |        0.466 ¦      295           2              0.002 
+INFO |        0.468 ¦      296           2              0.002 
+INFO |        0.469 ¦      297           2              0.002 
+INFO |        0.471 ¦      298           2              0.002 
+INFO |        0.473 ¦      299           2              0.002 
+INFO |        0.474 ¦      300           2              0.002 
+INFO |        0.476 ¦      301           2              0.002 
+INFO |        0.477 ¦      302           2              0.002 
+INFO |        0.479 ¦      303           2              0.002 
+INFO |        0.481 ¦      304           2              0.002 
+INFO |        0.482 ¦      305           2              0.002 
+INFO |        0.484 ¦      306           2              0.002 
+INFO |        0.485 ¦      307           2              0.002 
+INFO |        0.487 ¦      308           2              0.002 
+INFO |        0.489 ¦      309           2              0.002 
+INFO |        0.490 ¦      310           2              0.002 
+INFO |        0.492 ¦      311           2              0.002 
+INFO |        0.494 ¦      312           2              0.002 
+INFO |        0.495 ¦      313           2              0.002 
+INFO |        0.497 ¦      314           2              0.002 
+INFO |        0.498 ¦      315           2              0.002 
+INFO |        0.500 ¦      316           2              0.002 
+INFO | 
+INFO | execution statistics :
+INFO | 
+INFO | number of time iterations                                  = 316
+INFO | number of residual evaluations                             = 944
+INFO | number of Jacobian evaluations                             = 11
+INFO | number of nonlinear iterations                             = 944
+INFO | number of error test failures                              = 3
+INFO | number of nonlinear convergence failures                   = 1
+INFO | number of solver root functions evaluations                = 0
+INFO | number of internal root functions evaluations              = 0
+INFO | number of discrete variables evaluations                   = 0
+INFO | number of mode evaluations                                 = 0
+INFO | number of differential mode                                = 0
+INFO | number of algebraic mode                                   = 0
+INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic restoration residual evaluations       = 0
+INFO | number of algebraic restoration Jacobian evaluations       = 0
+INFO | number of algebraic prim restoration residual evaluations  = 0
+INFO | number of algebraic prim restoration Jacobian evaluations  = 0
+INFO | end of job 'test index 2'
