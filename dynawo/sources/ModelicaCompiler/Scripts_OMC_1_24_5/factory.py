@@ -962,6 +962,150 @@ class Factory:
                 eq.set_num_dyn (-1) # can detect bugs
         self.nb_eq_dyn = i
 
+        self.retype_redundant_differential_equations()
+
+    ##
+    # Retype as ALGEBRAIC the DIFFERENTIAL equations that determine an algebraic unknown after index reduction.
+    # Only applied to models with dummy derivatives.
+    # Builds an output set (Mattsson-Soderlind 1993, sections 2.1 and 2.3-2(c)): each equation is matched to one
+    # highest order unknown, der(s) for a state s or the variable itself for an algebraic unknown (dummy
+    # derivatives included). A DIFFERENTIAL equation matched to an algebraic unknown, e.g. a differentiated
+    # constraint that determines a dummy derivative, is retyped ALGEBRAIC. Both subsystems solved by the
+    # restorations (derivatives and algebraic) are then square and structurally nonsingular.
+    # @param self : object pointer
+    # @return
+    def retype_redundant_differential_equations(self):
+        if len(self.reader.dummy_der_variables) == 0:
+            return
+
+        # 1. static variable types, same logic as prepare_for_evalstaticytype:
+        #    states (DIFFERENTIAL) and algebraic unknowns (ALGEBRAIC)
+        mixed_var = []
+        external_diff_var = []
+        for eq in self.list_eq_syst:
+            var_name = eq.get_evaluated_var()
+            if var_name in self.reader.var_name_to_differential_dependency_variables:
+                for tables in self.reader.var_name_to_differential_dependency_variables[var_name]:
+                    for diff_var in tables:
+                        if diff_var not in mixed_var:
+                            if self.reader.var_name_to_eq_type.get(var_name) == MIXED:
+                                mixed_var.append(diff_var)
+                            elif diff_var in self.reader.fictive_continuous_vars or diff_var in self.reader.fictive_optional_continuous_vars:
+                                external_diff_var.append(diff_var)
+        states = set()        # typed DIFFERENTIAL: their derivative is an unknown
+        alg_unknowns = set()  # typed ALGEBRAIC: their value is an unknown
+        for v in self.list_vars_syst:
+            name = v.get_name()
+            if name in self.reader.auxiliary_vars_counted_as_variables : continue
+            if v in self.reader.list_calculated_vars : continue
+            if name in mixed_var : continue  # dynamic type, handled by evalDynamicYType
+            is_external = name in self.reader.fictive_continuous_vars or name in self.reader.fictive_optional_continuous_vars
+            if is_external and name not in external_diff_var : continue  # typed EXTERNAL
+            if is_alg_var(v):
+                alg_unknowns.add(name)
+            else:
+                states.add(name)
+
+        # 2. name of an equation dependency -> algebraic unknown (or None)
+        dummy_by_state = {}
+        for dummy in self.reader.dummy_der_variables:
+            dummy_by_state[dummy[:-len("_dummy_der")]] = dummy
+
+        def to_alg_unknown(name):
+            # Name found in an equation -> algebraic unknown it represents, or None
+            if name.startswith("der(") and name.endswith(")"):
+                return dummy_by_state.get(name[4:-1])  # der(x) is an unknown only through its dummy derivative
+            if name.startswith("$DER."):
+                return dummy_by_state.get(name[len("$DER."):])
+            visited = set()
+            var = self.reader.find_variable_from_name(name)
+            while var is not None and var.is_alias() and name not in visited:
+                visited.add(name)
+                name = var.get_alias_name()
+                var = self.reader.find_variable_from_name(name)
+            if name in alg_unknowns:
+                return name
+            return None
+
+        # 3. graph: equations -> highest order unknowns ("der", state) / ("alg", variable)
+        nodes = []  # [equation, derivative columns, algebraic columns, retyping allowed]
+        for eq in self.list_eq_syst:
+            var_name = eq.get_evaluated_var()
+            if eq.get_num_dyn() == -1 : continue
+            if eq.get_type() != DIFFERENTIAL and eq.get_type() != ALGEBRAIC:
+                # equation left out (dynamic type): the unknown it defines is not available to the others
+                alg_unknowns.discard(var_name)
+                continue
+            der_cols = []
+            retyping_allowed = False
+            if eq.get_type() == DIFFERENTIAL:
+                raw_der = set()
+                for tables in self.reader.var_name_to_differential_dependency_variables.get(var_name, []):
+                    raw_der.update(tables)
+                if var_name.startswith("der(") and var_name.endswith(")"):
+                    raw_der.add(var_name[4:-1])
+                if len(raw_der) == 0:
+                    print_warning("Equation " + var_name + " is DIFFERENTIAL but no state derivative was found in it, its type is kept.")
+                else:
+                    retyping_allowed = True
+                der_cols = [("der", s) for s in sorted(raw_der & states)]
+            alg_cols = sorted(set(("alg", a) for a in map(to_alg_unknown, eq.get_depend_vars()) if a is not None))
+            nodes.append([eq, der_cols, alg_cols, retyping_allowed])
+
+        # 4. matching by augmenting paths (Kuhn). An augmenting path never frees a matched column.
+        owner = {}     # column -> node index
+        match_of = {}  # node index -> column
+        sys.setrecursionlimit(max(sys.getrecursionlimit(), 2 * len(nodes) + 1000))
+
+        def augment(idx, columns_of, visited):
+            for col in columns_of(idx):
+                if col in visited : continue
+                visited.add(col)
+                if col not in owner or augment(owner[col], columns_of, visited):
+                    owner[col] = idx
+                    match_of[idx] = col
+                    return True
+            return False
+
+        by_num_dyn = sorted(range(len(nodes)), key = lambda i: nodes[i][0].get_num_dyn())
+        # phase 1 : state derivatives only, equations with fewer derivatives first
+        derivative_columns = lambda idx: nodes[idx][1]
+        phase1 = [idx for idx in range(len(nodes)) if len(nodes[idx][1]) > 0]
+        phase1.sort(key = lambda idx: (len(nodes[idx][1]), nodes[idx][0].get_num_dyn()))
+        for idx in phase1:
+            augment(idx, derivative_columns, set())
+        # phase 2: remaining equations on algebraic unknowns only, so that no derivative changes equation
+        algebraic_columns = lambda idx: nodes[idx][2]
+        for idx in by_num_dyn:
+            if idx not in match_of:
+                augment(idx, algebraic_columns, set())
+        # phase 3: equations still unmatched (ties, e.g. two equations sharing a single derivative) may take
+        # a derivative over from another equation, which then moves to an algebraic unknown
+        all_columns = lambda idx: nodes[idx][2] + nodes[idx][1]
+        for idx in by_num_dyn:
+            if idx not in match_of:
+                augment(idx, all_columns, set())
+
+        # 5. retyping of the DIFFERENTIAL equations
+        for idx, (eq, _, _, retyping_allowed) in enumerate(nodes):
+            if eq.get_type() != DIFFERENTIAL : continue
+            col = match_of.get(idx)
+            if col is None:
+                print_warning("Equation " + eq.get_evaluated_var() + " is DIFFERENTIAL but could not be matched to an unknown, its type is kept.")
+            elif col[0] == "alg" and retyping_allowed:
+                eq.set_type(ALGEBRAIC)
+                print_info("Equation " + eq.get_evaluated_var() + " retyped ALGEBRAIC: it determines the algebraic unknown " + col[1] + ", the state derivatives it contains are determined by other equations (index reduction).")
+            elif col[0] == "alg":
+                print_warning("Equation " + eq.get_evaluated_var() + " is matched to the algebraic unknown " + col[1] + " but no state derivative was found in it, its type is kept.")
+
+        # 6. diagnostics (unknowns may exceed equations: some are defined later, e.g. by external calls)
+        for s in sorted(states):
+            if ("der", s) not in owner:
+                print_warning("No DIFFERENTIAL equation determines der(" + s + ").")
+        if len(match_of) != len(nodes):
+            print_warning("Dummy-derivative typing: " + str(len(nodes) - len(match_of)) + " equation(s) could not be matched to an unknown.")
+        print_info("Dummy-derivative typing: " + str(len(nodes)) + " equations, " + str(len(states)) + " state derivatives, " + str(len(alg_unknowns)) + " algebraic unknowns, " + str(len(match_of)) + " matched.")
+
     ##
     # collect the equations due to Modelica reinit command and assigns them an unique id
     # @param self : object pointer
@@ -3300,8 +3444,6 @@ class Factory:
                 var_ext = ""
                 if is_alg_var(v) :
                     spin = "ALGEBRAIC"
-                if v.get_name() in self.reader.dummy_der_variables:
-                    spin = "DIFFERENTIAL"
                 if v.get_name() in self.reader.fictive_continuous_vars and v.get_name() not in external_diff_var:
                   spin = "EXTERNAL"
                   var_ext = "- external variables"

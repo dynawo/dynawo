@@ -295,6 +295,23 @@ class SolverIDA : public Solver::Impl {
   void updateAlgebraicRestorationStatistics();
 
   /**
+  * @brief compute the infinity norm of the residuals of the algebraic equations at the current point
+  * @return infinity norm of the algebraic residuals
+  */
+  double algebraicResidualNorm();
+
+  /**
+  * @brief repeat the algebraic and derivative restorations until the algebraic equations are satisfied
+  *
+  * The algebraic restoration is solved with the derivatives of the previous point. When algebraic equations
+  * also contain derivatives (dummy derivatives after index reduction), a single pass leaves them unsatisfied.
+  * Only called when activateCoupledAlgebraicRestorations is set, within the limit of 20 passes. The passes form
+  * a block Gauss-Seidel iteration, which may diverge depending on the model.
+  * @param evaluateOnlyMode whether only the residuals of the models in mode are evaluated at the first iteration
+  */
+  void solveCoupledRestorations(bool evaluateOnlyMode);
+
+  /**
   * @brief set the index of each differential variables
   */
   void setDifferentialVariablesIndices();
@@ -320,6 +337,7 @@ class SolverIDA : public Solver::Impl {
   int alternativeStrategiesOnDivergenceStage_;  ///< escalation stage of the alternative strategies on divergence
                                                 // (0: none tried, 1: reinit tried, 2: reduced step/precision also tried)
   bool activateAlternativeStrategiesOnDivergence_;  ///< to activate the progressive relaunch strategies (reinit, then reduced step/precision) when IDA diverges
+  bool activateCoupledAlgebraicRestorations_;  ///< to repeat the algebraic and derivative restorations until the algebraic equations are satisfied
   double minStepSave_;  ///< minimal step size saved in case of alternative strategy on divergence
   double timeScaledURoundPrecisionSave_;  ///< save reference precision for time-scaled unit roundoff in case of alternative strategy on divergence
   double precisionSave_;  ///< save precision in case of alternative strategy on divergence

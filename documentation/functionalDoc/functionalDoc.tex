@@ -1273,6 +1273,8 @@ Two optional parameters enable to activate a time-scaled recomputation of \ac{ID
 \end{itemize}
 These two parameters are used in conjunction with \textit{activateAlternativeStrategiesOnDivergence}: when the recovery strategy divides the minimum time step by 100, it also divides \textit{timeScaledURoundPrecision} by the same factor.
 
+After a mode change, the algebraic restoration is solved with the derivatives of the previous point, then the derivatives are recomputed. When algebraic equations also contain derivatives (dummy derivatives after an index reduction), this single pass may leave them unsatisfied. The optional boolean parameter \textit{activateCoupledAlgebraicRestorations} (false by default) repeats the algebraic and derivative restorations until the residual of the algebraic equations is below \textit{fnormtolAlg}, within the limit of 20 passes, the first one included. A warning is displayed if the residual is still above \textit{fnormtolAlg} after the last pass. These passes form a block Gauss-Seidel iteration between the two restorations, which may diverge depending on the model.
+
 Finally, two parameters enable to stop the calculation if the time-step remains locked below a threshold - minimalAcceptableStep = 10e-6 by default - during more than
 maximumNumberSlowStepIncrease (= 10 by default).
 \bibliography{../resources/dynawoDocumentation}
