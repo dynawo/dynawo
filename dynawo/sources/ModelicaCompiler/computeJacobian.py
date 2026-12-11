@@ -37,7 +37,8 @@ def parse_cpp_file(file_path, model_type):
     adept_includes = os.environ['DYNAWO_ADEPT_INSTALL_DIR'] + "/include"
     xerces_includes = os.environ['DYNAWO_XERCESC_INSTALL_DIR'] + "/include"
     libxml_includes = os.environ['DYNAWO_LIBXML_HOME'] + "/include"
-    boost_includes = os.environ['DYNAWO_BOOST_HOME'] + "/include"
+    # DYNAWO_BOOST_HOME is only exported when a non-system boost is used
+    boost_home = os.environ.get('DYNAWO_BOOST_HOME', '')
     dynawo_includes = os.environ['DYNAWO_INSTALL_DIR'] + "/include"
     additional_includes = []
     if 'ADDITIONAL_INCLUDE_FOLDER' in os.environ:
@@ -49,8 +50,9 @@ def parse_cpp_file(file_path, model_type):
                "-I" + adept_includes,
                "-I" + xerces_includes,
                "-I" + libxml_includes,
-               "-I" + boost_includes,
                "-I" + dynawo_includes]
+    if boost_home and boost_home != "UNDEFINED":
+        options.append("-I" + boost_home + "/include")
     if additional_includes:
         for additional_include in additional_includes:
             options.append("-I" + additional_include)
@@ -354,7 +356,8 @@ def derivExpr(deriv_expr, tmpsOmc, lineIndex):
         deriv_expr = "nan"
 
     if deriv_expr != "nan":
-        lineAddTerm = f"jt.addTerm({lineIndex} + rowOffset, {str(deriv_expr)});\n\n"
+        # as with adept (#4417), only exact zeros are skipped: a small derivative may be a genuine term of the problem
+        lineAddTerm = f"{{ const double term = {str(deriv_expr)}; if (term != 0.) jt.addStructuralTerm({lineIndex} + rowOffset, term); }}\n\n"
     else:
         lineAddTerm = f"throw DYNError(Error::MODELER, SparseMatrixWithNanInf, modelManager_->modelType(), modelManager_->name());\n\n"
 
@@ -413,6 +416,12 @@ def residual_replacements(res):
         (r"integerParameter\[(\d+)\]", r"integerParameter\1"),
         # ((modelica_real)((modelica_integer)integerDoubleVars[N])) or, with OMC 1.24.5, ((modelica_real)(integerDoubleVars[N] ))
         (r"\(\(\s*modelica_real\s*\)\s*\(\s*(?:\(\s*modelica_integer\s*\)\s*)?integerDoubleVars\[(\d+)\]\s*\)\s*\)", r"integerDoubleVars\1"),
+        # an integer variable read without cast, e.g. (modelica_real)((modelica_integer) 2) + (integerDoubleVars[0] )
+        # ((modelica_integer)integerDoubleVars[N] is left to the tempOmc replacement of the casts)
+        (r"(?<!\(modelica_integer\))integerDoubleVars\[(\d+)\]", r"integerDoubleVars\1"),
+        # integer literal cast to real: (modelica_real)((modelica_integer) 2)
+        # (other (modelica_integer) casts are kept: table column indexes, tempOmc replacement of the casts)
+        (r"\(\s*modelica_real\s*\)\s*\(\s*\(\s*modelica_integer\s*\)\s*(\d+)\s*\)", r"\1"),
         (r"realVarsPre\[(\d+)\]", r"realVarsPre\1"),
         (r"constCalcVars\[(\d+)\]", r"constCalcVars\1")
     ]

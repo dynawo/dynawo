@@ -10,7 +10,8 @@ def parse_cpp_file(file_path):
     adept_includes = os.environ['DYNAWO_ADEPT_INSTALL_DIR'] + "/include"
     xerces_includes = os.environ['DYNAWO_XERCESC_INSTALL_DIR'] + "/include"
     libxml_includes = os.environ['DYNAWO_LIBXML_HOME'] + "/include"
-    boost_includes = os.environ['DYNAWO_BOOST_HOME'] + "/include"
+    # DYNAWO_BOOST_HOME is only exported when a non-system boost is used
+    boost_home = os.environ.get('DYNAWO_BOOST_HOME', '')
     dynawo_includes = os.environ['DYNAWO_INSTALL_DIR'] + "/include"
     additional_includes = []
     if 'ADDITIONAL_INCLUDE_FOLDER' in os.environ:
@@ -22,8 +23,9 @@ def parse_cpp_file(file_path):
          "-I" + adept_includes,
          "-I" + xerces_includes,
          "-I" + libxml_includes,
-         "-I" + boost_includes,
          "-I" + dynawo_includes]
+    if boost_home and boost_home != "UNDEFINED":
+        options.append("-I" + boost_home + "/include")
     if additional_includes:
         for additional_include in additional_includes:
             options.append("-I" + additional_include)

@@ -1726,9 +1726,6 @@ class Factory:
         convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], self.list_for_parameters_warnings)
         convert_booleans_body ([item.get_name() for item in self.list_all_bool_items], self.list_for_warnings)
 
-        convert_booleans_body([item.get_name() for item in self.list_all_bool_items], self.list_for_parameters_warnings)
-        convert_booleans_body([item.get_name() for item in self.list_all_bool_items], self.list_for_warnings)
-
     ##
     # dump the lines of the warning in the body of setF
     # @param self : object pointer
