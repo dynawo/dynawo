@@ -16,8 +16,10 @@
 \chapter*{Grid Forming Converters with Virtual Power method}
 % Long model names in \texttt cannot be hyphenated: allow more space between words instead of overfull lines
 \sloppy
+\textit{In all the figures of this document, the quantities are plotted in per unit on the nominal apparent power $S_{Nom}$ of the converter (or of the plant), in generator convention.}
+
 \section*{Test case description}
-These test cases, located in the \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak Fault} and \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak PhaseJump} directories, assess the large-disturbance behaviour of a Grid-Forming VSM with current saturation and \textbf{virtual power}, following the scenarios of Y.~Laba, \textit{Grid-Forming Control for Transmission System Restoration Based on the Distribution Grid}, PhD thesis, Centrale Lille, 2025 (HAL: tel-05494981), section~3.2.2: a bolted fault at the PCC (Figure~3.4 of the thesis) and a phase jump of the grid (Figure~3.5 of the thesis).
+These test cases, located in the \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak Fault} and \texttt{/SMIB/\allowbreak DynGFMVSMVirtualPower/\allowbreak PhaseJump} directories, assess the large-disturbance behaviour of a Grid-Forming VSM with current saturation and \textbf{virtual power}, following the scenarios of the PhD thesis of Y.~Laba\footnote{Y.~Laba, \textit{Grid-Forming Control for Transmission System Restoration Based on the Distribution Grid}, PhD thesis, Centrale Lille, 2025. HAL: tel-05494981, \url{https://theses.hal.science/tel-05494981}.}, section~3.2.2: a bolted fault at the PCC (Figure~3.4 of the thesis) and a phase jump of the grid (Figure~3.5 of the thesis).
 
 \textbf{The aim is to reproduce the trends shown in the thesis, not its exact curves.} The parameters are close to those of the thesis but not identical, and several modelling differences remain (see below): the curves of this document are therefore expected to follow the same sequence of events (current limitation, evolution of the virtual power, resynchronization), with different values.
 
@@ -26,10 +28,10 @@ The converter is the Grid-Forming converter \texttt{DynGFMVSM\allowbreak Virtual
 \begin{equation*}
 P_{Virt} = u_{dFilter}\, i^{*}_{dConv} + u_{qFilter}\, i^{*}_{qConv},
 \end{equation*}
-computed from the current references \textbf{before} the current saturation (block \texttt{VirtualPower}). These unsaturated references are obtained by inverting the PI current loop (block \texttt{Inverse\allowbreak CurrentLoop}), which uses the integral terms of the current loop delayed by one sampling period $t_S$ (block \texttt{DynCurrent\allowbreak LoopDelay}). When the current is saturated, the measured power is limited but the virtual power is not: the synchronization loop keeps a power image of the unsaturated converter, which enlarges the stability margin and helps the converter to resynchronize after the disturbance. Without saturation, $P_{Virt} = P_{Filter}$ in steady state.
+computed from the current references \textbf{before} the current saturation $i^{*}_{Conv}$. When the current is saturated, the measured power is limited but the virtual power is not: the synchronization loop keeps a power image of the unsaturated converter, which enlarges the stability margin and helps the converter to resynchronize after the disturbance. Without saturation, $P_{Virt} = P_{Filter}$ in steady state.
 
 \paragraph{Network and operating point}
-The converter ($S_{Nom} = 100$~MW) is connected to an infinite bus through a single static RL line with $X_g = 0.05$~p.u. and $R_g/X_g = 0.1$ ($SCR = 20$), as in the thesis. The operating point is defined at the converter: $P_{Filter} = 1$~p.u., $Q_{Filter} = 0$ and a PCC voltage of 1~p.u. The voltage of the infinite bus and the references of the converter ($P_{FilterRef} = 1$~p.u., $Q_{FilterRef} = 0$, $U_{FilterRef} = |E_0| = 1.083$~p.u.) are set to the corresponding initial values, so that the simulation starts in steady state.
+The converter ($S_{Nom} = 100$~MW) is connected to an infinite bus through a single static RL line with $X_g = 0.05$~p.u. and $R_g/X_g = 0.1$ ($SCR = 20$), as in the thesis. The operating point is defined at the converter: $P_{Filter} = 1$~p.u., $Q_{Filter} = 0$ and a PCC voltage of 1~p.u.
 
 Table~\ref{tab:vp_thesis_parameters} compares the main parameters with those of the thesis.
 \begin{table}[H]
@@ -48,7 +50,7 @@ Initial active power / PCC voltage & 1~p.u. / 1~p.u. & 1~p.u. ($P_{Filter}$) / 1
 Control implementation & discrete, sampling period 50~$\mu$s & continuous, $t_S = 50~\mu$s, VSC time response $t_{VSC} = 0.1$~ms \\
 \hline
 \end{tabular}}
-\caption{Main parameters of the virtual power test cases compared with the thesis.}
+\caption{Main parameters of the test cases compared with the thesis.}
 \label{tab:vp_thesis_parameters}
 \end{table}
 
@@ -67,15 +69,15 @@ In the following figures, $\delta = \theta - \theta_{grid}$ is the angle between
 % filterVirtualPowerCurves.py from the reference curves of the test cases (same columns, slow parts thinned out,
 % fast transients kept): run 'python3 filterVirtualPowerCurves.py' again each time these references are updated.
 % Curve styles of the virtual power figures: in the SMIB chapter, blue after the current saturation and orange before it;
-% in the comparisons with/without PPC, red with PPC and green without PPC; in the figure of the PPC references, the
-% phase jump case is drawn with a wide and light line, so that both events stay visible when they are superimposed.
+% in the comparisons with/without PPC, red with PPC and green without PPC; in the figure of the PPC references, red for
+% the fault and navy for the phase jump.
+\definecolor{navy}{rgb}{0,0,0.5}
 \pgfplotsset{
   vpSaturated/.style={color=blue, no marks},
   vpUnsaturated/.style={color=orange, no marks},
   vpAngle/.style={color=black, no marks},
-  vpPRef/.style={color=green!50!black, no marks},
-  vpQRef/.style={color=violet, no marks},
-  vpWithPPC/.style={line width=1.8pt, opacity=0.55},
+  vpFault/.style={color=red, no marks},
+  vpPhaseJump/.style={color=navy, no marks},
   vpPPC/.style={color=red, no marks},
   vpNoPPC/.style={color=green!60!black, no marks}}
 \subsection*{Results: bolted fault (Figure 3.4 of the thesis)}
@@ -84,7 +86,7 @@ In the following figures, $\delta = \theta - \theta_{grid}$ is the angle between
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
-      xlabel={Time [s]}, ylabel={Active power [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Active power [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpSaturated, restrict x to domain=0.8:3]
         table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_PFilterPu]
@@ -103,7 +105,7 @@ In the following figures, $\delta = \theta - \theta_{grid}$ is the angle between
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpSaturated, restrict x to domain=0.8:3]
         table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
@@ -148,7 +150,7 @@ As in the thesis, the post-fault trajectory is driven by the virtual power, whic
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
-      xlabel={Time [s]}, ylabel={Active power [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Active power [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpSaturated, restrict x to domain=0.8:3]
         table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_PFilterPu]
@@ -167,7 +169,7 @@ As in the thesis, the post-fault trajectory is driven by the virtual power, whic
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=3,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpSaturated, restrict x to domain=0.8:3]
         table[col sep=semicolon, x=time, y=GFMPvirt_GFMPvirt_control_currentSaturation_IConvSatRefPu]
@@ -208,10 +210,10 @@ As in the thesis, the converter handles a large phase jump at a high initial loa
 %% ======================================================================================
 \chapter*{Virtual power with a Plant Controller}
 \section*{Test case description}
-These test cases, located in the \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak Fault} and \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak PhaseJump} directories, apply the same two events to a Grid-Forming power plant: the converter with virtual power of the previous chapter, driven by the generic plant controller (PPC) described in the chapter \textit{Grid Forming Converters with a Plant Controller} of the \texttt{GridFormingConverters} description. The aim is to compare the behaviour of the converter with and without PPC: each figure compares one internal variable of the Grid-Forming converter with and without PPC: \textcolor{red}{red} with PPC, \textcolor{green!60!black}{green} without PPC.
+These test cases, located in the \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak Fault} and \texttt{/PlantControl/\allowbreak VirtualPower/\allowbreak PhaseJump} directories, apply the same two events to a Grid-Forming power plant: the converter with virtual power of the previous chapter, driven by the generic plant controller (PPC) described in the chapter \textit{Grid Forming Converters with a Plant Controller} of the \texttt{GridFormingConverters} description. The aim is to compare the behaviour of the converter with and without PPC. Each figure compares one internal variable of the Grid-Forming converter with and without PPC: \textcolor{red}{red} with PPC, \textcolor{green!60!black}{green} without PPC.
 
 \paragraph{Plant and converter}
-The preassembled model is \texttt{DynGridForming\allowbreak VirtualSynchronous\allowbreak Machine\allowbreak VirtualPower\allowbreak PlantControlFull} ($S_{Nom} = 1000$~MW). The converter parameters are \textbf{identical} to those of the SMIB cases (Table~\ref{tab:vp_thesis_parameters}). The plant transformer and the plant line of the preassembled model are given a negligible impedance ($R = 10^{-5}$~p.u., $X = 10^{-4}$~p.u. on the $S_{Ref} = 100$~MVA base, i.e. 0.001~p.u. on the $S_{Nom}$ base), so that the converter sees the same grid as in the SMIB cases: an infinite bus behind \texttt{Line1} ($R = 0.0005$~p.u., $X = 0.005$~p.u. on the $S_{Ref}$ base, i.e. $X_g = 0.05$~p.u. and $R_g/X_g = 0.1$ on the $S_{Nom}$ base).
+The preassembled model is \texttt{DynGridForming\allowbreak VirtualSynchronous\allowbreak Machine\allowbreak VirtualPower\allowbreak PlantControlFull} ($S_{Nom} = 1000$~MW). The converter parameters are \textbf{identical} to those of the SMIB cases (Table~\ref{tab:vp_thesis_parameters}). The plant transformer and the plant line of the preassembled model are given a negligible impedance, so that the converter sees the same grid as in the SMIB cases. The main goal here is to assess the effetcs of the PPC Control loop.
 
 The PPC settings are those of the \texttt{PlantControl/VSM} test case: active power loop with $K_{pp} = 0.3$, $K_{ip} = 0.3$~s$^{-1}$, $t_{PFilt} = 1$~s and no frequency droop ($K_{droop} = 0$); voltage/reactive power loop with $K_{pq} = 0.01$, $K_{iq} = 0.1$~s$^{-1}$ and $\lambda = 0.1$.
 
@@ -227,7 +229,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_virtualPower_PVirtPu]
@@ -246,7 +248,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvSatRefPu]
@@ -266,7 +268,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvRefPu]
@@ -307,7 +309,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Virtual power $P_{Virt}$ [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_virtualPower_PVirtPu]
@@ -326,7 +328,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvSatRefPu]
@@ -346,7 +348,7 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=12cm, height=6cm, grid=major, xmin=0.8, xmax=4,
-      xlabel={Time [s]}, ylabel={Current [p.u.] (base $S_{Nom}$)},
+      xlabel={Time [s]}, ylabel={Current [p.u.]},
       legend pos=north east, legend style={font=\small}]
 \addplot[vpPPC, restrict x to domain=0.8:4]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_dynGFMVSMVirtualPower_control_currentSaturation_IConvRefPu]
@@ -386,31 +388,40 @@ The events are the same as in the SMIB cases: a 250~ms bolted fault at the PCC f
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=12cm, height=6cm, grid=major, xmin=0, xmax=5,
-      xlabel={Time [s]}, ylabel={PPC references [p.u.] (base $S_{Nom}$)},
-      legend style={font=\small, at={(0.98,0.5)}, anchor=east}]
-\addplot[vpPRef, vpWithPPC]
-        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_PInjRefPu]
-        {VirtualPowerPlantControlPhaseJump.csv};
-\addplot[vpPRef]
+\begin{axis}[width=0.46\textwidth, height=6cm, grid=major, xmin=0, xmax=5,
+      scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
+      title={Active power reference}, xlabel={Time [s]}, ylabel={$P_{FilterRef}$ [p.u.]},
+      legend pos=north east, legend style={font=\small}]
+\addplot[vpFault]
         table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_PInjRefPu]
         {VirtualPowerPlantControlFault.csv};
-\addplot[vpQRef, vpWithPPC]
-        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
+\addplot[vpPhaseJump]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_PInjRefPu]
         {VirtualPowerPlantControlPhaseJump.csv};
-\addplot[vpQRef]
-        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
-        {VirtualPowerPlantControlFault.csv};
-\legend{$P_{FilterRef}$ -- phase jump, $P_{FilterRef}$ -- fault, $Q_{FilterRef}$ -- phase jump, $Q_{FilterRef}$ -- fault}
+\legend{Fault, Phase jump}
 \end{axis}
 \end{tikzpicture}
-\caption{Active and reactive power references sent by the PPC to the converter (wide light lines: phase jump).}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth, height=6cm, grid=major, xmin=0, xmax=5,
+      scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
+      title={Reactive power reference}, xlabel={Time [s]}, ylabel={$Q_{FilterRef}$ [p.u.]}]
+\addplot[vpFault]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
+        {VirtualPowerPlantControlFault.csv};
+\addplot[vpPhaseJump]
+        table[col sep=semicolon, x=time, y=PlantControlVirtualPower_VSMVirtualPowerPlantControl_dynVSMVirtualPowerPlantControl_plantControl_QInjRefPu]
+        {VirtualPowerPlantControlPhaseJump.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Active (left) and reactive (right) power references sent by the PPC to the converter.}
 \label{fig:vp_ppc_refs}
 \end{figure}
 \paragraph{Comparison}
+The main takeaway of this experiment is that the PPC is much slower than the inner control blocks of the GFM: the large-disturbance dynamics are set by the converter control, while the PPC acts on a time scale of several seconds, and notably the active and reactive power references take much longer to recover in the \textcolor{red}{with PPC} case.
 \begin{itemize}
 \item \textbf{Phase jump}: the responses with and without PPC are almost superimposed. The current is saturated during 110~ms in both cases, the virtual power reaches 2.3~p.u. (2.2~p.u. without PPC), $\delta$ undershoots down to 0.313~rad (0.326~rad without PPC) and settles within 0.02~rad of its initial value from $t \approx 1.62$~s (1.67~s without PPC). The disturbance is much faster than the PPC: the active power reference sent by the PPC only varies by 0.03~p.u. (Figure~\ref{fig:vp_ppc_refs}), and the dynamics are set by the converter control.
-\item \textbf{Bolted fault}: the duration of the current saturation is the same (from $t = 1$~s to $t \approx 1.54$~s) and the virtual power reaches 2.3~p.u. at fault clearance (2.2~p.u. without PPC), but the angle excursion is larger with PPC: $\delta$ reaches 1.12~rad instead of 0.885~rad, and settles within 0.02~rad of its initial value from $t \approx 3.4$~s instead of 1.7~s. During the fault, the power measured by the PPC at the PCC drops to zero: its active power loop increases the reference sent to the converter (up to $+0.08$~p.u. at $t \approx 1.4$~s), which adds to the acceleration of the VSM; the slightly different initial operating point ($|E_0| = 1.110$~p.u. instead of 1.083~p.u.) may also contribute, these two effects have not been separated. In both cases, the converter resynchronizes without any pole slip.
-\item \textbf{Slow PPC dynamics}: after the fault, the references sent by the PPC are not back to their initial values at the end of the simulation, $t = 5$~s ($P_{FilterRef} = 1.030$~p.u. for 1.006~p.u. initially, $Q_{FilterRef} = 0.090$~p.u. for 0.062~p.u.): the slow integral actions of the PPC loops ($K_{ip} = 0.3$~s$^{-1}$, $K_{iq} = 0.1$~s$^{-1}$) are still restoring the PCC power and voltage, while the converter has already resynchronized.
+\item \textbf{Bolted fault}: the duration of the current saturation is the same (from $t = 1$~s to $t \approx 1.54$~s) and the virtual power reaches 2.3~p.u. at fault clearance (2.2~p.u. without PPC), but the angle excursion is larger with PPC: $\delta$ reaches 1.12~rad instead of 0.885~rad, and settles within 0.02~rad of its initial value from $t \approx 3.4$~s instead of 1.7~s. During the fault, the power measured by the PPC at the PCC drops to zero: its active power loop increases the reference sent to the converter which adds to the acceleration of the VSM and thus produces more current. The slightly different initial operating point ($|E_0| = 1.110$~p.u. instead of 1.083~p.u.) may also contribute, these two effects have not been separated.
+\item \textbf{Slow PPC dynamics}: after the fault, the references sent by the PPC are not back to their initial values at the end of the simulation, $t = 5$~s ($P_{FilterRef} = 1.030$~p.u. for 1.006~p.u. initially, $Q_{FilterRef} = 0.090$~p.u. for 0.062~p.u.): the integrators of the PPC have wound up during the fault, since the PPC measures zero power and voltage at the PCC, and they unwind slowly, while the converter has already resynchronized. For the active power, the converter follows $P_{FilterRef}$ almost directly, so the error at the PCC is large and the integrator unwinds with a time constant of a few seconds ($K_{ip} = 0.3$~s$^{-1}$). For the reactive power, the restoring error is only the effect of the extra reactive power on the compensated voltage $U_{Reg} + \lambda Q_{Reg}$ (about $(\lambda + X_g)\,\Delta Q \approx 0.15\,\Delta Q$): with $K_{iq} = 0.1$~s$^{-1}$, the time constant is of the order of a minute and $Q_{FilterRef}$ stays almost constant over the simulation. The generic plant controller has no voltage-dip freeze of its integrators, unlike for instance the WECC plant controller models.
 \end{itemize}
 \end{document}

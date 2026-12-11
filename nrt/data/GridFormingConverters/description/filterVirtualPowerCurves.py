@@ -36,10 +36,10 @@ MAX_VARIATION = 1e-2   # in the unit of each curve (p.u. or rad)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CASES = {
-    "VirtualPowerSmibFault.csv": "../SMIB/DynGFMVSMVirtualPower/Fault/reference/curves/curves.csv",
-    "VirtualPowerSmibPhaseJump.csv": "../SMIB/DynGFMVSMVirtualPower/PhaseJump/reference/curves/curves.csv",
-    "VirtualPowerPlantControlFault.csv": "../PlantControl/VirtualPower/Fault/reference/curves/curves.csv",
-    "VirtualPowerPlantControlPhaseJump.csv": "../PlantControl/VirtualPower/PhaseJump/reference/curves/curves.csv",
+    "VirtualPowerSmibFault.csv": "../SMIB/DynGFMVSMVirtualPower/Fault/reference/outputs/curves/curves.csv",
+    "VirtualPowerSmibPhaseJump.csv": "../SMIB/DynGFMVSMVirtualPower/PhaseJump/reference/outputs/curves/curves.csv",
+    "VirtualPowerPlantControlFault.csv": "../PlantControl/VirtualPower/Fault/reference/outputs/curves/curves.csv",
+    "VirtualPowerPlantControlPhaseJump.csv": "../PlantControl/VirtualPower/PhaseJump/reference/outputs/curves/curves.csv",
 }
 
 
