@@ -42,7 +42,7 @@ model WTG4ACurrentSource "WECC Wind Turbine model with a simplified drive train 
     PMinREPCPu = PMinREPCPu,
     QMaxREPCPu = QMaxREPCPu,
     QMinREPCPu = QMinREPCPu,
-    RcPu = RPu,
+    RcPu = RPu * SNom / SystemBase.SnRef,
     RefFlag = RefFlag,
     tFilterPC = tFilterPC,
     tFt = tFt,
@@ -50,8 +50,8 @@ model WTG4ACurrentSource "WECC Wind Turbine model with a simplified drive train 
     tLag = tLag,
     tpREPC = 0.05,
     VCompFlag = VCompFlag,
-    VFrz = VFrz,
-    XcPu = XPu,
+    VFrzPu = VFrzPu,
+    XcPu = XPu * SNom / SystemBase.SnRef,
     DbdPu = DbdPu,
     EMaxPu = EMaxPu,
     EMinPu = EMinPu,
@@ -111,7 +111,7 @@ equation
   annotation(
     preferredView = "diagram",
     Documentation(info = "<html>
-<p> This block contains the generic WECC WTG model according to (in case page cannot be found, copy link in browser): <br><a href=\"https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf\">https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf</a> </p>
+<p> This block contains the generic WECC WTG model.</p>
 <p> The overall model is structured as follows:
 <ul>
 <li> Main model: WECC_Wind with terminal connection and measurement inputs for P/Q/U/I. </li>

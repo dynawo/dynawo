@@ -44,7 +44,7 @@ model PVVoltageSource4 "WECC PV model with a voltage source as interface with th
     PMinREPCPu = PMinREPCPu,
     QMaxREPCPu = QMaxREPCPu,
     QMinREPCPu = QMinREPCPu,
-    RcPu = RPu,
+    RcPu = RPu * SNom / SystemBase.SnRef,
     RefFlag = RefFlag,
     tFilterPC = tFilterPC,
     tFt = tFt,
@@ -52,8 +52,8 @@ model PVVoltageSource4 "WECC PV model with a voltage source as interface with th
     tLag = tLag,
     tpREPC = tpREPC,
     VCompFlag = VCompFlag,
-    VFrz = VFrz,
-    XcPu = XPu,
+    VFrzPu = VFrzPu,
+    XcPu = XPu * SNom / SystemBase.SnRef,
     DbdPu = DbdPu,
     EMaxPu = EMaxPu,
     EMinPu = EMinPu,
@@ -172,7 +172,7 @@ equation
   annotation(
     preferredView = "diagram",
     Documentation(info = "<html>
-<p> This block contains the generic WECC PV model according to (in case page cannot be found, copy link in browser): <a href='https://www.wecc.biz/Reliability/WECC%20Solar%20Plant%20Dynamic%20Modeling%20Guidelines.pdf/'>https://www.wecc.biz/Reliability/WECC%20Solar%20Plant%20Dynamic%20Modeling%20Guidelines.pdf </a> </p></html>"),
+<p> This block contains the generic WECC PV model.</p></html>"),
     Icon(graphics = {Rectangle(extent = {{-100, 100}, {100, -100}}), Text(origin = {-24, 11}, extent = {{-48, 27}, {98, -53}}, textString = "WECC PV")}),
     Diagram(coordinateSystem(extent = {{-180, -60}, {130, 120}})));
 end PVVoltageSource4;
