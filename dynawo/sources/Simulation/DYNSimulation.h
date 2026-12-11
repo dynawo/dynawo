@@ -34,6 +34,7 @@
 #endif
 
 #include "DYNSignalHandler.h"
+#include "DYNStepDurationsCollection.h"
 #include "PARParametersSetCollection.h"
 #include "DYNDataInterface.h"
 #include "DYNSolverFactory.h"
@@ -777,6 +778,8 @@ class Simulation {
   std::vector<double> zCurrent_;  ///< current values of the model's discrete variables
   boost::optional<double> tLinearization_;  ///< time of the linearization, none if no linearization is requested
   std::shared_ptr<matrix::Exporter> linearizationExporter_;  ///< exporter of the linearization
+  std::unique_ptr<StepDurationsCollection> stepDurations_;  ///< duration of each time step, null when enableRealTimeTracking is off
+  std::string stepDurationsFile_;  ///< path of simRT.csv, where the step durations are written
 
   bool wasLoggingEnabled_;  ///< true if logging was enabled by an upper project
 

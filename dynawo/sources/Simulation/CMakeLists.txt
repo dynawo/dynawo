@@ -71,11 +71,13 @@ set(SIMCOMMON_VERSION_MAJOR ${DYNAWO_VERSION_MAJOR})
 set(SIMCOMMON_SOURCES
     DYNSignalHandler.cpp
     DYNSimulationContext.cpp
+    DYNStepDurationsCollection.cpp
     )
 
 set(SIMCOMMON_INCLUDE_HEADERS
     DYNSignalHandler.h
     DYNSimulationContext.h
+    DYNStepDurationsCollection.h
     )
 
 add_library(dynawo_SimulationCommon SHARED ${SIMCOMMON_SOURCES})
@@ -96,3 +98,7 @@ set_target_properties(dynawo_SimulationCommon PROPERTIES VERSION ${SIMCOMMON_VER
 
 install(TARGETS dynawo_SimulationCommon EXPORT dynawo-targets DESTINATION ${LIBDIR_NAME})
 install(FILES ${SIMCOMMON_INCLUDE_HEADERS} DESTINATION ${INCLUDEDIR_NAME})
+
+if(BUILD_TESTS OR BUILD_TESTS_COVERAGE)
+  add_subdirectory(test)
+endif()
