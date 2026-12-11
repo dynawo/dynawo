@@ -198,11 +198,13 @@ model PVCurrentSource2Freeze "WECC PV Model on infinite bus"
     tUFilt = 0.01,
     UOverPu = 1.1,
     UUnderPu = 0.9,
-    TablesFile = "/home/guicharderw/Projects/dynawo/dynawo/examples/DynaSwing/WECC/PV/WECCPVCurrentSource2/LHVRT.txt",
-    TablesOnFile = true,
-    TabletUoverUfilt = "hvrt",
-    TabletUunderUfilt = "lvrt",
-    UMonitored0Pu = PV.UControl0Pu) annotation(
+    TablesFile = "NoName",
+    TablesOnFile = false,
+    TabletUoverUfilt = "NoName",
+    TabletUunderUfilt = "NoName",
+    UMonitored0Pu = PV.UControl0Pu,
+    combiTable1D.table = [1.1, 100; 1.1001, 30; 1.15, 30; 1.1501, 2.5; 1.25, 2.5; 1.2501, 0.1; 1.3, 0.1],
+    combiTable1D1.table = [0, 0.3; 0.8499, 1.5; 0.85, 30; 0.8999, 30; 0.9, 100]) annotation(
     Placement(transformation(origin = {4, -50}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   // Initialization
