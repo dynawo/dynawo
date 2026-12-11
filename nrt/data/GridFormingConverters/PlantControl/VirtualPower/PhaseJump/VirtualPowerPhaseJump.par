@@ -1,0 +1,147 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite
+    of simulation tools for power systems.
+-->
+<parametersSet xmlns="http://www.rte-france.com/dynawo">
+<!-- GFM: same parameters as SMIB/DynGFMVSMVirtualPower; plant controller: same as PlantControl/VirtualPower; Y. Laba thesis, Fig. 3.5 with plant controller -->
+<set id="1">
+  <!-- Operating point at the regulated bus (PCC): U = 1 pu, P = 1 pu, Q = 0 (base SNom, generator convention); the converter quantities follow -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_SNom" value="1000"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_UReg0Pu" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_URegPhase0" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_PReg0Pu" value="-10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_QReg0Pu" value="0"/>
+  <!-- Plant controller (gains, limits and setpoints in SNom base, generator convention) -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_LambdaPu" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kdroop" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tQFilt" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tPFilt" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tUFilt" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kpq" value="0.01"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kiq" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kpp" value="0.3"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kip" value="0.3"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_QMaxPu" value="10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_QMinPu" value="-10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_PMaxPu" value="10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_PMinPu" value="-10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_FEMaxPu" value="999"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_FEMinPu" value="-999"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_FDbd1Pu" value="0.005"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_FDbd2Pu" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_DbdPu" value="0.0001"/>
+  <!-- GFM: VSM with virtual power -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_kVSM" value="158.5"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_H" value="5"/>
+  <!-- GFM: current saturation -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_IMaxPu" value="1.2"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_IMinPu" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_EpsUpPu" value="0.01"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_EpsDownPu" value="0.01"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tSat" value="1e-4"/>
+  <!-- GFM: voltage reference control -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Mq" value="0.05"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Omegaf" value="31.41592653589793"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Omegaff" value="60"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kff" value="0.09"/>
+  <!-- GFM: QSEM -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_XVIPu" value="0.30"/>
+  <!-- GFM: current loop -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Omegac" value="1200"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kfd" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Kfq" value="1"/>
+  <!-- GFM: PLL -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_OmegaPLL" value="56.049912163979286"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_OmegaMaxPLLPu" value="10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_OmegaMinPLLPu" value="-10"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_KsiPLL" value="5.604991216397929"/>
+  <!-- GFM: RLC filter, transformer, VSC -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_RFilterPu" value="0.003"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_LFilterPu" value="0.1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_CFilterPu" value="1e-05"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_RTransformerPu" value="0.006"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_LTransformerPu" value="0.06"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tVSC" value="1e-4"/>
+  <!-- Plant line between GFM and plant transformer: negligible, so that the converter sees the same grid as in the SMIB case -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_RPu" value="1e-5"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_XPu" value="1e-4"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_GPu" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_BPu" value="0"/>
+  <!-- Plant transformer: negligible, so that the converter sees the same grid as in the SMIB case -->
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_RTfoPu" value="1e-5"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_XTfoPu" value="1e-4"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_GTfoPu" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_BTfoPu" value="0"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_rTfoPu" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_Omega0Pu" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_OmegaRef0Pu" value="1"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tPLL" value="0.01"/>
+  <par type="DOUBLE" name="VSMVirtualPowerPlantControl_tUFiltGFM" value="0.01"/>
+</set>
+<set id="4">
+  <!-- Infinite bus: voltage consistent with the operating point (E = UReg + ZLine1 * IReg = 0.99626 /_ -0.05021 rad), permanent phase jump of -pi/3 at t = 1 s -->
+  <par type="DOUBLE" name="infiniteBus_U0Pu" value="0.9962554893198833"/>
+  <par type="DOUBLE" name="infiniteBus_UPhase" value="-0.050209022283111214"/>
+  <par type="DOUBLE" name="infiniteBus_UEvtPu" value="0.9962554893198833"/>
+  <par type="DOUBLE" name="infiniteBus_tUEvtStart" value="1000"/>
+  <par type="DOUBLE" name="infiniteBus_tUEvtEnd" value="1000"/>
+  <par type="DOUBLE" name="infiniteBus_omega0Pu" value="1"/>
+  <par type="DOUBLE" name="infiniteBus_omegaEvtPu" value="1"/>
+  <par type="DOUBLE" name="infiniteBus_tOmegaEvtStart" value="1000"/>
+  <par type="DOUBLE" name="infiniteBus_tOmegaEvtEnd" value="1000"/>
+  <par type="DOUBLE" name="infiniteBus_dUPhaseEvt" value="-1.0471975511965976"/>
+  <par type="DOUBLE" name="infiniteBus_tUPhaseEvt" value="1"/>
+</set>
+<set id="5">
+  <!-- OmegaRefSrc -->
+  <par type="DOUBLE" name="setPoint_Value0" value="1"/>
+</set>
+<set id="6">
+  <!-- URefSrc = UReg0Pu + LambdaPu*QRegGen0Pu = 1 + 0.1*0 -->
+  <par type="DOUBLE" name="setPoint_Value0" value="1"/>
+</set>
+<set id="8">
+  <!-- PRefSrc = -PReg0Pu*SnRef/SNom = 1 (base SNom, generator convention) -->
+  <par type="DOUBLE" name="setPoint_Value0" value="1"/>
+</set>
+<set id="10">
+  <!-- Line1 -->
+  <par type="DOUBLE" name="line_RPu" value="0.0005"/>
+  <par type="DOUBLE" name="line_XPu" value="0.005"/>
+  <par type="DOUBLE" name="line_GPu" value="0"/>
+  <par type="DOUBLE" name="line_BPu" value="0"/>
+</set>
+<set id="11">
+  <!-- Measurements-->
+  <par type="DOUBLE" name="measurements_SNom" value="1000"/>
+</set>
+<set id="IDASolver">
+  <par type="INT" name="order" value="2"/>
+  <par type="DOUBLE" name="initStep" value="1e-5"/>
+  <par type="DOUBLE" name="minStep" value="1e-9"/>
+  <par type="DOUBLE" name="minimalAcceptableStep" value="1e-09"/>
+  <par type="INT" name="maximumNumberSlowStepIncrease" value="50"/>
+  <par type="DOUBLE" name="maxStep" value="1e-3"/>
+  <par type="DOUBLE" name="absAccuracy" value="1e-4"/>
+  <par type="DOUBLE" name="relAccuracy" value="1e-4"/>
+  <par type="STRING" name="minimumModeChangeTypeForAlgebraicRestoration" value="ALGEBRAIC_J_UPDATE"/>
+</set>
+
+<set id="SimplifiedSolver">
+  <par type="DOUBLE" name="hMin" value="0.000001"/>
+  <par type="DOUBLE" name="hMax" value="0.0001"/>
+  <par type="DOUBLE" name="kReduceStep" value="0.5"/>
+  <par type="INT" name="maxNewtonTry" value="10"/>
+  <par type="DOUBLE" name="minimalAcceptableStep" value="1e-7"/>
+</set>
+
+</parametersSet>
