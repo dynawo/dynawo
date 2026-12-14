@@ -46,3 +46,6 @@ Backport of OpenModelica PR #17963 (issue #17950): differentiation of crefs with
 avoids a stack overflow in DAEMode.getEqSystemDAEmode when computing the symbolic Jacobian
 Backport of OpenModelica PR #16199 (issues #16192 and #16198, Differentiate.mo only): differentiation of function calls
 with record inputs, the derivatives of all the record arguments but the last one were lost in the symbolic Jacobian
+Boolean calls (e.g. min/max of a Boolean array) are left as they are when differentiated, like relations:
+since MSL 4.1.0, BooleanVectors.allTrue/anyTrue and MathBoolean.And/Or are inlined as min(b)/max(b), whose differentiation
+failed and made OpenModelica drop the whole symbolic Jacobian of the model
