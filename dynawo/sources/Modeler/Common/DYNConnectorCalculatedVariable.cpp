@@ -22,6 +22,7 @@
 
 #include <iostream>
 #include <iomanip>
+#include <algorithm>
 
 #include "PARParametersSet.h"
 
@@ -65,12 +66,15 @@ ConnectorCalculatedVariable::checkParametersCoherence() const {
 }
 
 void
-ConnectorCalculatedVariable::evalF(const double /*t*/, const propertyF_t type) {
+ConnectorCalculatedVariable::evalF(const double t, const propertyF_t type) {
   if (type == DIFFERENTIAL_EQ)
     return;
 
+  // the calculated variable may depend on time: evaluate it at the current time, the model may have no residual
+  // (sizeF = 0) and therefore not have been updated to t
+  model_->setCurrentTime(t);
   // only one equation 0 = calculated var - yLocal
-  fLocal_[0] = model_->evalCalculatedVarI(indexCalculatedVariable_) - yLocal_[0];
+  fLocal_[0] = sign() * model_->evalCalculatedVarI(indexCalculatedVariable_) - yLocal_[0];
 }
 
 void
@@ -83,8 +87,9 @@ ConnectorCalculatedVariable::evalG(const double /*t*/) {
 }
 
 void
-ConnectorCalculatedVariable::evalJt(const double /*t*/, const double /*cj*/, const int rowOffset, SparseMatrix& jt) {
+ConnectorCalculatedVariable::evalJt(const double t, const double /*cj*/, const int rowOffset, SparseMatrix& jt) {
   // only one equation : 0 = calculatedVariable -y
+  model_->setCurrentTime(t);
 
   constexpr double dMOne(-1.);
 
@@ -94,8 +99,24 @@ ConnectorCalculatedVariable::evalJt(const double /*t*/, const double /*cj*/, con
   vector<double> jModel(varExtIndexes_.size());
   model_->evalJCalculatedVarI(indexCalculatedVariable_, jModel);
 
-  for (std::size_t i = 0, iEnd = varExtIndexes_.size(); i < iEnd; ++i) {  // d(f)/dyModel = d(calculatedVariable)/d(yModel)
-    jt.addTerm(model_->yDeb() + varExtIndexes_[i], jModel[i]);
+  // the same variable can appear several times in varExtIndexes_ (e.g. shared by chained calculated variables):
+  // its derivative is the sum of the corresponding terms, and only one term per row can be added to the column
+  vector<int> uniqueIndexes;
+  vector<double> uniqueValues;
+  uniqueIndexes.reserve(varExtIndexes_.size());
+  uniqueValues.reserve(varExtIndexes_.size());
+  for (std::size_t i = 0, iEnd = varExtIndexes_.size(); i < iEnd; ++i) {
+    const auto it = std::find(uniqueIndexes.begin(), uniqueIndexes.end(), varExtIndexes_[i]);
+    if (it == uniqueIndexes.end()) {
+      uniqueIndexes.push_back(varExtIndexes_[i]);
+      uniqueValues.push_back(jModel[i]);
+    } else {
+      uniqueValues[it - uniqueIndexes.begin()] += jModel[i];
+    }
+  }
+
+  for (std::size_t i = 0, iEnd = uniqueIndexes.size(); i < iEnd; ++i) {  // d(f)/dyModel = d(calculatedVariable)/d(yModel)
+    jt.addTerm(model_->yDeb() + uniqueIndexes[i], sign() * uniqueValues[i]);
   }
 }
 
@@ -137,7 +158,7 @@ ConnectorCalculatedVariable::setParams(const boost::shared_ptr<SubModel>& model,
 }
 
 void
-ConnectorCalculatedVariable::evalJCalculatedVarI(unsigned /*iCalculatedVar*/, vector<double>& /*JI*/) const {
+ConnectorCalculatedVariable::evalJCalculatedVarI(unsigned /*iCalculatedVar*/, vector<double>& /*JI*/) {
   throw DYNError(Error::MODELER, FuncNotYetCoded);
 }
 
@@ -147,15 +168,16 @@ ConnectorCalculatedVariable::getIndexesOfVariablesUsedForCalculatedVarI(unsigned
 }
 
 double
-ConnectorCalculatedVariable::evalCalculatedVarI(unsigned /*iCalculatedVar*/) const {
+ConnectorCalculatedVariable::evalCalculatedVarI(unsigned /*iCalculatedVar*/) {
   throw DYNError(Error::MODELER, FuncNotYetCoded);
 }
 
 void
 ConnectorCalculatedVariable::getY0() {
   model_->getY0Sub();
-
-  yLocal_[0] = model_->getCalculatedVar(indexCalculatedVariable_);  // value computed at t=0
+  // value computed by the model's getY0 at t=0 (relations evaluated with initial semantics): a new evaluation here
+  // would use relationsPre, not yet initialized
+  yLocal_[0] = sign() * model_->getCalculatedVar(indexCalculatedVariable_);
   ypLocal_[0] = 0.;
 }
 
@@ -171,7 +193,8 @@ ConnectorCalculatedVariable::evalStaticFType() {
 
 void
 ConnectorCalculatedVariable::defineVariables(vector<boost::shared_ptr<Variable> >& variables) {
-  const typeVar_t type = model_->getVariable(variableName_)->getType();
+  // the connection can be made through an alias whose local type differs from the calculated variable's (FLOW alias of a CONTINUOUS variable)
+  const typeVar_t type = (connectedVariableType_ != UNDEFINED_TYPE) ? connectedVariableType_ : model_->getVariable(variableName_)->getType();
   assert(type == CONTINUOUS || type == FLOW);
   variables.emplace_back(VariableNativeFactory::createState("connector_" + name(), type));
 }

@@ -121,6 +121,8 @@ SolverKINSubModel::evalFInit_KIN(N_Vector yy, N_Vector rr, void* data) {
     realtype* iyy = NV_DATA_S(yy);
     const std::size_t yL = NV_LENGTH_S(yy);
     std::copy_n(iyy, yL, solver->yBuffer_);
+    // y has changed: the cached calculated variables are no longer valid
+    subModel->invalidateCalculatedVarsBuffer();
     subModel->evalF(solver->t0_, UNDEFINED_EQ);
   }
 
@@ -140,6 +142,8 @@ SolverKINSubModel::evalJInit_KIN(N_Vector yy, N_Vector /*rr*/,
   realtype* iyy = NV_DATA_S(yy);
   const std::size_t yL = NV_LENGTH_S(yy);
   std::copy_n(iyy, yL, solver->yBuffer_);
+  // y has changed: the cached calculated variables are no longer valid
+  subModel->invalidateCalculatedVarsBuffer();
 
   // Sparse matrix
   // -------------
@@ -150,7 +154,8 @@ SolverKINSubModel::evalJInit_KIN(N_Vector yy, N_Vector /*rr*/,
   // Arbitrary value for cj
   constexpr double cj = 1.;
   subModel->evalJt(solver->t0_, cj, 0,  smj);
-  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->linearSolver_, false);
+  SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->lastZeroPattern_,
+                                                       solver->linearSolver_, false);
 
   return 0;
 }

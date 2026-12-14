@@ -152,8 +152,8 @@ class SubModelMockSimple : public SubModel {
   void setSharedParametersDefaultValuesInit() override {}
   void rotateBuffers() override {}
   void getIndexesOfVariablesUsedForCalculatedVarI(unsigned, std::vector<int>&) const override {}
-  void evalJCalculatedVarI(unsigned, std::vector<double>&) const override {}
-  double evalCalculatedVarI(unsigned) const override { return 0.; }
+  void evalJCalculatedVarI(unsigned, std::vector<double>&) override {}
+  double evalCalculatedVarI(unsigned) override { return 0.; }
   void setSubModelParameters() override {}
   void initParams() override {}
   void notifyTimeStep() override {}

@@ -191,6 +191,8 @@ TEST(APIJOBTest, testXmlImporter) {
   ASSERT_TRUE(std::find(simulation->getCriteriaFiles().begin(),
       simulation->getCriteriaFiles().end(), "myCriteriaFile2.crt") != simulation->getCriteriaFiles().end());
   ASSERT_EQ(simulation->getCriteriaStep(), 5);
+  ASSERT_EQ(simulation->getJacobianType(), DYN::JACOBIAN_SYMBOLIC);
+  ASSERT_EQ(job2->getSimulationEntry()->getJacobianType(), DYN::JACOBIAN_ADEPT);
 
   // ===== OutputsEntry =====
   ASSERT_NE(job1->getOutputsEntry(), std::shared_ptr<OutputsEntry>());

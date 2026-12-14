@@ -94,7 +94,10 @@
  * @param op_w operator to used
  */
 #define relationhysteresis(res, exp1, exp2, exp1_nominal, exp2_nominal, index, op_w) { \
-  if (data->simulationInfo->discreteCall == 0) { \
+  if (data->simulationInfo->initial) { \
+    res = ((op_w)((exp1), (exp2))); \
+    data->simulationInfo->relations[index] = res; \
+  } else if (data->simulationInfo->discreteCall == 0) { \
     res = data->simulationInfo->relationsPre[index]; \
   } else { \
     res = ((op_w)((exp1), (exp2))); \
@@ -298,6 +301,56 @@ inline modelica_boolean GreaterEq<double>(double a, double b) {
   return DYN::doubleEquals(a, b) || a > b;
 }
 
+#ifdef _ADEPT_
+/**
+ * specialization of less operator for adept::adouble: same tolerance as for double,
+ * so that adept differentiates the branch actually evaluated by the residual
+ * @param a first operand
+ * @param b second operand
+ * @return  @b true if a is less than b, @b false otherwise
+ */
+template<>
+inline modelica_boolean Less<adept::adouble>(adept::adouble a, adept::adouble b) {
+  return Less<double>(a.value(), b.value());
+}
+
+/**
+ * specialization of greater operator for adept::adouble: same tolerance as for double,
+ * so that adept differentiates the branch actually evaluated by the residual
+ * @param a first operand
+ * @param b second operand
+ * @return  @b true if a is greater than b, @b false otherwise
+ */
+template<>
+inline modelica_boolean Greater<adept::adouble>(adept::adouble a, adept::adouble b) {
+  return Greater<double>(a.value(), b.value());
+}
+
+/**
+ * specialization of less-equal operator for adept::adouble: same tolerance as for double,
+ * so that adept differentiates the branch actually evaluated by the residual
+ * @param a first operand
+ * @param b second operand
+ * @return  @b true if a is less or equal to b, @b false otherwise
+ */
+template<>
+inline modelica_boolean LessEq<adept::adouble>(adept::adouble a, adept::adouble b) {
+  return LessEq<double>(a.value(), b.value());
+}
+
+/**
+ * specialization of greater-equal operator for adept::adouble: same tolerance as for double,
+ * so that adept differentiates the branch actually evaluated by the residual
+ * @param a first operand
+ * @param b second operand
+ * @return  @b true if a is greater or equal to b, @b false otherwise
+ */
+template<>
+inline modelica_boolean GreaterEq<adept::adouble>(adept::adouble a, adept::adouble b) {
+  return GreaterEq<double>(a.value(), b.value());
+}
+#endif
+
 
 /**
  * generic less operator
@@ -487,6 +540,17 @@ class DYNDATA : public DATA {
   std::vector<double> constCalcVars;  ///< values of constant calculated variables with complex initialization
 };
 
+/**
+ * @brief Class DYNDATA : class to define data needed for the symbolic jacobian
+ * @class SYMBOLICJACOBIAN
+ */
+class SYMBOLICJACOBIAN {
+ public:
+  modelica_real* seedVars;  ///< seed vector to specify which variable to evaluate
+  modelica_real* tmpVars;  ///< vector to store temporary values used several times
+  modelica_real dae_cj;  ///< Jacobian prime coefficient
+};
+
 namespace DYN {
 
 /**
@@ -591,6 +655,41 @@ const char* stringAppend(const std::string s1, const modelica_string s2);
  * @returns the computed delayed value
  */
 modelica_real computeDelay(ModelManager* manager, int exprNumber, double exprValue, double time, double delayTime, double delayMax);
+
+/**
+ * @brief Retrieve the value of a given calculated variable
+ *
+ * Calls the corresponding function of @p manager
+ *
+ * @param manager the model manager to use
+ * @param indexCalculatedVar index of the calculated variable to retrieve
+ *
+ * @returns the value of the calculated variable
+ */
+double getCalculatedVar(ModelManager* manager, int indexCalculatedVar);
+
+/**
+ * @brief Set the value of a given calculated variable
+ *
+ * Calls the corresponding function of @p manager
+ *
+ * @param manager the model manager to use
+ * @param indexCalculatedVar index of the calculated variable to set
+ * @param value value to store
+ */
+void setCalculatedVar(ModelManager* manager, int indexCalculatedVar, double value);
+
+/**
+ * @brief Retrieve the address of a given calculated variable's cached value
+ *
+ * Calls the corresponding function of @p manager
+ *
+ * @param manager the model manager to use
+ * @param indexCalculatedVar index of the calculated variable
+ *
+ * @returns address of the calculated variable's cached value
+ */
+const double* getCalculatedVarAddress(ModelManager* manager, int indexCalculatedVar);
 
 /**
  * @brief Computes an estimation of the derivative of the delayed value

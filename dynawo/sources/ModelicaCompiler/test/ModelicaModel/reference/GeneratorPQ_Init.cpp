@@ -72,6 +72,8 @@ void ModelGeneratorPQ_Init::setupDataStruc()
   data->simulationInfo->daeModeData->nResidualVars = 2;
   data->simulationInfo->daeModeData->nAuxiliaryVars = 0;
 
+  jacobian = (SYMBOLICJACOBIAN *)calloc(1,sizeof(SYMBOLICJACOBIAN));
+
   data->nbVars =2;
   data->nbF = 2;
   data->nbModes = 3;
@@ -92,6 +94,8 @@ void ModelGeneratorPQ_Init::initializeDataStruc()
   int nb;
   nb = (data->modelData->nVariablesReal > 0) ? data->modelData->nVariablesReal : 0;
   data->simulationInfo->realVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
+  jacobian->seedVars = (modelica_real*) calloc(nb, sizeof(modelica_real));
+  jacobian->tmpVars = (modelica_real*) calloc(nb > 0 ? nb : 0, sizeof(modelica_real));
 
   nb = (data->modelData->nStates > 0) ? data->modelData->nStates  : 0;
   data->simulationInfo->derivativesVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
@@ -219,7 +223,7 @@ void ModelGeneratorPQ_Init::setFomc(double * f, propertyF_t type)
   }
 }
 
-modeChangeType_t ModelGeneratorPQ_Init::evalMode(const double t) const
+modeChangeType_t ModelGeneratorPQ_Init::evalMode(const double t)
 {
   modeChangeType_t modeChangeType = NO_MODE;
  
@@ -333,6 +337,33 @@ void ModelGeneratorPQ_Init::defineParameters(std::vector<ParameterModeler>& para
   parameters.push_back(ParameterModeler("generator_iStart0Pu_re", VAR_TYPE_DOUBLE, SHARED_PARAMETER));
 }
 
+void ModelGeneratorPQ_Init::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
+{
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
+  jacobian->dae_cj = cj;
+
+  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
+  jacobian->seedVars[varIndex] = 1.;
+
+
+  {
+  // ----- GeneratorPQ_INIT_eqFunction_7 -----
+  }
+
+  {
+  // ----- GeneratorPQ_INIT_eqFunction_8 -----
+  }
+
+}
+
+void ModelGeneratorPQ_Init::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(2, std::vector<int>());
+}
+
 #ifdef _ADEPT_
 void ModelGeneratorPQ_Init::evalFAdept(const std::vector<adept::adouble> & x,
                               const std::vector<adept::adouble> & xd,
@@ -414,7 +445,7 @@ void ModelGeneratorPQ_Init::evalCalculatedVars(std::vector<double>& calculatedVa
   calculatedVars[6] /* generator.s0Pu.re*/ = data->simulationInfo->realParameter[0] /* generator.P0Pu*/;
 }
 
-double ModelGeneratorPQ_Init::evalCalculatedVarI(unsigned iCalculatedVar) const
+double ModelGeneratorPQ_Init::evalCalculatedVarI(unsigned iCalculatedVar)
 {
   if (iCalculatedVar == 0)  /* generator.u0Pu.im */
     return data->constCalcVars[0];
@@ -434,7 +465,7 @@ double ModelGeneratorPQ_Init::evalCalculatedVarI(unsigned iCalculatedVar) const
 }
 
 #ifdef _ADEPT_
-adept::adouble ModelGeneratorPQ_Init::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd) const
+adept::adouble ModelGeneratorPQ_Init::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd)
 {
   if (iCalculatedVar == 0)  /* generator.u0Pu.im */
      return data->constCalcVars[0];

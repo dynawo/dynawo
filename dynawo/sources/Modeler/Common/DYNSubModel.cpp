@@ -100,7 +100,8 @@ modeChangeType_(NO_MODE) ,
 initialized_(false),
 currentTime_(0.),
 isInitProcess_(false),
-isUpdatable_(false) {
+isUpdatable_(false),
+jacobianType_(JACOBIAN_ADEPT) {
   variables_.clear();
   parametersDynamic_.clear();
   variablesInit_.clear();
@@ -907,6 +908,11 @@ SubModel::evalCalculatedVariablesSub(const double t) {
 double
 SubModel::getCalculatedVar(const int indexCalculatedVar) const {
   return calculatedVars_[indexCalculatedVar];
+}
+
+void
+SubModel::setCalculatedVar(const int indexCalculatedVar, const double value) {
+  calculatedVars_[indexCalculatedVar] = value;
 }
 
 void

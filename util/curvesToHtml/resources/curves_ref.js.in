@@ -53,7 +53,7 @@ function listenCheckbox(button,yAxis)
     if( checked == true ) { // add serie
       var serie=[];
       var index = 0;
-      var index_ref = 0;
+      var index_ref = -1;
       for( var i=0; i< datasRead.length; i++) {
           if( datasRead[i].label == id)    {
               index = i;
@@ -69,13 +69,18 @@ function listenCheckbox(button,yAxis)
       else {
           serie=datasRead[index].data;
           addData(serie,instanceId,yAxis);
-          serie=datasRead[index_ref].data;
-          addData(serie,'REF_' + instanceId,yAxis);
+          // the curve may not exist in the reference
+          if(index_ref >= 0) {
+              serie=datasRead[index_ref].data;
+              addData(serie,'REF_' + instanceId,yAxis);
+          }
       }
     }
     if( checked == false ) { // remove serie
       removeData(instanceId);
-      removeData('REF_' + instanceId);
+      if(dataId.indexOf('REF_' + instanceId) >= 0) {
+          removeData('REF_' + instanceId);
+      }
     }
 
 }

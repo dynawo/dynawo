@@ -72,9 +72,11 @@ void ModelTestSilentZ_Dyn::setupDataStruc()
   data->simulationInfo->daeModeData->nResidualVars = 1;
   data->simulationInfo->daeModeData->nAuxiliaryVars = 0;
 
+  jacobian = (SYMBOLICJACOBIAN *)calloc(1,sizeof(SYMBOLICJACOBIAN));
+
   data->nbVars =1;
   data->nbF = 1;
-  data->nbModes = 2;
+  data->nbModes = 3;
   data->nbZ = 1;
   data->nbCalculatedVars = 1;
   data->nbDelays = 0;
@@ -92,6 +94,8 @@ void ModelTestSilentZ_Dyn::initializeDataStruc()
   int nb;
   nb = (data->modelData->nVariablesReal > 0) ? data->modelData->nVariablesReal : 0;
   data->simulationInfo->realVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
+  jacobian->seedVars = (modelica_real*) calloc(nb, sizeof(modelica_real));
+  jacobian->tmpVars = (modelica_real*) calloc(nb > 0 ? nb : 0, sizeof(modelica_real));
 
   nb = (data->modelData->nStates > 0) ? data->modelData->nStates  : 0;
   data->simulationInfo->derivativesVarsPre = (modelica_real*)calloc(nb, sizeof(modelica_real));
@@ -205,10 +209,16 @@ void ModelTestSilentZ_Dyn::setFomc(double * f, propertyF_t type)
   }
 }
 
-modeChangeType_t ModelTestSilentZ_Dyn::evalMode(const double t) const
+modeChangeType_t ModelTestSilentZ_Dyn::evalMode(const double t)
 {
   modeChangeType_t modeChangeType = NO_MODE;
  
+
+  // ----- Mode for TestSilentZ.TestSilentZ_eqFunction_10 --------- 
+  // b != pre(b)
+  if (doubleNotEquals(data->localData[0]->discreteVars[0], data->simulationInfo->discreteVarsPre[0])) {
+    return ALGEBRAIC_J_UPDATE_MODE;
+  }
 
   // z2 != pre(z2)
   if (doubleNotEquals(data->localData[0]->integerDoubleVars[0], data->simulationInfo->integerDoubleVarsPre[0])) {
@@ -392,6 +402,33 @@ void ModelTestSilentZ_Dyn::defineParameters(std::vector<ParameterModeler>& param
 {
 }
 
+void ModelTestSilentZ_Dyn::evalJacobianColumn(int varIndex, const double cj, std::vector<double>& dF)
+{
+  (void)varIndex;  // unused when the model has no equation
+  (void)cj;
+  // an equation without symbolic derivative stays NaN
+  std::fill(dF.begin(), dF.end(), std::numeric_limits<double>::quiet_NaN());
+  jacobian->dae_cj = cj;
+
+  std::fill(jacobian->seedVars, jacobian->seedVars + data->nbVars, 0);
+  jacobian->seedVars[varIndex] = 1.;
+
+
+  {
+  // ----- TestSilentZ.TestSilentZ_eqFunction_11 -----
+  {
+  dF[0] = ((-jacobian->dae_cj)) * (jacobian->seedVars[0] /* u.SeedA SEED_VAR */);
+  }
+  }
+
+}
+
+void ModelTestSilentZ_Dyn::getJacobianStructure(std::vector<std::vector<int> >& variablesByEquation) const
+{
+  variablesByEquation.assign(1, std::vector<int>());
+  variablesByEquation[0] = {0};
+}
+
 void ModelTestSilentZ_Dyn::defineElements(std::vector<Element>& elements, std::map<std::string, int >& mapElement)
 {
   elements.push_back(Element("b","b",Element::TERMINAL));
@@ -471,7 +508,7 @@ void ModelTestSilentZ_Dyn::evalCalculatedVars(std::vector<double>& calculatedVar
   }
 }
 
-double ModelTestSilentZ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
+double ModelTestSilentZ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar)
 {
   if (iCalculatedVar == 0)  /* x */
   {
@@ -492,7 +529,7 @@ double ModelTestSilentZ_Dyn::evalCalculatedVarI(unsigned iCalculatedVar) const
 }
 
 #ifdef _ADEPT_
-adept::adouble ModelTestSilentZ_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd) const
+adept::adouble ModelTestSilentZ_Dyn::evalCalculatedVarIAdept(unsigned iCalculatedVar, unsigned indexOffset, const std::vector<adept::adouble> &x, const std::vector<adept::adouble> &xd)
 {
   if (iCalculatedVar == 0)  /* x */
   {
