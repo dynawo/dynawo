@@ -246,6 +246,8 @@ Solver::Impl::resetStats() {
   stats_.nmeAlg_ = 0;
   stats_.nmeAlgJ_ = 0;
   stats_.nmeAlgJJ_ = 0;
+  stats_.nreAlgebraicRestorationCheck_ = 0;
+  stats_.nAlgebraicRestorationSkipped_ = 0;
 }
 
 void
@@ -630,6 +632,10 @@ Solver::Impl::printEnd() const {
   Trace::info() << DYNLog(SolverNbAlgebraicJacEval, stats_.njeAlgebraic_) << Trace::endline;
   Trace::info() << DYNLog(SolverNbAlgebraicPrimResEval, stats_.nreAlgebraicPrim_) << Trace::endline;
   Trace::info() << DYNLog(SolverNbAlgebraicPrimJacEval, stats_.njeAlgebraicPrim_) << Trace::endline;
+  if (stats_.nreAlgebraicRestorationCheck_ > 0) {
+    Trace::info() << DYNLog(SolverNbAlgebraicRestorationCheck, stats_.nreAlgebraicRestorationCheck_) << Trace::endline;
+    Trace::info() << DYNLog(SolverNbAlgebraicRestorationSkipped, stats_.nAlgebraicRestorationSkipped_) << Trace::endline;
+  }
 }
 
 void

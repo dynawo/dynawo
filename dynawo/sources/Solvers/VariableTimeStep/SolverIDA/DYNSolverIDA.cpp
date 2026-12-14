@@ -98,6 +98,7 @@ algebraicRestorationReinitMode_(ALWAYS),
 activateTimeScaledURound_(false),
 timeScaledURoundPrecision_(std::numeric_limits<double>::min()),
 stepToleranceIC_(0.01),
+algebraicRestorationResidualThreshold_(0.),
 alternativeStrategiesOnDivergenceStage_(0),
 activateAlternativeStrategiesOnDivergence_(false),
 minStepSave_(0.),
@@ -155,6 +156,8 @@ SolverIDA::defineSpecificParameters() {
   parameters_.insert(make_pair("activateTimeScaledURound", ParameterSolver("activateTimeScaledURound", VAR_TYPE_BOOL, optional)));
   parameters_.insert(make_pair("timeScaledURoundPrecision", ParameterSolver("timeScaledURoundPrecision", VAR_TYPE_DOUBLE, optional)));
   parameters_.insert(make_pair("stepToleranceIC", ParameterSolver("stepToleranceIC", VAR_TYPE_DOUBLE, optional)));
+  parameters_.insert(make_pair("algebraicRestorationResidualThreshold",
+      ParameterSolver("algebraicRestorationResidualThreshold", VAR_TYPE_DOUBLE, optional)));
 }
 
 void
@@ -194,6 +197,12 @@ SolverIDA::setSolverSpecificParameters() {
   const ParameterSolver& stepToleranceIC = findParameter("stepToleranceIC");
   if (stepToleranceIC.hasValue())
     stepToleranceIC_ = stepToleranceIC.getValue<double>();
+  const ParameterSolver& algebraicRestorationResidualThreshold = findParameter("algebraicRestorationResidualThreshold");
+  if (algebraicRestorationResidualThreshold.hasValue()) {
+    algebraicRestorationResidualThreshold_ = algebraicRestorationResidualThreshold.getValue<double>();
+    if (algebraicRestorationResidualThreshold_ < 0.)
+      Trace::warn() << DYNLog(SolverIDANegativeAlgebraicRestorationResidualThreshold, algebraicRestorationResidualThreshold_) << Trace::endline;
+  }
 }
 
 const std::string&
@@ -980,7 +989,7 @@ SolverIDA::reinit() {
   if (modeChangeType == NO_MODE) return;
 
   const bool evaluateOnlyMode = optimizeReinitAlgebraicResidualsEvaluations_;
-  if (modeChangeType >= minimumModeChangeTypeForAlgebraicRestoration_) {
+  if (modeChangeType >= minimumModeChangeTypeForAlgebraicRestoration_ && isAlgebraicRestorationNeeded()) {
     do {
       model_->rotateBuffers();
       state_.reset();
@@ -1047,6 +1056,36 @@ SolverIDA::reinit() {
     if (flag0 < 0)
       throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDAReinit");
   }
+}
+
+bool
+SolverIDA::isAlgebraicRestorationNeeded() {
+  if (algebraicRestorationResidualThreshold_ <= 0.)
+    return true;  // criterion disabled: restoration decided by the mode change type only
+
+  const int sizeF = model_->sizeF();
+  if (sizeF == 0)
+    return true;
+  residualsAfterModeChange_.resize(sizeF);
+  model_->evalF(tSolve_, &vectorY_[0], &vectorYp_[0], &residualsAfterModeChange_[0]);
+  ++stats_.nreAlgebraicRestorationCheck_;
+
+  // Same kind of stopping test as KINSOL (max norm of the residuals), restricted to algebraic equations:
+  // differential equations residuals are handled by IDA through the derivatives.
+  const std::vector<propertyF_t>& modelFType = model_->getFType();
+  double maxAlgebraicResidual = 0.;
+  for (int i = 0; i < sizeF; ++i) {
+    if (modelFType[i] == ALGEBRAIC_EQ)
+      maxAlgebraicResidual = std::max(maxAlgebraicResidual, std::fabs(residualsAfterModeChange_[i]));
+  }
+
+  if (maxAlgebraicResidual < algebraicRestorationResidualThreshold_) {
+    ++stats_.nAlgebraicRestorationSkipped_;
+    Trace::debug() << DYNLog(SolverIDAAlgebraicRestorationSkipped, tSolve_, maxAlgebraicResidual, algebraicRestorationResidualThreshold_)
+                   << Trace::endline;
+    return false;
+  }
+  return true;
 }
 
 vector<state_g>

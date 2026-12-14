@@ -295,6 +295,18 @@ class SolverIDA : public Solver::Impl {
   void updateAlgebraicRestorationStatistics();
 
   /**
+  * @brief check after a mode change whether the algebraic restoration is really needed
+  *
+  * When algebraicRestorationResidualThreshold_ is strictly positive, the residuals are evaluated at the current point
+  * (continuous values before the event, discrete variables after the event): if the max norm of the algebraic residuals is below
+  * the threshold, the point is considered consistent enough for IDA and the restoration is skipped.
+  * When the threshold is not strictly positive (default), the restoration is always performed.
+  *
+  * @return @b true if the algebraic restoration has to be performed
+  */
+  bool isAlgebraicRestorationNeeded();
+
+  /**
   * @brief set the index of each differential variables
   */
   void setDifferentialVariablesIndices();
@@ -326,6 +338,8 @@ class SolverIDA : public Solver::Impl {
   bool activateTimeScaledURound_;  ///< to activate the time-scaled recomputation of IDA's unit roundoff
   double timeScaledURoundPrecision_;  ///< the reference precision used to derive the time-scaled unit roundoff
   double stepToleranceIC_;  ///< minimum step length of the line search in IDACalcIC (IDA default value if <= 0)
+  double algebraicRestorationResidualThreshold_;  ///< algebraic restoration skipped if max norm of algebraic residuals is below (disabled if <= 0)
+  std::vector<double> residualsAfterModeChange_;  ///< residuals evaluated after a mode change to decide on the algebraic restoration
   int alternativeStrategiesOnDivergenceStage_;  ///< escalation stage of the alternative strategies on divergence
                                                 // (0: none tried, 1: reinit tried, 2: reduced step/precision also tried)
   bool activateAlternativeStrategiesOnDivergence_;  ///< to activate the progressive relaunch strategies (reinit, then reduced step/precision) when IDA diverges

@@ -209,6 +209,8 @@ SolverNbAlgebraicResEval      =             number of algebraic restoration resi
 SolverNbAlgebraicJacEval      =             number of algebraic restoration Jacobian evaluations       = %1%
 SolverNbAlgebraicPrimResEval  =             number of algebraic prim restoration residual evaluations  = %1%
 SolverNbAlgebraicPrimJacEval  =             number of algebraic prim restoration Jacobian evaluations  = %1%
+SolverNbAlgebraicRestorationCheck =         number of residual evaluations to check restoration need   = %1%
+SolverNbAlgebraicRestorationSkipped =       number of algebraic restorations skipped                   = %1%
 SolverNbNonLinIter            =             number of nonlinear iterations                             = %1%
 SolverNbErrorTestFail         =             number of error test failures                              = %1%
 SolverNbNonLinConvFail        =             number of nonlinear convergence failures                   = %1%
@@ -260,6 +262,8 @@ SolverIDAForceReinitErrFail   =             solverIDA fails with IDA_ERR_FAIL we
 SolverIDAForceReinitTimeStepConvFail =      solverIDA fails with IDA_CONV_FAIL we force a reinit with a divided min step
 SolverIDAForceReinitTimeStepErrFail =       solverIDA fails with IDA_ERR_FAIL we force a reinit with a divided min step
 SolverIDATimeScaledURoundPrecisionNotUsed = parameter timeScaledURoundPrecision is defined but activateTimeScaledURound is false, it will not be used
+SolverIDAAlgebraicRestorationSkipped =      t = %1% : algebraic restoration skipped, max algebraic residual %2% < threshold %3%
+SolverIDANegativeAlgebraicRestorationResidualThreshold = parameter algebraicRestorationResidualThreshold is negative (%1%), the residual criterion for algebraic restoration is disabled
 // --> DYNSolverFixedTimeStep
 SolverFixedTimeStepInitOK     =             initialization of %1% : ok
 SolverFixedTimeStepInitGuessOK =            initial guess of the algebraic solver is accurate, following %1% iterations will be skipped until the next mode change

@@ -67,6 +67,8 @@ typedef struct {
   long int nmeAlg_;  ///< number of algebraic mode
   long int nmeAlgJ_;  ///< number of algebraic with J update mode
   long int nmeAlgJJ_;  ///< number of algebraic with J J update mode
+  long int nreAlgebraicRestorationCheck_;  ///< number of residual evaluations to decide whether an algebraic restoration is needed
+  long int nAlgebraicRestorationSkipped_;  ///< number of algebraic restorations skipped because the residuals were small enough
 } stat_t;
 
 class Message;
