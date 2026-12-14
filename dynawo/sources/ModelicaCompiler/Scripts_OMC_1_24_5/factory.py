@@ -1376,7 +1376,7 @@ class Factory:
             if line.strip() == "{" or len(line.strip()) == 0:
                 continue
             if ptrn_tmps_definition.search(line) is not None:
-                tmps_definition.append(line)
+                tmps_definition.append(strip_leading_closing_brace(line))
                 continue
             if ptrn_gout_assignement.search(line) is not None:
                 accumulate.append(line)
@@ -1407,7 +1407,7 @@ class Factory:
                     elif re.search(r'tmp[0-9]+ = [a-zA-Z]*.*?\;', line) is not None:
                         for relation in relations:
                             line = line.replace("data->simulationInfo->storedRelations["+relation+"]","data->simulationInfo->storedRelations["+index_relation+"]")
-                        tmps_assignment.append(line)
+                        tmps_assignment.append(strip_leading_closing_brace(line))
                         for match in re.findall(ptrn_tmps_used, line):
                             if "tmp"+match not in tmps_to_add:
                                 tmps_to_add.append("tmp"+match)
@@ -1437,9 +1437,9 @@ class Factory:
                 index_if = 0
                 for line in eq.get_body():
                     if (re.search(r'modelica_[a-z]+ tmp[0-9]+?;', line)):
-                        tmps_definition.append(str(line).replace("  ", ""))
+                        tmps_definition.append(strip_leading_closing_brace(line).replace("  ", ""))
                     if (re.search(r'tmp[0-9]+ = [a-zA-Z]*.*?\;', line)):
-                        tmps_assignment.append(str(line).replace("  ", ""))
+                        tmps_assignment.append(strip_leading_closing_brace(line).replace("  ", ""))
                     if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line  and not no_event_nodes[index_if]):
                         tmps_relation = find_all_temporary_variable_in_line(line)
                         for tmp in tmps_relation:
@@ -1469,9 +1469,9 @@ class Factory:
                 index_if = 0
                 for line in f.get_body():
                     if (re.search(r'modelica_[a-z]+ tmp[0-9]+?;', line)):
-                        tmps_definition.append(str(line).replace("  ", ""))
+                        tmps_definition.append(strip_leading_closing_brace(line).replace("  ", ""))
                     if (re.search(r'tmp[0-9]+ = [a-zA-Z]*.*?\;', line)):
-                        tmps_assignment.append(str(line).replace("  ", ""))
+                        tmps_assignment.append(strip_leading_closing_brace(line).replace("  ", ""))
                     if (("Greater" in line or "Less" in line) and "relationhysteresis" not in line) and index_if >= len(no_event_nodes):
                         error_exit("Could not determine whether the branch at index " + str(index_if) + " of calculated variable "
                             + var_name + " is a noEvent() node (no_event_nodes has " + str(len(no_event_nodes)) + " entries): " + line.strip())

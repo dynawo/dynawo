@@ -67,7 +67,19 @@ diff --git a/OMCompiler/Compiler/BackEnd/Differentiate.mo b/OMCompiler/Compiler/
 index 4f0b2866c3..ff5dd614cc 100644
 --- a/OMCompiler/Compiler/BackEnd/Differentiate.mo
 +++ b/OMCompiler/Compiler/BackEnd/Differentiate.mo
-@@ -806,12 +806,7 @@ algorithm
+@@ -628,6 +628,9 @@ algorithm
+     case DAE.LBINARY()  then (inExp, inFunctionTree);
+     case DAE.LUNARY()   then (inExp, inFunctionTree);
+     case DAE.RELATION() then (inExp, inFunctionTree);
++    // boolean calls are left as they are too, e.g. min/max of a Boolean array
++    // (MSL >= 4 BooleanVectors.allTrue/anyTrue and MathBoolean.And/Or are inlined as min(b)/max(b))
++    case DAE.CALL(attr=DAE.CALL_ATTR(ty=DAE.T_BOOL())) then (inExp, inFunctionTree);
+
+     case DAE.IFEXP(expCond=e1, expThen=e2, expElse=e3) algorithm
+       (res1, functionTree) := differentiateExp(e2, inDiffwrtCref, inInputData, inDiffType, inFunctionTree, maxIter-1);
+@@ -804,14 +807,9 @@ algorithm
+     case (currStatement as DAE.STMT_ASSIGN(type_=type_, exp1=lhs, exp=rhs, source=source))::restStatements
+       equation
          (derivedLHS, functions) = differentiateExp(lhs, inDiffwrtCref, inInputData, inDiffType, inFunctionTree, maxIter);
          (derivedRHS, functions) = differentiateExp(rhs, inDiffwrtCref, inInputData, inDiffType, functions, maxIter);
          (derivedRHS,_) = ExpressionSimplify.simplify(derivedRHS);
@@ -81,7 +93,7 @@ index 4f0b2866c3..ff5dd614cc 100644
          derivedStatements2 = listAppend(derivedStatements1, inStmtsAccum);
          (derivedStatements2, functions) = differentiateStatements(restStatements, inDiffwrtCref, inInputData, inDiffType, derivedStatements2, functions, maxIter);
        then (derivedStatements2, functions);
-@@ -979,6 +974,34 @@ algorithm
+@@ -979,6 +977,34 @@ algorithm
  end isDiscreteAssignStatment;
  
  
@@ -116,7 +128,7 @@ index 4f0b2866c3..ff5dd614cc 100644
  protected function makeAssignmentfromTuple
  "Help function for differentiateStatements"
    input tuple<DAE.Exp, DAE.Exp> inTpl;
-@@ -1042,7 +1065,7 @@ algorithm
+@@ -1042,7 +1068,7 @@ algorithm
        BackendDAE.VarKind kind;
 
        list<BackendDAE.Var> vars, scalarLst;
@@ -125,7 +137,7 @@ index 4f0b2866c3..ff5dd614cc 100644
        DAE.Exp e, e1, zero, one;
        DAE.Exp res, res1;
        DAE.ComponentRef cr, cr1;
-@@ -1070,10 +1093,24 @@ algorithm
+@@ -1070,10 +1096,24 @@ algorithm
 
      // case for Records
      case ((DAE.CREF(componentRef = cr,ty = tp as DAE.T_COMPLEX(varLst=varLst,complexClassType=ClassInf.RECORD(path)))), _, _, _, _)
@@ -154,7 +166,7 @@ index 4f0b2866c3..ff5dd614cc 100644
        then
          (res, outFunctionTree);
 
-@@ -1205,6 +1242,26 @@ algorithm
+@@ -1205,6 +1245,26 @@ algorithm
        then
          (res, inFunctionTree);
 
@@ -181,7 +193,7 @@ index 4f0b2866c3..ff5dd614cc 100644
      // d(x)/d(x) => generate seed variables
      case ((DAE.CREF(componentRef = cr,ty = tp)), _, BackendDAE.DIFFINPUTDATA(independenentVars=SOME(timevars),matrixName=SOME(matrixName)), BackendDAE.GENERIC_GRADIENT(), _)
        algorithm
-@@ -1324,6 +1381,69 @@ algorithm
+@@ -1324,6 +1384,69 @@ algorithm
    if debug then print("outCref: " + ComponentReference.printComponentRefStr(outCref) +"\n"); end if;
  end createSeedCrefName;
  
@@ -251,7 +263,7 @@ index 4f0b2866c3..ff5dd614cc 100644
  public function isSeedCref
  "Returns true if the last cref part is prefixed with 'Seed', i.e. x.y.z.SeedLSJac0"
    input DAE.ComponentRef cr;
-@@ -2379,6 +2499,7 @@ algorithm
+@@ -2379,6 +2502,7 @@ algorithm
          diffFuncData = BackendDAE.emptyInputData;
           diffFuncData.matrixName = SOME(funcname);
          (dexplZero, functions) = List.map3Fold(expl1, function differentiateExp(maxIter=maxIter), DAE.CREF_IDENT("$",DAE.T_REAL_DEFAULT,{}), diffFuncData, BackendDAE.GENERIC_GRADIENT(false), functions);
@@ -259,7 +271,7 @@ index 4f0b2866c3..ff5dd614cc 100644
          // debug dump
          if Flags.isSet(Flags.DEBUG_DIFFERENTIATION) then
            print("### differentiated argument list:\n");
-@@ -2535,9 +2656,12 @@ function tryZeroDiff
+@@ -2535,9 +2659,12 @@ function tryZeroDiff
    input output DAE.FunctionTree functions;
    input Integer maxIter;
    output Boolean success;
@@ -272,7 +284,7 @@ index 4f0b2866c3..ff5dd614cc 100644
     success := true;
    else
     explist := {};
-@@ -2646,10 +2770,19 @@ for de in inDiffExpl loop
+@@ -2646,10 +2773,19 @@ for de in inDiffExpl loop
 
      case (_, DAE.CALL(path=path, attr=attr))
      guard(Types.isRecord(Expression.typeof(de)))
@@ -296,7 +308,7 @@ index 4f0b2866c3..ff5dd614cc 100644
      then e;
 
      case (DAE.ARRAY(ty = tp,scalar = b,array = expl), _) equation
-@@ -3120,7 +3253,7 @@ algorithm
+@@ -3120,7 +3256,7 @@ algorithm
            e := listGet(expl, i);
            // Differentiate exp.
            (e, functionTree) := differentiateExp(e, diffwrtCref, inputData, diffType, functionTree, defaultMaxIter);
@@ -305,7 +317,7 @@ index 4f0b2866c3..ff5dd614cc 100644
          then
            ();
 
-@@ -3150,6 +3283,88 @@ algorithm
+@@ -3150,6 +3286,88 @@ algorithm
    outblst := arrayList(ba);
  end checkDerFunctionConds;
 

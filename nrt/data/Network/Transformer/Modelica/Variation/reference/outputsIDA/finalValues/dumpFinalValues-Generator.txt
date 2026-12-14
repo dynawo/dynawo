@@ -4,7 +4,7 @@ generator_lambdaQ1Pu                              : y =  -0.5122008926 yp =  -0.
 generator_lambdaQ2Pu                              : y =  -0.5709472574 yp =   0.0000000000
 generator_lambdafPu                               : y =   0.8455882607 yp =   0.0000038500
 generator_omegaPu                                 : y =   1.2000390450 yp =  -0.0000049069
-generator_theta                                   : y =2641.8362279371 yp =  62.8441194263
+generator_theta                                   : y =2641.8362279374 yp =  62.8441194263
 voltageRegulator_integrator_y                     : y =   1.5473578537 yp =   0.0000002538
 generator_MdSatPPu                                : y =   1.8762769605 yp =  -0.0000090480
 generator_MqSatPPu                                : y =   1.8762769605 yp =  -0.0000090480
@@ -25,10 +25,10 @@ generator_miPu                                    : y =   1.8762769605 yp =  -0.
 generator_mqsPu                                   : y =   1.8762769605 yp =  -0.0000090480
 generator_omegaRefPu                              : y =   1.0000000000 yp =   0.0000000000
 generator_sin2Eta                                 : y =   0.3538312574 yp =   0.0000007665
-generator_terminal_V_im                           : y =   0.8363433592 yp = -26.0286717730
-generator_terminal_V_re                           : y =  -0.5482061316 yp = -56.9367514392
-generator_terminal_i_im                           : y =  -0.0677801925 yp =   0.9301500907
-generator_terminal_i_re                           : y =   0.0253730134 yp =   4.4344043947
+generator_terminal_V_im                           : y =   0.8363433590 yp = -26.0286717962
+generator_terminal_V_re                           : y =  -0.5482061319 yp = -56.9367514287
+generator_terminal_i_im                           : y =  -0.0677801925 yp =   0.9301500926
+generator_terminal_i_re                           : y =   0.0253730134 yp =   4.4344043944
 generator_udPu                                    : y =   0.6797229946 yp =   0.0000254005
 generator_uqPu                                    : y =   0.7334690368 yp =   0.0000121220
 governor_PmRefPu                                  : y =   0.9068915577 yp =   0.0000000000
@@ -62,10 +62,10 @@ generator_iStatorPu_re                            : y =   0.0253730134
 generator_sStatorPu_im                            : y =  -0.0159369659
 generator_sStatorPu_re                            : y =  -0.0705971554
 generator_thetaInternal                           : y =   0.7473848216
-generator_uPu_im                                  : y =   0.8363433592
-generator_uPu_re                                  : y =  -0.5482061316
-generator_uStatorPu_im                            : y =   0.8363433592
-generator_uStatorPu_re                            : y =  -0.5482061316
+generator_uPu_im                                  : y =   0.8363433590
+generator_uPu_re                                  : y =  -0.5482061319
+generator_uStatorPu_im                            : y =   0.8363433590
+generator_uStatorPu_re                            : y =  -0.5482061319
 generator_ufPu                                    : y =   0.0006688453
 governor_PmPu                                     : y =   0.7068525127
 governor_feedback_y                               : y =  -0.2000390450
@@ -249,11 +249,9 @@ generator_SwitchOffSignal10                        =  -1.0000000000
 generator_SwitchOffSignal20                        =  -1.0000000000
 generator_SwitchOffSignal30                        =  -1.0000000000
 governor_ActiveFrequencyRegulation                 =   1.0000000000
-governor_limiter_limitsAtInit                      =   1.0000000000
 governor_limiter_strict                            =  -1.0000000000
 voltageRegulator_integrator_use_reset              =  -1.0000000000
 voltageRegulator_integrator_use_set                =  -1.0000000000
-voltageRegulator_limUsRef_limitsAtInit             =   1.0000000000
 voltageRegulator_limUsRef_strict                   =  -1.0000000000
 generator_ExcitationPu                             =              1
 generator_NbSwitchOffSignals                       =              3

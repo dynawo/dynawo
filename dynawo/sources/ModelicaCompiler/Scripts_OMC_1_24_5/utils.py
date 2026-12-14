@@ -1684,6 +1684,15 @@ def format_for_modelica_reinit_evalmode(body):
 
     return text_to_return
 
+##
+# Remove the closing brace that omc may glue in front of a statement
+# (e.g. "}tmp159 = ...;" right after the block checking the argument of sqrt),
+# so that the statement can be copied alone without unbalancing the braces of its new function
+# @param line : a line of C code
+# @return the line without its leading closing brace(s)
+def strip_leading_closing_brace(line):
+    return re.sub(r'^(\s*)(\}\s*)+', r'\1', str(line))
+
 tmp_eq_ptrn = re.compile(r'\s*tmp[0-9]+\s*=.*;')
 # argument of sqrt checked by omc before the call: tmp3 = a*a + b*b; if(!(tmp3 >= 0.0)) {throwStreamPrint(...)}
 asserted_arg_ptrn = re.compile(r'if\s*\(\s*!\s*\(\s*(?P<tmp>tmp[0-9]+)\s*>=\s*0\.0\s*\)\s*\)')
