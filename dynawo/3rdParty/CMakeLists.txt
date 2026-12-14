@@ -658,6 +658,7 @@ if(OMCompiler)
   set(omc_patch_sha256 "")
   if(EXISTS ${OPENMODELICA_INSTALL}/bin/${openmodelica_patch_sha256_file_name})
     file(STRINGS ${OPENMODELICA_INSTALL}/bin/${openmodelica_patch_sha256_file_name} omc_patch_sha256 LIMIT_COUNT 1)
+    string(STRIP "${omc_patch_sha256}" omc_patch_sha256)
   endif()
   if(NOT "${omc_patch_sha256}" STREQUAL "${openmodelica_patch_sha256}")
     message(FATAL_ERROR "${OMCompiler} was not built with the current Dynawo patch of OpenModelica (${openmodelica_common_patch}): "
