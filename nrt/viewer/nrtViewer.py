@@ -99,12 +99,28 @@ MAX_RAW_LINES = 50000
 MAX_IIDM_ROWS = 500
 # maximum number of curves sent at once when several curves are plotted together (exploration without reference)
 MAX_SERIES = 50
+# curves of other cases added to the display: files searched in a directory, path completions
+MAX_SOURCE_FILES = 50
+MAX_SOURCE_DEPTH = 4
+MAX_COMPLETIONS = 40
+# file browser of the "Open a case…" and "Add curves from…" dialogs: entries listed, search below a directory
+MAX_BROWSE_ENTRIES = 2000
+MAX_SEARCH_RESULTS = 200
+MAX_SEARCH_DIRECTORIES = 20000
+MAX_SEARCH_SECONDS = 3.
+SEARCH_SKIPPED_DIRECTORIES = ("__pycache__", "node_modules")
+CURVES_FILE_REGEX = re.compile(r"^curves[^/]*\.(csv|xml|h5|hdf5)$", re.IGNORECASE)
+# display preferences of the viewer pages, kept per user whatever the port or the installation of the viewer
+PREFERENCES_FILE = os.path.join(os.getenv("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"), "dynawo", "nrtViewer.json")
+MAX_PREFERENCES_SIZE = 64 * 1024
 # the full DTW costs n x m operations in pure python: when the cheap bounds do not conclude, it is only computed
 # within these budgets while listing the curves (each remaining curve is computed on demand)
 DTW_BUDGET_PER_CURVE = 4 * 1000 * 1000
 DTW_BUDGET_PER_FILE = 20 * 1000 * 1000
 DIFF_CONTEXT_LINES = 3
 CSRF_HEADER = "X-NRT-Viewer"
+# first port tried (8000 is used by other local applications, e.g. the Dynawo graphical user interface)
+DEFAULT_PORT = 8700
 # --exit-on-close: the pages send a heartbeat, and a last message when they are closed. The server stops when no page is open:
 # - CLOSE_GRACE_DELAY after the last page was closed (a page reload also sends the closing message, then reconnects)
 # - HEARTBEAT_TIMEOUT without heartbeat (closing message lost, browser killed). The heartbeat is sent by a web worker,
@@ -150,6 +166,8 @@ class NrtResults:
         self.iidm_cache_ = {} # (output path, reference path) -> (mtimes, differences)
         self.dtw_cache_ = {} # (output path, reference path, mtimes, curve name, max dtw) -> verdict
         self.runs_ = {} # case id -> Run, simulations run again from the viewer
+        self.sources_ = {} # source id -> curves of another case added to the display ("Add curves from…")
+        self.added_cases_ = [] # cases opened from the page ("Open a case…"), kept when the NRT results are reloaded
 
     ##
     # (Re)load the json file if it changed since last load (e.g. a new NRT run)
@@ -190,9 +208,44 @@ class NrtResults:
 
     def getCase(self, case_id):
         self.load()
-        if case_id not in self.cases_:
-            raise ViewerError(404, "Unknown test case " + str(case_id))
-        return self.cases_[case_id]
+        if case_id in self.cases_:
+            return self.cases_[case_id]
+        for case in self.added_cases_:
+            if case["case"] == case_id:
+                return case
+        raise ViewerError(404, "Unknown test case " + str(case_id))
+
+    ##
+    # Add cases opened from the page ("Open a case…"): a jobs file, or the jobs files of a directory
+    # They are kept until the server stops, also when the NRT results are reloaded
+    # @return {"cases": [ids of the added cases]}
+    def addCases(self, path):
+        if self.read_only_:
+            raise ViewerError(403, "Cases cannot be opened in read-only mode")
+        self.load()
+        path = os.path.realpath(os.path.expanduser((path or "").strip()))
+        if os.path.isfile(path) and path.endswith(".jobs"):
+            jobs_files = [path]
+        elif os.path.isdir(path):
+            jobs_files = [os.path.join(path, name) for name in sorted(os.listdir(path)) if name.endswith(".jobs")]
+        else:
+            raise ViewerError(404, "Not a jobs file nor a directory: " + path)
+        if not jobs_files:
+            raise ViewerError(404, "No jobs file in " + path)
+        added = []
+        for jobs_file in jobs_files:
+            known = [case for case in list(self.cases_.values()) + self.added_cases_ if os.path.realpath(case.get("jobs_file", "")) == jobs_file]
+            if known:
+                added.append(known[0]["case"]) # already in the list: it is displayed
+                continue
+            with self.lock_:
+                case_id = "opened_" + str(len(self.added_cases_))
+            case = jobsCase(case_id, jobs_file)
+            case["opened"] = True
+            with self.lock_:
+                self.added_cases_.append(case)
+            added.append(case_id)
+        return {"cases": added}
 
     @staticmethod
     def jobsDir(case):
@@ -207,7 +260,7 @@ class NrtResults:
         summary["compare_default"] = self.compare_default_
         summary["run_unavailable"] = self.runUnavailable()
         cases = []
-        for case in self.data_.get("cases", []):
+        for case in self.data_.get("cases", []) + self.added_cases_:
             case = dict(case)
             case["reference_updated"] = list(self.accepted_.get(self.jobsDir(case), []))
             # outputs run again from the viewer: the comparison statuses are not up to date anymore
@@ -689,6 +742,169 @@ class NrtResults:
         return {"t": out["time"], "series": [{"name": name, "v": out["values"][name]} for name in names if name in out["values"]]}
 
     ##
+    # Add curves of another case to the display ("Add curves from…"): a jobs file, a case directory or a curves file
+    # Only the curves files found here can be read afterwards (see sourceFile)
+    # @return {"id", "label", "path", "files": [{"path", "label"}]}
+    def addSource(self, path):
+        if self.read_only_:
+            raise ViewerError(403, "Curves of other cases cannot be added in read-only mode")
+        path = os.path.realpath(os.path.expanduser((path or "").strip()))
+        if not os.path.exists(path):
+            raise ViewerError(404, "Not found: " + path)
+        files = findCurvesFiles(path)
+        if not files:
+            raise ViewerError(404, "No curves file found in " + path + " (curves*.csv, .xml, .h5 or .hdf5, or the curves of a jobs file)")
+        base = caseDirectory(path)
+        source = {"id": "src" + str(len(self.sources_) + 1) + "_" + str(int(time.time() * 1000) % 100000),
+                  "label": os.path.basename(base) or base, "path": path,
+                  "files": [{"path": f, "label": os.path.relpath(f, base) if f.startswith(base + os.sep) else f} for f in files]}
+        with self.lock_:
+            self.sources_[source["id"]] = source
+        return source
+
+    ##
+    # @return the absolute path of a curves file of an added source (only these files can be read)
+    def sourceFile(self, source_id, path):
+        source = self.sources_.get(source_id)
+        if source is None:
+            raise ViewerError(404, "Unknown curves source " + str(source_id))
+        for source_file in source["files"]:
+            if source_file["path"] == path:
+                if not os.path.isfile(path):
+                    raise ViewerError(404, "File not found: " + path)
+                return path
+        raise ViewerError(403, "This file was not added as curves source: " + str(path))
+
+    def sourceNames(self, source_id, path):
+        curves = self.readCurves(self.sourceFile(source_id, path))
+        return {"names": curves["order"], "points": len(curves["time"])}
+
+    ##
+    # Curves of an added source (missing names are left out)
+    # @return {"t": times, "series": [{"name", "v"}]}
+    def sourceSeries(self, source_id, path, names):
+        if len(names) > MAX_SERIES:
+            raise ViewerError(400, "At most " + str(MAX_SERIES) + " curves can be plotted together")
+        curves = self.readCurves(self.sourceFile(source_id, path))
+        return {"t": curves["time"], "series": [{"name": name, "v": curves["values"][name]} for name in names if name in curves["values"]]}
+
+    ##
+    # Display preferences of the pages (a json object), stored in PREFERENCES_FILE
+    def readPreferences(self):
+        try:
+            with open(PREFERENCES_FILE, encoding="utf-8") as preferences_file:
+                preferences = json.load(preferences_file)
+            return preferences if isinstance(preferences, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def writePreferences(self, preferences):
+        if self.read_only_:
+            raise ViewerError(403, "Preferences are not saved in read-only mode")
+        if not isinstance(preferences, dict):
+            raise ViewerError(400, "Preferences must be a json object")
+        content = json.dumps(preferences, indent=1, sort_keys=True)
+        if len(content) > MAX_PREFERENCES_SIZE:
+            raise ViewerError(413, "Preferences too large")
+        with self.lock_:
+            directory = os.path.dirname(PREFERENCES_FILE)
+            if not os.path.isdir(directory):
+                os.makedirs(directory)
+            tmp_file = PREFERENCES_FILE + ".tmp"
+            with open(tmp_file, "w", encoding="utf-8") as preferences_file:
+                preferences_file.write(content)
+            os.replace(tmp_file, PREFERENCES_FILE)
+        return {"saved": True}
+
+    ##
+    # Completion of a path typed in "Add curves from…": directories, jobs files and curves files
+    def completePath(self, prefix):
+        if self.read_only_:
+            raise ViewerError(403, "Unavailable in read-only mode")
+        prefix = os.path.expanduser(prefix or "")
+        directory = os.path.dirname(prefix) if prefix else os.getcwd()
+        start = os.path.basename(prefix)
+        if not os.path.isdir(directory):
+            return {"entries": []}
+        entries = []
+        try:
+            names = sorted(os.listdir(directory))
+        except OSError:
+            return {"entries": []}
+        for name in names:
+            if not name.startswith(start) or (name.startswith(".") and not start.startswith(".")):
+                continue
+            full_path = os.path.join(directory, name)
+            if os.path.isdir(full_path):
+                entries.append(full_path + os.sep)
+            elif name.endswith(".jobs") or isCurvesFileName(name):
+                entries.append(full_path)
+            if len(entries) >= MAX_COMPLETIONS:
+                break
+        # directories first
+        entries.sort(key=lambda entry: (not entry.endswith(os.sep), entry))
+        return {"entries": entries}
+
+    ##
+    # Content of a directory for the file browser of the path dialogs: sub-directories, jobs files and, for curves, curves files
+    # @param directory : directory to list (current directory of the server if empty)
+    # @param curves : whether curves files are listed too
+    def browseDirectory(self, directory, curves):
+        if self.read_only_:
+            raise ViewerError(403, "Unavailable in read-only mode")
+        directory = os.path.abspath(os.path.expanduser(directory or os.getcwd()))
+        if os.path.isfile(directory):
+            directory = os.path.dirname(directory)
+        if not os.path.isdir(directory):
+            raise ViewerError(404, "No such directory: " + directory)
+        try:
+            names = sorted(os.listdir(directory), key=lambda name: name.lower())
+        except OSError as exc:
+            raise ViewerError(403, "Cannot list " + directory + ": " + exc.strerror)
+        entries = []
+        for name in names:
+            if name.startswith(".") or name in SEARCH_SKIPPED_DIRECTORIES:
+                continue
+            kind = browseEntryKind(os.path.join(directory, name), name, curves)
+            if kind:
+                entries.append({"name": name, "path": os.path.join(directory, name), "kind": kind})
+        entries.sort(key=lambda entry: (entry["kind"] != "dir", entry["name"].lower()))
+        parent = os.path.dirname(directory)
+        return {"directory": directory, "parent": parent if parent != directory else None,
+                "entries": entries[:MAX_BROWSE_ENTRIES], "truncated": len(entries) > MAX_BROWSE_ENTRIES}
+
+    ##
+    # Search of jobs files (and curves files) below a directory whose path contains every word of the query
+    # Bounded in number of results, of directories visited and in time: "truncated" tells the search did not end
+    def searchFiles(self, directory, query, curves):
+        if self.read_only_:
+            raise ViewerError(403, "Unavailable in read-only mode")
+        directory = os.path.abspath(os.path.expanduser(directory or os.getcwd()))
+        if not os.path.isdir(directory):
+            raise ViewerError(404, "No such directory: " + directory)
+        words = (query or "").lower().split()
+        if not words:
+            return {"directory": directory, "entries": [], "truncated": False}
+        entries = []
+        visited = 0
+        deadline = time.time() + MAX_SEARCH_SECONDS
+        truncated = False
+        for root, directories, files in os.walk(directory):
+            directories[:] = sorted(name for name in directories if not name.startswith(".") and name not in SEARCH_SKIPPED_DIRECTORIES)
+            visited += 1
+            relative_root = os.path.relpath(root, directory)
+            for name in sorted(files):
+                if not (name.endswith(".jobs") or (curves and isCurvesFileName(name))):
+                    continue
+                relative_path = os.path.normpath(os.path.join(relative_root, name))
+                if all(word in relative_path.lower() for word in words):
+                    entries.append({"name": relative_path, "path": os.path.join(root, name), "kind": "jobs" if name.endswith(".jobs") else "curves"})
+            if len(entries) >= MAX_SEARCH_RESULTS or visited >= MAX_SEARCH_DIRECTORIES or time.time() > deadline:
+                truncated = True
+                break
+        return {"directory": directory, "entries": entries[:MAX_SEARCH_RESULTS], "truncated": truncated}
+
+    ##
     # Copy outputs onto the reference for the given files of a case
     # @param relative_paths : files to update; if empty, every file failing the comparison (KO or within tolerance)
     def acceptReference(self, case, relative_paths):
@@ -838,41 +1054,120 @@ class JobsResults(NrtResults):
                 return
             cases = []
             for index, jobs_file in enumerate(self.jobs_files_):
-                cases.append(self.jobsCase("case_" + str(index), jobs_file))
+                cases.append(jobsCase("case_" + str(index), jobs_file))
             self.data_ = {"version": SUPPORTED_JSON_VERSION, "mode": "jobs", "results_file": ", ".join(self.jobs_files_),
                           "cases": cases}
             self.cases_ = dict((case["case"], case) for case in cases)
 
-    def jobsCase(self, case_id, jobs_file):
-        jobs_dir = os.path.dirname(jobs_file)
-        jobs = parseJobsFile(jobs_file)
-        case = {"case": case_id, "name": os.path.basename(jobs_dir) + "/" + os.path.basename(jobs_file), "description": "",
-                "directory": jobs_dir, "family": os.path.basename(os.path.dirname(jobs_dir)), "jobs_dir": jobs_dir,
-                "jobs_file": jobs_file, "command": "", "time": None, "return_code": None, "simulation_status": None,
-                "diff_status": "NoReference", "diff_label": "no reference data", "satisfactory": True,
-                "diff_messages": [], "console_errors": "", "compared_files": [], "jobs": jobs}
-        if not os.path.isdir(os.path.join(jobs_dir, REFERENCE_DIRECTORY_NAME)):
-            return case
-        print("Comparing the outputs of " + jobs_file + " with the references...")
-        try:
-            nrt_diff = nrtDiffModule("nrtDiff", "DirectoryDiffReferenceDataJobDetailed")
-            # nrtDiff reads the build type from the environment (set by envDynawo.sh)
-            os.environ.setdefault("DYNAWO_BUILD_TYPE", "Release")
-            (status, messages, compared_files) = nrt_diff.DirectoryDiffReferenceDataJobDetailed(jobs_file)
-        except Exception as exc:
-            case["diff_status"] = "Unable"
-            case["diff_label"] = "unable to check"
-            case["diff_messages"] = [exc.message if isinstance(exc, ViewerError) else str(exc)]
-            return case
-        case["diff_status"] = nrt_diff.statusCategory(status, True)
-        case["diff_label"] = nrt_diff.toString(status, True)
-        case["satisfactory"] = status not in nrt_diff.diff_error_statuses(True)
-        case["diff_messages"] = [HTML_TAG_REGEX.sub("", message) for message in messages]
-        for compared_file in compared_files:
-            compared_file["message"] = HTML_TAG_REGEX.sub("", compared_file.get("message", ""))
-        case["compared_files"] = compared_files
-        return case
 
+##
+# Case built from a jobs file run outside of the NRT (same fields as the cases of results.json),
+# compared with the reference directory next to the jobs file when there is one
+def jobsCase(case_id, jobs_file):
+    jobs_dir = os.path.dirname(jobs_file)
+    jobs = parseJobsFile(jobs_file)
+    case = {"case": case_id, "name": os.path.basename(jobs_dir) + "/" + os.path.basename(jobs_file), "description": "",
+            "directory": jobs_dir, "family": os.path.basename(os.path.dirname(jobs_dir)), "jobs_dir": jobs_dir,
+            "jobs_file": jobs_file, "command": "", "time": None, "return_code": None, "simulation_status": None,
+            "diff_status": "NoReference", "diff_label": "no reference data", "satisfactory": True,
+            "diff_messages": [], "console_errors": "", "compared_files": [], "jobs": jobs}
+    if not os.path.isdir(os.path.join(jobs_dir, REFERENCE_DIRECTORY_NAME)):
+        return case
+    print("Comparing the outputs of " + jobs_file + " with the references...")
+    try:
+        nrt_diff = nrtDiffModule("nrtDiff", "DirectoryDiffReferenceDataJobDetailed")
+        # nrtDiff reads the build type from the environment (set by envDynawo.sh)
+        os.environ.setdefault("DYNAWO_BUILD_TYPE", "Release")
+        (status, messages, compared_files) = nrt_diff.DirectoryDiffReferenceDataJobDetailed(jobs_file)
+    except Exception as exc:
+        case["diff_status"] = "Unable"
+        case["diff_label"] = "unable to check"
+        case["diff_messages"] = [exc.message if isinstance(exc, ViewerError) else str(exc)]
+        return case
+    case["diff_status"] = nrt_diff.statusCategory(status, True)
+    case["diff_label"] = nrt_diff.toString(status, True)
+    case["satisfactory"] = status not in nrt_diff.diff_error_statuses(True)
+    case["diff_messages"] = [HTML_TAG_REGEX.sub("", message) for message in messages]
+    for compared_file in compared_files:
+        compared_file["message"] = HTML_TAG_REGEX.sub("", compared_file.get("message", ""))
+    case["compared_files"] = compared_files
+    return case
+
+
+def isCurvesFileName(name):
+    return CURVES_FILE_REGEX.match(name) is not None
+
+##
+# Kind of an entry of the file browser: "dir", "jobs", "curves" (only when curves files are wanted) or None (not listed)
+def browseEntryKind(path, name, curves):
+    if os.path.isdir(path):
+        return "dir"
+    if name.endswith(".jobs"):
+        return "jobs"
+    if curves and isCurvesFileName(name):
+        return "curves"
+    return None
+
+##
+# Curves files given by a path: the file itself, the curves of a jobs file, or those of the jobs files of a directory
+# (or, without jobs file, the curves files found in the directory, generated directories excluded)
+def findCurvesFiles(path):
+    if os.path.isfile(path):
+        if isCurvesFileName(os.path.basename(path)):
+            return [path]
+        if path.endswith(".jobs"):
+            return jobsCurvesFiles(path)
+        return []
+    files = []
+    for name in sorted(os.listdir(path)):
+        if name.endswith(".jobs") and os.path.isfile(os.path.join(path, name)):
+            files.extend(f for f in jobsCurvesFiles(os.path.join(path, name)) if f not in files)
+    if files:
+        return files[:MAX_SOURCE_FILES]
+    for root, directories, file_names in os.walk(path):
+        depth = os.path.relpath(root, path).count(os.sep) + (0 if root == path else 1)
+        directories[:] = sorted(d for d in directories if d not in SKIPPED_DIRECTORIES and depth < MAX_SOURCE_DEPTH)
+        for file_name in sorted(file_names):
+            if isCurvesFileName(file_name):
+                files.append(os.path.join(root, file_name))
+                if len(files) >= MAX_SOURCE_FILES:
+                    return files
+    return files
+
+##
+# Existing curves files of the jobs of a jobs file: curves/curves.* in each output directory, then in its reference
+def jobsCurvesFiles(jobs_file):
+    files = []
+    try:
+        jobs = parseJobsFile(jobs_file)
+    except ViewerError:
+        return files
+    jobs_dir = os.path.dirname(jobs_file)
+    output_dirs = [job["output_dir"] or jobs_dir for job in jobs]
+    reference_dirs = [os.path.join(jobs_dir, REFERENCE_DIRECTORY_NAME, os.path.relpath(output_dir, jobs_dir)) for output_dir in output_dirs]
+    for directory in output_dirs + reference_dirs:
+        curves_dir = os.path.join(directory, "curves")
+        if not os.path.isdir(curves_dir):
+            continue
+        for name in sorted(os.listdir(curves_dir)):
+            path = os.path.realpath(os.path.join(curves_dir, name))
+            if isCurvesFileName(name) and os.path.isfile(path) and path not in files:
+                files.append(path)
+    return files
+
+##
+# Directory naming a source of curves: the closest directory holding a jobs file, else the directory of the path
+def caseDirectory(path):
+    directory = path if os.path.isdir(path) else os.path.dirname(path)
+    candidate = directory
+    for _ in range(MAX_SOURCE_DEPTH):
+        if any(name.endswith(".jobs") for name in os.listdir(candidate)):
+            return candidate
+        parent = os.path.dirname(candidate)
+        if parent == candidate:
+            break
+        candidate = parent
+    return directory
 
 ##
 # Read the jobs of a jobs file without modifying anything (nrtUtils.TestCase.parseJobsFile removes the previous outputs)
@@ -1202,6 +1497,16 @@ class ViewerHandler(BaseHTTPRequestHandler):
             elif url.path == "/api/run":
                 case = self.results.getCase(query.get("case"))
                 self.sendJson(sanitize(self.results.runStatus(case, toInt(query.get("since"), 0))))
+            elif url.path == "/api/source/names":
+                self.sendJson(self.results.sourceNames(query.get("source"), query.get("file")))
+            elif url.path == "/api/complete":
+                self.sendJson(self.results.completePath(query.get("prefix")))
+            elif url.path == "/api/browse":
+                self.sendJson(self.results.browseDirectory(query.get("dir"), query.get("curves") == "1"))
+            elif url.path == "/api/search":
+                self.sendJson(self.results.searchFiles(query.get("dir"), query.get("query"), query.get("curves") == "1"))
+            elif url.path == "/api/preferences":
+                self.sendJson(self.results.readPreferences())
             elif url.path == "/api/curve":
                 case = self.results.getCase(query.get("case"))
                 self.sendJson(sanitize(self.results.curve(case, query.get("path"), query.get("name"))))
@@ -1241,6 +1546,14 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 if self.open_pages is not None:
                     self.open_pages.heartbeat(body.get("page"))
                 self.sendJson({"exit_on_close": self.open_pages is not None})
+            elif url.path == "/api/source":
+                self.sendJson(self.results.addSource(body.get("path")))
+            elif url.path == "/api/case":
+                self.sendJson(self.results.addCases(body.get("path")))
+            elif url.path == "/api/preferences":
+                self.sendJson(self.results.writePreferences(body))
+            elif url.path == "/api/source/series":
+                self.sendJson(sanitize(self.results.sourceSeries(body.get("source"), body.get("file"), body.get("names") or [])))
             elif url.path == "/api/series":
                 # POST as the list of curve names may be too long for a URL (nothing is modified)
                 case = self.results.getCase(body.get("case"))
@@ -1290,7 +1603,8 @@ def main():
                         "(compared with the reference directory next to each jobs file, if any)")
     parser.add_argument("--no-reference", action="store_true", help="start without comparing with the references "
                         "(only the outputs are displayed, several curves can be plotted together; can be switched in the page)")
-    parser.add_argument("--port", type=int, default=8000, help="first port to try (default: 8000)")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="first port to try, the next ones being tried when it is used "
+                        "(default: " + str(DEFAULT_PORT) + ")")
     parser.add_argument("--host", default="127.0.0.1", help="interface to listen on (default: 127.0.0.1, local access only)")
     parser.add_argument("--read-only", action="store_true", help="disable reference update")
     parser.add_argument("--browser", help="browser command used to open the viewer (default: no browser opened)")
@@ -1341,7 +1655,9 @@ def main():
         print("No free port found between " + str(options.port) + " and " + str(options.port + 19))
         sys.exit(1)
 
-    url = "http://" + ("localhost" if options.host in ("127.0.0.1", "::1") else options.host) + ":" + str(server.server_address[1]) + "/"
+    # the address the server listens on, not "localhost": it may be resolved to another address (e.g. ::1),
+    # where another local application could answer on the same port
+    url = "http://" + ("[" + options.host + "]" if ":" in options.host else options.host) + ":" + str(server.server_address[1]) + "/"
     print("NRT viewer: " + url + "  (results: " + results_path + ")" + ("  [read-only]" if read_only else ""))
     if options.exit_on_close:
         print("The server stops once the viewer page is closed (or press Ctrl+C)")
