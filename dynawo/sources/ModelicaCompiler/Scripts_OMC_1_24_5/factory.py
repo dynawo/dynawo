@@ -1370,7 +1370,14 @@ class Factory:
                         if var_bool.name == var:
                             boolean = True
                     evaluated_var = eq.get_evaluated_var()
-                    if (eq.get_type() == DIFFERENTIAL or eq.get_type() == MIXED):
+                    if eq.get_type() == MIXED:
+                        # the equation switches between a differential and an algebraic form: the type of its variable changes,
+                        # which requires an algebraic restoration (same as for relations, see build_relations)
+                        if (var not in self.modes.modes_discretes):
+                            self.modes.modes_discretes[var] = ModeDiscrete(ALGEBRAIC, boolean)
+                        else:
+                            self.modes.modes_discretes[var].set_type(ALGEBRAIC)
+                    elif eq.get_type() == DIFFERENTIAL:
                         if (var not in self.modes.modes_discretes):
                             self.modes.modes_discretes[var] = ModeDiscrete(eq.get_type(), boolean)
                     elif (evaluated_var not in self.list_name_discrete_vars and evaluated_var not in self.list_name_integer_vars):

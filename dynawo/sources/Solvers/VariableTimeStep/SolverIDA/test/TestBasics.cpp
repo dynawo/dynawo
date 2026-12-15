@@ -46,14 +46,15 @@ INIT_XML_DYNAWO;
 
 namespace DYN {
 
-static SolverFactory::SolverPtr initSolver(bool enableSilentZ = true, bool activateAlternativeStrategiesOnDivergence = false) {
+static SolverFactory::SolverPtr initSolver(bool enableSilentZ = true, bool activateAlternativeStrategiesOnDivergence = false,
+                                           const double minStep = 1.) {
   // Solver
   SolverFactory::SolverPtr solver = SolverFactory::createSolverFromLib("../dynawo_SolverIDA" + std::string(sharedLibraryExtension()));
 
   std::shared_ptr<parameters::ParametersSet> params = parameters::ParametersSetFactory::newParametersSet("MySolverParam");
   params->addParameter(parameters::ParameterFactory::newParameter("order", 2));
   params->addParameter(parameters::ParameterFactory::newParameter("initStep", 1.));
-  params->addParameter(parameters::ParameterFactory::newParameter("minStep", 1.));
+  params->addParameter(parameters::ParameterFactory::newParameter("minStep", minStep));
   params->addParameter(parameters::ParameterFactory::newParameter("maxStep", 10.));
   params->addParameter(parameters::ParameterFactory::newParameter("absAccuracy", 1e-4));
   params->addParameter(parameters::ParameterFactory::newParameter("relAccuracy", 1e-4));
@@ -495,6 +496,69 @@ TEST(SimulationTest, testSolverIDAAlgebraicMode) {
       ASSERT_DOUBLE_EQUALS_DYNAWO(z[i], z0[i]);
     }
   }
+}
+
+TEST(SimulationTest, testSolverIDAVariableTypeChange) {
+  // DYNVariableType: w is differential, then algebraic once frozen at t = 1
+  const double tStart = 0.;
+  const double tStop = 5.;
+  SolverFactory::SolverPtr solver = initSolver(true, false, 1e-3);
+  std::shared_ptr<Model> model = initModelFromDyd("jobs/solverTestVariableType.dyd");
+  // as in Simulation::init, the dynamic types are evaluated before the solver initialization
+  model->evalDynamicYType();
+  model->evalDynamicFType();
+  solver->init(model, tStart, tStop);
+
+  solver->calculateIC(tStop);
+  const std::vector<propertyContinuousVar_t> yTypeBefore = model->getYType();
+
+  // the time steps depend on the variables taken into account in IDA error test
+  std::vector<double> tSteps;
+
+  // Freezing at t = 1 - mode change
+  double tCurrent = tStart;
+  do {
+    solver->solve(tStop, tCurrent);
+    tSteps.push_back(tCurrent);
+  } while (!solver->getState().getFlags(ModeChange) && tCurrent < tStop);
+  ASSERT_EQ(solver->getState().getFlags(ModeChange), true);
+  ASSERT_NE(model->getModeChangeType(), NO_MODE);
+
+  // Algebraic equations restoration: the variable types are updated and given to IDA
+  solver->reinit();
+  ASSERT_EQ(model->getModeChangeType(), NO_MODE);
+  const std::vector<propertyContinuousVar_t>& yTypeAfter = model->getYType();
+  ASSERT_EQ(yTypeBefore.size(), yTypeAfter.size());
+  std::vector<int> differentialToAlgebraic;
+  for (size_t i = 0; i < yTypeAfter.size(); ++i) {
+    if (yTypeBefore[i] == yTypeAfter[i])
+      continue;
+    ASSERT_EQ(yTypeBefore[i], DIFFERENTIAL);
+    ASSERT_EQ(yTypeAfter[i], ALGEBRAIC);
+    differentialToAlgebraic.push_back(static_cast<int>(i));
+  }
+  // only w becomes algebraic
+  ASSERT_EQ(differentialToAlgebraic.size(), 1u);
+  const std::string wName = model->getVariableName(differentialToAlgebraic[0]);
+  ASSERT_GE(wName.size(), 2u);
+  ASSERT_EQ(wName.substr(wName.size() - 2), "_w");
+
+  // Simulation until the end with the new variable types
+  while (tCurrent < tStop) {
+    ASSERT_NO_THROW(solver->solve(tStop, tCurrent));
+    tSteps.push_back(tCurrent);
+    if (solver->getState().getFlags(ModeChange))
+      solver->reinit();
+  }
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tCurrent, tStop);
+
+  // if IDA still considered w as differential, the error test would fail repeatedly just after the freezing
+  const std::vector<double>& y = solver->getCurrentY();
+  ASSERT_DOUBLE_EQUALS_DYNAWO(y[0], 0.24319750469207179755);  // w = 1 + sin(tStop - 1)
+  ASSERT_DOUBLE_EQUALS_DYNAWO(y[1], 0.94719222409043590805);  // y
+  ASSERT_EQ(tSteps.size(), 85u);
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tSteps[29], 1.0000002000000478564);  // freezing
+  ASSERT_DOUBLE_EQUALS_DYNAWO(tSteps[83], 4.9618095699030133616);
 }
 
 TEST(SimulationTest, testSolverIDASilentZ) {

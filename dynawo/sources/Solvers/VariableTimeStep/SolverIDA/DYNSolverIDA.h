@@ -296,7 +296,7 @@ class SolverIDA : public Solver::Impl {
   void updateAlgebraicRestorationStatistics();
 
   /**
-  * @brief set the index of each differential variables
+  * @brief set the index of each differential variables and give it to IDA
   */
   void setDifferentialVariablesIndices();
 

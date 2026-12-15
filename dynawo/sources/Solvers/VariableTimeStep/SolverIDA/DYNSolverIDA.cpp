@@ -286,10 +286,6 @@ SolverIDA::init(const std::shared_ptr<Model>& model, const double t0, const doub
 
   setDifferentialVariablesIndices();
 
-  flag = IDASetId(IDAMem_, sundialsVectorYType_);
-  if (flag < 0)
-    throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDASetId");
-
   // algebraic variables are ignored in the error computation (prefered for an order>=2 algorithm)
   flag = IDASetSuppressAlg(IDAMem_, SUNTRUE);
   if (flag < 0)
@@ -1145,6 +1141,11 @@ SolverIDA::setDifferentialVariablesIndices() {
     if (modelYType[ieq] != DYN::DIFFERENTIAL)  // Algebraic or external variable
       idx[ieq] = RCONST(0.);
   }
+
+  // IDA keeps its own copy of the id vector: it must be given the updated variable types
+  const int flag = IDASetId(IDAMem_, sundialsVectorYType_);
+  if (flag < 0)
+    throw DYNError(Error::SUNDIALS_ERROR, SolverFuncErrorIDA, "IDASetId");
 }
 
 }  // end namespace DYN

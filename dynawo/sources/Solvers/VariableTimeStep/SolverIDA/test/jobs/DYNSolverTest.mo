@@ -133,3 +133,20 @@ model DYNDerivative
 equation
   der(y) = x;
 end DYNDerivative;
+
+// Variable whose type changes during the simulation: w is differential, then algebraic once frozen
+model DYNVariableType
+  Real w(start = 0);
+  Real y(start = 0);
+  Boolean frozen(start = false);
+equation
+  when time > 1 then
+    frozen = true;
+  end when;
+  if frozen then
+    w = 1 + sin(time - 1);
+  else
+    der(w) = 1;
+  end if;
+  der(y) = w - y;
+end DYNVariableType;
