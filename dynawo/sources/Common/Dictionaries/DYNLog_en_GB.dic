@@ -170,6 +170,7 @@ CreateDynamicConnectFailed    =             impossible to create a connect betwe
 NotInstancedModel             =             one of the two models has not been instanced.
 // --> DYNModelMulti
 ModeChange                    =             %1% for model %2% at t = %3%
+ModeChangeCondition           =             %1%: mode change triggered by condition %2%
 ModeChangeGeneric             =             %1% at t = %2%
 SubModelExtVar                =             subModel : %1%  Var -%2%- is external and not connected
 KeepSubNetworkLargest         =             keep largest SubNetwork, num : %1%

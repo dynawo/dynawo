@@ -62,7 +62,7 @@ namespace DYN {
     inline void setModelType(std::string modelType) { modelType_ = modelType; }
     inline ModelManager * getModelManager() const { return modelManager_; }
     inline void setModelManager (ModelManager * model) { modelManager_ = model; }
-    void checkSum(std::string & checkSum) { checkSum = std::string("27550d968d713a70f058db895da76a38"); }
+    void checkSum(std::string & checkSum) { checkSum = std::string("5748707dc467f691fe8026e80d0f5c11"); }
     inline bool isDataStructInitialized() const { return dataStructInitialized_; }
 
     private:

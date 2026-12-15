@@ -327,6 +327,7 @@ modeChangeType_t ModelGeneratorPQ_Dyn::evalMode(const double t) const
   // ----- Mode for GeneratorPQ_eqFunction_105 --------- 
   // generator.pStatus != pre(generator.pStatus)
   if (doubleNotEquals(data->localData[0]->integerDoubleVars[1], data->simulationInfo->integerDoubleVarsPre[1])) {
+    logModeChange_(getModelManager(), "generator.pStatus != pre(generator.pStatus)");
       modeChangeType = ALGEBRAIC_MODE;
   }
 
@@ -335,6 +336,7 @@ modeChangeType_t ModelGeneratorPQ_Dyn::evalMode(const double t) const
   // ----- Mode for GeneratorPQ_eqFunction_105 --------- 
   // generator.running != pre(generator.running)
   if (doubleNotEquals(data->localData[0]->discreteVars[0], data->simulationInfo->discreteVarsPre[0])) {
+    logModeChange_(getModelManager(), "generator.running != pre(generator.running)");
     return ALGEBRAIC_J_UPDATE_MODE;
   }
 

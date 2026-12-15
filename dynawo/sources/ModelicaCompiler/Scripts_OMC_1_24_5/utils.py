@@ -1208,6 +1208,21 @@ def transform_rawbody_to_string(raw_body):
     return string
 
 ##
+# Split a list of two arguments on the first comma that is not between parentheses
+# @param args : the arguments to split (ex : "f(a, b), c")
+# @return the tuple of the two arguments (ex : ("f(a, b)", " c")), None if there is no such comma
+def split_top_level_comma(args):
+    depth = 0
+    for index, character in enumerate(args):
+        if character == '(':
+            depth += 1
+        elif character == ')':
+            depth -= 1
+        elif character == ',' and depth == 0:
+            return args[:index], args[index+1:]
+    return None
+
+##
 # Find all occurences of pattern in string
 # re.finditer does not seem to work
 # @param pattern : the pattern to find (ex : "test")

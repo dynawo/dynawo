@@ -2244,6 +2244,7 @@ class Modes:
             text_to_return.append(relation.body_definition)
             text_to_return.append("  if (data->simulationInfo->relations[" + str(relation.index) + "] != data->simulationInfo->relationsPre[" + str(relation.index) + "]) \n")
             text_to_return.append("  {\n")
+            text_to_return.append('    logModeChange_(getModelManager(), "' + relation.condition + '");\n')
             if relation.type == MIXED:
                 text_to_return.append("    modeChangeType = ALGEBRAIC_J_UPDATE_MODE;\n")
             elif relation.type == DIFFERENTIAL:
@@ -2269,6 +2270,7 @@ class Modes:
             if z_aff == z_pre: continue
             text_to_return.append("  // " + z + " != pre(" +z+")\n")
             text_to_return.append("  if (doubleNotEquals(" + z_aff + ", " + z_pre +")) {\n")
+            text_to_return.append('    logModeChange_(getModelManager(), "' + z + ' != pre(' + z + ')");\n')
             if discrete_mode.type == ALGEBRAIC:
                 if discrete_mode.boolean == False:
                     text_to_return.append("      modeChangeType = ALGEBRAIC_MODE;\n")
@@ -2307,6 +2309,15 @@ class ModeDiscrete:
 #  class Relation : use to store specific information for mode change related to a relation
 ##
 class Relation:
+    ## Pattern of an access to a variable or a parameter, with its name in comment
+    ptrn_var_access = r'data->[\w\[\]>-]+?\[[0-9]+\] /\* (?P<name>\S+)[^*]*\*/'
+    ## Pattern of an access to a variable or a parameter between parentheses
+    ptrn_var_access_in_parentheses = re.compile(r'\(' + ptrn_var_access + r'\)')
+    ## Pattern of a relation created from a system equation (e.g. tmp3 = Less(x, y);)
+    ptrn_created_relation = re.compile(r'^\s*(?:modelica_boolean\s+)?tmp[0-9]+ = (?P<op>LessEq|Less|GreaterEq|Greater)\((?P<args>.*)\);\s*$')
+    ## Comparison functions used in created relations and their operator
+    comparison_operators = {"Less": "<", "LessEq": "<=", "Greater": ">", "GreaterEq": ">="}
+
     def __init__(self, index, type):
         self.index = index
         self.type = type
@@ -2337,7 +2348,17 @@ class Relation:
 
     ##
     # Set the condition and replace the end line symbol as well as useless whitespaces
+    # Variables accesses are replaced by their names and created relations are written as comparisons
+    # (e.g. "x < y" instead of "tmp3 = Less((data->localData[0]->realVars[0] /* x variable */), ...);")
     # @param self : object pointer
     # @param condition : condition to set
     def set_condition(self, condition):
-        self.condition = condition.replace("\n","").replace("  ","")
+        condition = condition.replace("\n","").replace("  ","")
+        condition = self.ptrn_var_access_in_parentheses.sub(r'\g<name>', condition)
+        condition = re.sub(self.ptrn_var_access, r'\g<name>', condition)
+        match = self.ptrn_created_relation.match(condition)
+        if match is not None:
+            operands = split_top_level_comma(match.group("args"))
+            if operands is not None:
+                condition = operands[0].strip() + " " + self.comparison_operators[match.group("op")] + " " + operands[1].strip()
+        self.condition = condition
