@@ -212,11 +212,13 @@ modeChangeType_t ModelTestSilentZ_Dyn::evalMode(const double t) const
 
   // z2 != pre(z2)
   if (doubleNotEquals(data->localData[0]->integerDoubleVars[0], data->simulationInfo->integerDoubleVarsPre[0])) {
+    logModeChange_(getModelManager(), "z2 != pre(z2)");
       modeChangeType = ALGEBRAIC_MODE;
   }
 
   // z3 != pre(z3)
   if (doubleNotEquals(data->localData[0]->integerDoubleVars[1], data->simulationInfo->integerDoubleVarsPre[1])) {
+    logModeChange_(getModelManager(), "z3 != pre(z3)");
       modeChangeType = ALGEBRAIC_MODE;
   }
 

@@ -641,6 +641,13 @@ void printLogToStdOut_(ModelManager* model, const std::string& message);
 void printLogExecution_(ModelManager* model, const std::string& message);
 
 /**
+ * @brief add a debug log giving the condition that triggered a mode change
+ * @param model model where the mode change appears
+ * @param condition condition that triggered the mode change
+ */
+void logModeChange_(ModelManager* model, const char* condition);
+
+/**
  * @brief add an event log
  * @param model model where the event appears
  * @param messageTimeline description of the event

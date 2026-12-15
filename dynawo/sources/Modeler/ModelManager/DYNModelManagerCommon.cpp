@@ -53,6 +53,10 @@ void printLogExecution_(ModelManager * model, const std::string & message) {
   sub->addMessage(message);
 }
 
+void logModeChange_(ModelManager* model, const char* condition) {
+  Trace::debug() << DYNLog(ModeChangeCondition, model->name(), condition) << Trace::endline;
+}
+
 void addLogEvent_(ModelManager* model, const MessageTimeline& messageTimeline) {
   if (!model->hasTimeline()) {
     return;

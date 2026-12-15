@@ -1258,6 +1258,9 @@ class Factory:
             for match in re.findall(ptrn_relation, line):
                 accumulate_relation.append(match)
             accumulate.append(line)
+        # Modelica descriptions of the zero crossings, in the same order as the gout assignments
+        zero_crossing_descriptions = re.findall(r'"((?:[^"\\]|\\.)*)"', transform_rawbody_to_string(self.zc_filter.get_function_zero_crossing_description_raw_func()))
+        assert(len(zero_crossing_descriptions) == len(gout_relations))
         index = 0
         relations_already_handled = []
         for relations_table in gout_relations:
@@ -1286,6 +1289,7 @@ class Factory:
                 relation_to_add = Relation(index_relation, map_relations[index_relation][0])
                 for index2 in range(1,len(map_relations[index_relation])):
                     relation_to_add.add_eq(map_relations[index_relation][index2])
+                relation_to_add.set_condition(zero_crossing_descriptions[index])
                 relation_to_add.set_body_definition(replace_var_names(eq.replace("TO_REPLACE", str(index_relation))))
                 self.modes.add_relation(relation_to_add)
 

@@ -51,6 +51,8 @@ TEST(TestModelManager, TestModelManagerCommonLogs) {
   ASSERT_THROW_DYNAWO(printLogExecution_(NULL, "blah"), Error::GENERAL, KeyError_t::WrongDynamicCast);
   ASSERT_NO_THROW(printLogExecution_(&mm, "blah"));
 
+  ASSERT_NO_THROW(logModeChange_(&mm, "x > 1."));
+
   MessageTimeline mess("", "MyMessage");
   ASSERT_NO_THROW(addLogEvent_(&mm, mess));
   ASSERT_EQ(timeline->getSizeEvents(), 1);
