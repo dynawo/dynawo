@@ -104,11 +104,5 @@
   <!-- <dyn:connect id1="GEN____3_SM" var1="generator_UPu" id2="UVA" var2="underVoltageAutomaton_UMonitoredPu"/>
   <dyn:connect id1="GEN____3_SM" var1="generator_switchOffSignal3" id2="UVA" var2="underVoltageAutomaton_switchOffSignal"/> -->
 
-  <dyn:blackBoxModel id="G2_AFR" lib="BooleanTable" parFile="IEEE14.par" parId="G2_AFR"/>
-  <dyn:connect id1="G2_AFR" var1="booleanTable_source" id2="GEN____2_SM" var2="governor_activeFrequencyRegulation"/>
-  <dyn:blackBoxModel id="PmRefPuRamp" lib="CombiTimeTable" parFile="IEEE14.par" parId="PmRefPuRamp"/>
-  <dyn:connect id1="PmRefPuRamp" var1="combiTimeTable_source" id2="GEN____2_SM" var2="governor_PmRefPu"/>
-  <dyn:blackBoxModel id="UsRefPuRamp" lib="CombiTimeTable" parFile="IEEE14.par" parId="UsRefPuRamp"/>
-  <dyn:connect id1="UsRefPuRamp" var1="combiTimeTable_source" id2="GEN____2_SM" var2="voltageRegulator_UsRefPu"/>
 
 </dyn:dynamicModelsArchitecture>

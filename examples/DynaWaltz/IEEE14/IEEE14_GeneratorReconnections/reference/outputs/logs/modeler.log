@@ -1,0 +1,342 @@
+2026-12-15 15:28:50 | INFO |  ============================================================ 
+2026-12-15 15:28:50 | INFO | DYNAWO VERSION  :     2.0.0
+2026-12-15 15:28:50 | INFO | DYNAWO REVISION :  4259_automatic_reinitialization_rebased-2583c4845a7
+2026-12-15 15:28:50 | INFO |  ============================================================ 
+2026-12-15 15:28:50 | DEBUG | ------------------------------
+2026-12-15 15:28:50 | DEBUG | connection list
+2026-12-15 15:28:50 | DEBUG | ------------------------------
+2026-12-15 15:28:50 | DEBUG | connecting CONNECT_GROUP_event_state1 with GEN____2_SM_generator_switchOffSignal2
+2026-12-15 15:28:50 | DEBUG | connecting DISCONNECT_GROUP_event_state1 with GEN____2_SM_generator_switchOffSignal2
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omega_grp_0_ with GEN____1_SM_generator_omegaPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omegaRef_grp_0_ with GEN____1_SM_generator_omegaRefPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_running_grp_0_ with GEN____1_SM_generator_running
+2026-12-15 15:28:50 | DEBUG | connecting GEN____1_SM_generator_switchOffSignal1 with NETWORK__BUS____1_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting GEN____1_SM_generator_terminal with NETWORK__BUS____1_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omega_grp_1_ with GEN____2_SM_generator_omegaPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omegaRef_grp_1_ with GEN____2_SM_generator_omegaRefPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_running_grp_1_ with GEN____2_SM_generator_running
+2026-12-15 15:28:50 | DEBUG | connecting GEN____2_SM_generator_switchOffSignal1 with NETWORK__BUS____2_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting GEN____2_SM_generator_terminal with NETWORK__BUS____2_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omega_grp_2_ with GEN____3_SM_generator_omegaPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omegaRef_grp_2_ with GEN____3_SM_generator_omegaRefPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_running_grp_2_ with GEN____3_SM_generator_running
+2026-12-15 15:28:50 | DEBUG | connecting GEN____3_SM_generator_switchOffSignal1 with NETWORK__BUS____3_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting GEN____3_SM_generator_terminal with NETWORK__BUS____3_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omega_grp_3_ with GEN____6_SM_generator_omegaPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omegaRef_grp_3_ with GEN____6_SM_generator_omegaRefPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_running_grp_3_ with GEN____6_SM_generator_running
+2026-12-15 15:28:50 | DEBUG | connecting GEN____6_SM_generator_switchOffSignal1 with NETWORK__BUS____6_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting GEN____6_SM_generator_terminal with NETWORK__BUS____6_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omega_grp_4_ with GEN____8_SM_generator_omegaPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_omegaRef_grp_4_ with GEN____8_SM_generator_omegaRefPu
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_running_grp_4_ with GEN____8_SM_generator_running
+2026-12-15 15:28:50 | DEBUG | connecting GEN____8_SM_generator_switchOffSignal1 with NETWORK__BUS____8_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting GEN____8_SM_generator_terminal with NETWORK__BUS____8_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__10_EC_transformer_terminal1 with NETWORK__BUS___10_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__10_EC_load_switchOffSignal1 with NETWORK__BUS___10_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__10_EC_transformer_switchOffSignal1 with NETWORK__BUS___10_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__11_EC_transformer_terminal1 with NETWORK__BUS___11_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__11_EC_load_switchOffSignal1 with NETWORK__BUS___11_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__11_EC_transformer_switchOffSignal1 with NETWORK__BUS___11_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__12_EC_transformer_terminal1 with NETWORK__BUS___12_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__12_EC_load_switchOffSignal1 with NETWORK__BUS___12_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__12_EC_transformer_switchOffSignal1 with NETWORK__BUS___12_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__13_EC_transformer_terminal1 with NETWORK__BUS___13_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__13_EC_load_switchOffSignal1 with NETWORK__BUS___13_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__13_EC_transformer_switchOffSignal1 with NETWORK__BUS___13_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__14_EC_transformer_terminal1 with NETWORK__BUS___14_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__14_EC_load_switchOffSignal1 with NETWORK__BUS___14_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD__14_EC_transformer_switchOffSignal1 with NETWORK__BUS___14_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_numcc_node_0_ with NETWORK__BUS____1_TN_numcc
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___2_EC_transformerT_terminal1 with NETWORK__BUS____2_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_numcc_node_1_ with NETWORK__BUS____2_TN_numcc
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___2_EC_load_switchOffSignal1 with NETWORK__BUS____2_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___2_EC_transformerD_switchOffSignal1 with NETWORK__BUS____2_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___2_EC_transformerT_switchOffSignal1 with NETWORK__BUS____2_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___3_EC_transformerT_terminal1 with NETWORK__BUS____3_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_numcc_node_2_ with NETWORK__BUS____3_TN_numcc
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___3_EC_load_switchOffSignal1 with NETWORK__BUS____3_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___3_EC_transformerD_switchOffSignal1 with NETWORK__BUS____3_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___3_EC_transformerT_switchOffSignal1 with NETWORK__BUS____3_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___4_EC_transformerT_terminal1 with NETWORK__BUS____4_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___4_EC_load_switchOffSignal1 with NETWORK__BUS____4_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___4_EC_transformerD_switchOffSignal1 with NETWORK__BUS____4_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___4_EC_transformerT_switchOffSignal1 with NETWORK__BUS____4_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___5_EC_transformerT_terminal1 with NETWORK__BUS____5_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___5_EC_load_switchOffSignal1 with NETWORK__BUS____5_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___5_EC_transformerD_switchOffSignal1 with NETWORK__BUS____5_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___5_EC_transformerT_switchOffSignal1 with NETWORK__BUS____5_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___6_EC_transformer_terminal1 with NETWORK__BUS____6_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_numcc_node_3_ with NETWORK__BUS____6_TN_numcc
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___6_EC_load_switchOffSignal1 with NETWORK__BUS____6_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___6_EC_transformer_switchOffSignal1 with NETWORK__BUS____6_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting OMEGA_REF_numcc_node_4_ with NETWORK__BUS____8_TN_numcc
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___9_EC_transformer_terminal1 with NETWORK__BUS____9_TN_ACPIN
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___9_EC_load_switchOffSignal1 with NETWORK__BUS____9_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | connecting _LOAD___9_EC_transformer_switchOffSignal1 with NETWORK__BUS____9_TN_switchOff
+2026-12-15 15:28:50 | DEBUG | ------------------------------
+2026-12-15 15:28:50 | DEBUG | model :NETWORK                  =>NETWORK
+2026-12-15 15:28:50 | DEBUG |          Y : [     0 ;     54[
+2026-12-15 15:28:50 | DEBUG |            _BUS___10_VL    Y[     0 ;      4[
+2026-12-15 15:28:50 | DEBUG |            _BUS___11_VL    Y[     4 ;      8[
+2026-12-15 15:28:50 | DEBUG |            _BUS___12_VL    Y[     8 ;     12[
+2026-12-15 15:28:50 | DEBUG |            _BUS___13_VL    Y[    12 ;     16[
+2026-12-15 15:28:50 | DEBUG |            _BUS___14_VL    Y[    16 ;     20[
+2026-12-15 15:28:50 | DEBUG |            _BUS____1_VL    Y[    20 ;     24[
+2026-12-15 15:28:50 | DEBUG |            _BUS____2_VL    Y[    24 ;     28[
+2026-12-15 15:28:50 | DEBUG |            _BUS____3_VL    Y[    28 ;     32[
+2026-12-15 15:28:50 | DEBUG |            _BUS____9_VL    Y[    32 ;     36[
+2026-12-15 15:28:50 | DEBUG |            _BUS____7_VL    Y[    36 ;     38[
+2026-12-15 15:28:50 | DEBUG |            _BUS____4_VL    Y[    38 ;     42[
+2026-12-15 15:28:50 | DEBUG |            _BUS____6_VL    Y[    42 ;     46[
+2026-12-15 15:28:50 | DEBUG |            _BUS____5_VL    Y[    46 ;     50[
+2026-12-15 15:28:50 | DEBUG |            _BUS____8_VL    Y[    50 ;     54[
+2026-12-15 15:28:50 | DEBUG |          F : [     0 ;     28[
+2026-12-15 15:28:50 | DEBUG |            _BUS___10_VL    F[     0 ;      2[
+2026-12-15 15:28:50 | DEBUG |            _BUS___11_VL    F[     2 ;      4[
+2026-12-15 15:28:50 | DEBUG |            _BUS___12_VL    F[     4 ;      6[
+2026-12-15 15:28:50 | DEBUG |            _BUS___13_VL    F[     6 ;      8[
+2026-12-15 15:28:50 | DEBUG |            _BUS___14_VL    F[     8 ;     10[
+2026-12-15 15:28:50 | DEBUG |            _BUS____1_VL    F[    10 ;     12[
+2026-12-15 15:28:50 | DEBUG |            _BUS____2_VL    F[    12 ;     14[
+2026-12-15 15:28:50 | DEBUG |            _BUS____3_VL    F[    14 ;     16[
+2026-12-15 15:28:50 | DEBUG |            _BUS____9_VL    F[    16 ;     18[
+2026-12-15 15:28:50 | DEBUG |            _BUS____7_VL    F[    18 ;     20[
+2026-12-15 15:28:50 | DEBUG |            _BUS____4_VL    F[    20 ;     22[
+2026-12-15 15:28:50 | DEBUG |            _BUS____6_VL    F[    22 ;     24[
+2026-12-15 15:28:50 | DEBUG |            _BUS____5_VL    F[    24 ;     26[
+2026-12-15 15:28:50 | DEBUG |            _BUS____8_VL    F[    26 ;     28[
+2026-12-15 15:28:50 | DEBUG |          Z : [     0 ;     98[
+2026-12-15 15:28:50 | DEBUG |       mode : [     0 ;     44[
+2026-12-15 15:28:50 | DEBUG |          G : [     0 ;     75[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :EventSetPointBoolean     =>CONNECT_GROUP
+2026-12-15 15:28:50 | DEBUG |          Y : [    54 ;     54[
+2026-12-15 15:28:50 | DEBUG |          F : [    28 ;     28[
+2026-12-15 15:28:50 | DEBUG |          Z : [    98 ;     99[
+2026-12-15 15:28:50 | DEBUG |          G : [    75 ;     76[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :EventSetPointBoolean     =>DISCONNECT_GROUP
+2026-12-15 15:28:50 | DEBUG |          Y : [    54 ;     54[
+2026-12-15 15:28:50 | DEBUG |          F : [    28 ;     28[
+2026-12-15 15:28:50 | DEBUG |          Z : [    99 ;    100[
+2026-12-15 15:28:50 | DEBUG |          G : [    76 ;     77[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :GeneratorSynchronousFourWindingsProportionalRegulations=>GEN____1_SM
+2026-12-15 15:28:50 | DEBUG |          Y : [    54 ;    107[
+2026-12-15 15:28:50 | DEBUG |          F : [    28 ;     74[
+2026-12-15 15:28:50 | DEBUG |          Z : [   100 ;    118[
+2026-12-15 15:28:50 | DEBUG |       mode : [    44 ;     55[
+2026-12-15 15:28:50 | DEBUG |          G : [    77 ;    106[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :GeneratorSynchronousFourWindingsProportionalRegulations=>GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Y : [   107 ;    160[
+2026-12-15 15:28:50 | DEBUG |          F : [    74 ;    120[
+2026-12-15 15:28:50 | DEBUG |          Z : [   118 ;    136[
+2026-12-15 15:28:50 | DEBUG |       mode : [    55 ;     66[
+2026-12-15 15:28:50 | DEBUG |          G : [   106 ;    135[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :GeneratorSynchronousFourWindingsProportionalRegulations=>GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Y : [   160 ;    213[
+2026-12-15 15:28:50 | DEBUG |          F : [   120 ;    166[
+2026-12-15 15:28:50 | DEBUG |          Z : [   136 ;    154[
+2026-12-15 15:28:50 | DEBUG |       mode : [    66 ;     77[
+2026-12-15 15:28:50 | DEBUG |          G : [   135 ;    164[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :GeneratorSynchronousThreeWindingsProportionalRegulations=>GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Y : [   213 ;    266[
+2026-12-15 15:28:50 | DEBUG |          F : [   166 ;    212[
+2026-12-15 15:28:50 | DEBUG |          Z : [   154 ;    172[
+2026-12-15 15:28:50 | DEBUG |       mode : [    77 ;     88[
+2026-12-15 15:28:50 | DEBUG |          G : [   164 ;    193[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :GeneratorSynchronousThreeWindingsProportionalRegulations=>GEN____8_SM
+2026-12-15 15:28:50 | DEBUG |          Y : [   266 ;    319[
+2026-12-15 15:28:50 | DEBUG |          F : [   212 ;    258[
+2026-12-15 15:28:50 | DEBUG |          Z : [   172 ;    190[
+2026-12-15 15:28:50 | DEBUG |       mode : [    88 ;     99[
+2026-12-15 15:28:50 | DEBUG |          G : [   193 ;    222[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :omegaRef                 =>OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Y : [   319 ;    339[
+2026-12-15 15:28:50 | DEBUG |          F : [   258 ;    273[
+2026-12-15 15:28:50 | DEBUG |          Z : [   190 ;    200[
+2026-12-15 15:28:50 | DEBUG |       mode : [    99 ;    100[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD__10_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   339 ;    354[
+2026-12-15 15:28:50 | DEBUG |          F : [   273 ;    282[
+2026-12-15 15:28:50 | DEBUG |          Z : [   200 ;    223[
+2026-12-15 15:28:50 | DEBUG |       mode : [   100 ;    103[
+2026-12-15 15:28:50 | DEBUG |          G : [   222 ;    256[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD__11_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   354 ;    369[
+2026-12-15 15:28:50 | DEBUG |          F : [   282 ;    291[
+2026-12-15 15:28:50 | DEBUG |          Z : [   223 ;    246[
+2026-12-15 15:28:50 | DEBUG |       mode : [   103 ;    106[
+2026-12-15 15:28:50 | DEBUG |          G : [   256 ;    290[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD__12_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   369 ;    384[
+2026-12-15 15:28:50 | DEBUG |          F : [   291 ;    300[
+2026-12-15 15:28:50 | DEBUG |          Z : [   246 ;    269[
+2026-12-15 15:28:50 | DEBUG |       mode : [   106 ;    109[
+2026-12-15 15:28:50 | DEBUG |          G : [   290 ;    324[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD__13_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   384 ;    399[
+2026-12-15 15:28:50 | DEBUG |          F : [   300 ;    309[
+2026-12-15 15:28:50 | DEBUG |          Z : [   269 ;    292[
+2026-12-15 15:28:50 | DEBUG |       mode : [   109 ;    112[
+2026-12-15 15:28:50 | DEBUG |          G : [   324 ;    358[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD__14_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   399 ;    414[
+2026-12-15 15:28:50 | DEBUG |          F : [   309 ;    318[
+2026-12-15 15:28:50 | DEBUG |          Z : [   292 ;    315[
+2026-12-15 15:28:50 | DEBUG |       mode : [   112 ;    115[
+2026-12-15 15:28:50 | DEBUG |          G : [   358 ;    392[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadTwoTransformersTapChangers=>_LOAD___2_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   414 ;    434[
+2026-12-15 15:28:50 | DEBUG |          F : [   318 ;    332[
+2026-12-15 15:28:50 | DEBUG |          Z : [   315 ;    357[
+2026-12-15 15:28:50 | DEBUG |       mode : [   115 ;    120[
+2026-12-15 15:28:50 | DEBUG |          G : [   392 ;    456[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadTwoTransformersTapChangers=>_LOAD___3_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   434 ;    454[
+2026-12-15 15:28:50 | DEBUG |          F : [   332 ;    346[
+2026-12-15 15:28:50 | DEBUG |          Z : [   357 ;    399[
+2026-12-15 15:28:50 | DEBUG |       mode : [   120 ;    125[
+2026-12-15 15:28:50 | DEBUG |          G : [   456 ;    520[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadTwoTransformersTapChangers=>_LOAD___4_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   454 ;    474[
+2026-12-15 15:28:50 | DEBUG |          F : [   346 ;    360[
+2026-12-15 15:28:50 | DEBUG |          Z : [   399 ;    441[
+2026-12-15 15:28:50 | DEBUG |       mode : [   125 ;    130[
+2026-12-15 15:28:50 | DEBUG |          G : [   520 ;    584[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadTwoTransformersTapChangers=>_LOAD___5_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   474 ;    494[
+2026-12-15 15:28:50 | DEBUG |          F : [   360 ;    374[
+2026-12-15 15:28:50 | DEBUG |          Z : [   441 ;    483[
+2026-12-15 15:28:50 | DEBUG |       mode : [   130 ;    135[
+2026-12-15 15:28:50 | DEBUG |          G : [   584 ;    648[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD___6_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   494 ;    509[
+2026-12-15 15:28:50 | DEBUG |          F : [   374 ;    383[
+2026-12-15 15:28:50 | DEBUG |          Z : [   483 ;    506[
+2026-12-15 15:28:50 | DEBUG |       mode : [   135 ;    138[
+2026-12-15 15:28:50 | DEBUG |          G : [   648 ;    682[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model :LoadOneTransformerTapChanger=>_LOAD___9_EC
+2026-12-15 15:28:50 | DEBUG |          Y : [   509 ;    524[
+2026-12-15 15:28:50 | DEBUG |          F : [   383 ;    392[
+2026-12-15 15:28:50 | DEBUG |          Z : [   506 ;    529[
+2026-12-15 15:28:50 | DEBUG |       mode : [   138 ;    141[
+2026-12-15 15:28:50 | DEBUG |          G : [   682 ;    716[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG | model connectors (Y,Flow) NB = 68
+2026-12-15 15:28:50 | DEBUG |          F : [   392 ;    460[
+2026-12-15 15:28:50 | DEBUG | 
+2026-12-15 15:28:50 | DEBUG |  ====== connectors list ===== 
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    58] = Y[   329]      F = F[   392] / model GEN____1_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    59] = Y[   334]      F = F[   393] / model GEN____1_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    21] = Y[    60]      F = F[   394] / model NETWORK to model GEN____1_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    20] = Y[    61]      F = F[   395] / model NETWORK to model GEN____1_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   111] = Y[   330]      F = F[   396] / model GEN____2_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   112] = Y[   335]      F = F[   397] / model GEN____2_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    25] = Y[   113]      F = F[   398] / model NETWORK to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   418] = Y[   113]      F = F[   399] / model _LOAD___2_EC to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    24] = Y[   114]      F = F[   400] / model NETWORK to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   419] = Y[   114]      F = F[   401] / model _LOAD___2_EC to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   164] = Y[   331]      F = F[   402] / model GEN____3_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   165] = Y[   336]      F = F[   403] / model GEN____3_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    29] = Y[   166]      F = F[   404] / model NETWORK to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   438] = Y[   166]      F = F[   405] / model _LOAD___3_EC to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    28] = Y[   167]      F = F[   406] / model NETWORK to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   439] = Y[   167]      F = F[   407] / model _LOAD___3_EC to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   217] = Y[   332]      F = F[   408] / model GEN____6_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   218] = Y[   337]      F = F[   409] / model GEN____6_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    43] = Y[   219]      F = F[   410] / model NETWORK to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   498] = Y[   219]      F = F[   411] / model _LOAD___6_EC to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    42] = Y[   220]      F = F[   412] / model NETWORK to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   499] = Y[   220]      F = F[   413] / model _LOAD___6_EC to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   270] = Y[   333]      F = F[   414] / model GEN____8_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[   271] = Y[   338]      F = F[   415] / model GEN____8_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    51] = Y[   272]      F = F[   416] / model NETWORK to model GEN____8_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    50] = Y[   273]      F = F[   417] / model NETWORK to model GEN____8_SM
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     1] = Y[   343]      F = F[   418] / model NETWORK to model _LOAD__10_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     0] = Y[   344]      F = F[   419] / model NETWORK to model _LOAD__10_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     5] = Y[   358]      F = F[   420] / model NETWORK to model _LOAD__11_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     4] = Y[   359]      F = F[   421] / model NETWORK to model _LOAD__11_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     9] = Y[   373]      F = F[   422] / model NETWORK to model _LOAD__12_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[     8] = Y[   374]      F = F[   423] / model NETWORK to model _LOAD__12_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    13] = Y[   388]      F = F[   424] / model NETWORK to model _LOAD__13_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    12] = Y[   389]      F = F[   425] / model NETWORK to model _LOAD__13_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    17] = Y[   403]      F = F[   426] / model NETWORK to model _LOAD__14_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    16] = Y[   404]      F = F[   427] / model NETWORK to model _LOAD__14_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    39] = Y[   458]      F = F[   428] / model NETWORK to model _LOAD___4_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    38] = Y[   459]      F = F[   429] / model NETWORK to model _LOAD___4_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    47] = Y[   478]      F = F[   430] / model NETWORK to model _LOAD___5_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    46] = Y[   479]      F = F[   431] / model NETWORK to model _LOAD___5_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    33] = Y[   513]      F = F[   432] / model NETWORK to model _LOAD___9_EC
+2026-12-15 15:28:50 | DEBUG |          Yconnector Y[    32] = Y[   514]      F = F[   433] / model NETWORK to model _LOAD___9_EC
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[    89] +Y[    23]  = 0      F = F[   428]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[    90] +Y[    22]  = 0      F = F[   429]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   142] +Y[    27] +Y[   432]  = 0      F = F[   430]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   143] +Y[    26] +Y[   433]  = 0      F = F[   431]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   195] +Y[    31] +Y[   452]  = 0      F = F[   432]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   196] +Y[    30] +Y[   453]  = 0      F = F[   433]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   248] +Y[    45] +Y[   507]  = 0      F = F[   434]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   249] +Y[    44] +Y[   508]  = 0      F = F[   435]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   301] +Y[    53]  = 0      F = F[   436]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   302] +Y[    52]  = 0      F = F[   437]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   352] +Y[     3]  = 0      F = F[   438]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   353] +Y[     2]  = 0      F = F[   439]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   367] +Y[     7]  = 0      F = F[   440]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   368] +Y[     6]  = 0      F = F[   441]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   382] +Y[    11]  = 0      F = F[   442]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   383] +Y[    10]  = 0      F = F[   443]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   397] +Y[    15]  = 0      F = F[   444]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   398] +Y[    14]  = 0      F = F[   445]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   412] +Y[    19]  = 0      F = F[   446]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   413] +Y[    18]  = 0      F = F[   447]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   472] +Y[    41]  = 0      F = F[   448]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   473] +Y[    40]  = 0      F = F[   449]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   492] +Y[    49]  = 0      F = F[   450]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   493] +Y[    48]  = 0      F = F[   451]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   522] +Y[    35]  = 0      F = F[   452]
+2026-12-15 15:28:50 | DEBUG |          flowConnector : Y[   523] +Y[    34]  = 0      F = F[   453]
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   122] = Z[    98] / model GEN____2_SM to model CONNECT_GROUP
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    99] = Z[    98] / model DISCONNECT_GROUP to model CONNECT_GROUP
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   102] = Z[   195] / model GEN____1_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    16] = Z[   103] / model NETWORK to model GEN____1_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   120] = Z[   196] / model GEN____2_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    19] = Z[   121] / model NETWORK to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   341] = Z[   121] / model _LOAD___2_EC to model GEN____2_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   138] = Z[   197] / model GEN____3_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    22] = Z[   139] / model NETWORK to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   383] = Z[   139] / model _LOAD___3_EC to model GEN____3_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   156] = Z[   198] / model GEN____6_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    38] = Z[   157] / model NETWORK to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   493] = Z[   157] / model _LOAD___6_EC to model GEN____6_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[   174] = Z[   199] / model GEN____8_SM to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    44] = Z[   175] / model NETWORK to model GEN____8_SM
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[     1] = Z[   210] / model NETWORK to model _LOAD__10_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[     4] = Z[   233] / model NETWORK to model _LOAD__11_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[     7] = Z[   256] / model NETWORK to model _LOAD__12_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    10] = Z[   279] / model NETWORK to model _LOAD__13_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    13] = Z[   302] / model NETWORK to model _LOAD__14_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    15] = Z[   190] / model NETWORK to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    18] = Z[   191] / model NETWORK to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    21] = Z[   192] / model NETWORK to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    35] = Z[   425] / model NETWORK to model _LOAD___4_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    41] = Z[   467] / model NETWORK to model _LOAD___5_EC
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    37] = Z[   193] / model NETWORK to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    43] = Z[   194] / model NETWORK to model OMEGA_REF
+2026-12-15 15:28:50 | DEBUG |          Zconnector Z[    25] = Z[   516] / model NETWORK to model _LOAD___9_EC

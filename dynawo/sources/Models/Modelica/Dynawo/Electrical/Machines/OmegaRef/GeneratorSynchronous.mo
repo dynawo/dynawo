@@ -105,7 +105,7 @@ equation
     thetaInternal = ComplexMath.arg(Complex(uqPu, udPu));
   else
     uPu = terminal.V;                                  // bus voltage (unit synchronized, breaker open)
-    UPu = ComplexMath.'abs'(terminal.V);
+    UPu = ComplexMath.abs(terminal.V);
     PGenPu = 0;
     QGenPu = 0;
     PGen = 0;
@@ -116,30 +116,13 @@ equation
     if ((uStatorPu.re == 0) and (uStatorPu.im == 0)) then
       UStatorPu = 0.;
     else
-      UStatorPu = ComplexMath.'abs'(uStatorPu);
+      UStatorPu = ComplexMath.abs(uStatorPu);
     end if;
     IStatorPu = 0;
     QStatorPu = 0;
     QStatorPuQNom = 0;
     IRotorPu = RfPPu / (Kuf * rTfoPu) * ifPu;          // no-load field current from the tracking branch
     thetaInternal = 0;                                 // no load angle at no load
-
-
-    // uPu = Complex(0,0);
-    // UPu = 0;
-    // PGenPu = 0;
-    // QGenPu = 0;
-    // PGen = 0;
-    // QGen = 0;
-    // uStatorPu = Complex(0,0);
-    // iStatorPu = Complex(0,0);
-    // sStatorPu = Complex(0,0);
-    // UStatorPu = 0;
-    // IStatorPu = 0;
-    // QStatorPu = 0;
-    // QStatorPuQNom = 0;
-    // IRotorPu = 0;
-    // thetaInternal = 0;
   end if;
 
   annotation(preferredView = "text");

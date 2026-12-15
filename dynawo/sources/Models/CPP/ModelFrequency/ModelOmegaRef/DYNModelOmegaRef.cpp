@@ -175,11 +175,7 @@ ModelOmegaRef::evalF(double /*t*/, const propertyF_t type) {
   // 0 = omegaRef[i] - omegaRefGrp[k]
   // the index i is given by numCCNode_[k]
   for (int k = 0; k < nbGen_; ++k) {
-    if (toNativeBool(runningGrp_[k])) {
-      fLocal_[nbMaxCC + k] = yLocal_[numCCNode_[k]] - yLocal_[nbMaxCC + nbOmega_ + k];
-    } else {
-      fLocal_[nbMaxCC + k] = yLocal_[numCCNode_[k]] - yLocal_[nbMaxCC + nbOmega_ + k];  // 1 - yLocal_[nbMaxCC + nbOmega_ + k];
-    }
+    fLocal_[nbMaxCC + k] = yLocal_[numCCNode_[k]] - yLocal_[nbMaxCC + nbOmega_ + k];
   }
 }
 
