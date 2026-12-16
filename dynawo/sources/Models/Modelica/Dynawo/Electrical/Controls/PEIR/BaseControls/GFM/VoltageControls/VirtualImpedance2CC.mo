@@ -42,7 +42,7 @@ model VirtualImpedance2CC "Virtual impedance model for the current limitation of
   parameter Types.PerUnit IdConv0Pu "Start value of d-axis current in the converter in pu (base UNom, SNom) (generator convention)";
   parameter Types.PerUnit IqConv0Pu "Start value of q-axis current in the converter in pu (base UNom, SNom) (generator convention)";
 
-  final parameter Types.CurrentModulePu IConv0Pu = sqrt(IdConv0Pu ^ 2 + IqConv0Pu ^ 2)  "Start value of current module in the converter in pu (base UNom, SNom)";
+  final parameter Types.CurrentModulePu IConv0Pu = noEvent(if IdConv0Pu^2+IqConv0Pu^2 >0 then sqrt(IdConv0Pu ^ 2 + IqConv0Pu ^ 2) else 0)  "Start value of current module in the converter in pu (base UNom, SNom)";
   final parameter Boolean VIActive0 = IConv0Pu >= IMaxVIPu "Initial state of the virtual impedance: active if the initial converter current module is above IMaxVI";
   final parameter Types.CurrentModulePu DeltaIConv0Pu = if VIActive0 then min(max((IConv0Pu - IMaxVIPu), 0), DeltaIConvMaxPu) else 0 "Start value of extra current module in the converter in pu (base UNom, SNom)";
   final parameter Types.PerUnit RVI0Pu = if VIActive0 then KpVI * DeltaIConv0Pu else 0 "Start value of virtual resistance in pu (base UNom, SNom)";
@@ -51,7 +51,7 @@ model VirtualImpedance2CC "Virtual impedance model for the current limitation of
   final parameter Types.PerUnit DeltaVVIq0Pu = IqConv0Pu * RVI0Pu + IdConv0Pu * XVI0Pu "Start value of q-axis virtual impedance output in pu (base UNom)";
 
 equation
-  IConvPu = sqrt(idConvPu ^ 2 + iqConvPu ^ 2);
+  IConvPu = noEvent(if idConvPu^2+iqConvPu^2 >0 then sqrt(idConvPu ^ 2 + iqConvPu ^ 2) else 0);
 
   when IConvPu >= IMaxVIPu + EpsVIUpPu then
     virtualImpedanceActive = true;

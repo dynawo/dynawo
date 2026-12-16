@@ -19,6 +19,7 @@ model DynGridFormingControlCCVSM
   parameter Types.PerUnit kVSM "Virtual Synchronous Machine gain";
   parameter Types.Time H "Inertia constant in s";
   parameter Types.PerUnit KDampingAngle "Proportional gain of the PI action on theta (angle-damping term) in s";
+  parameter Boolean EnableAngleFreezeOnSaturation = false "Boolean enabling the freezing of the VSM angle during saturation";
   // Voltage reference control parameters
   parameter Types.PerUnit Mq "Reactive power droop control coefficient";
   parameter Types.AngularVelocity Omegaf "Cutoff pulsation of the active and reactive filters (in rad/s)";
@@ -104,7 +105,7 @@ model DynGridFormingControlCCVSM
   Modelica.Blocks.Interfaces.RealOutput omegaPLL(start = Omega0Pu) "Measured frequency from the grid (base omegaNom)" annotation(
     Placement(transformation(origin = {110, 40}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {80, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
-  Dynawo.Electrical.Controls.PEIR.BaseControls.GFM.PowerAngleControls.CCVSM VSM(H = H, PFilter0Pu = PFilter0Pu, PFilterRef0Pu = PFilterRef0Pu, kVSM = kVSM, Omega0Pu = Omega0Pu, Theta0 = Theta0, KDampingAngle = KDampingAngle, omegaRefPu(start = OmegaRef0Pu), integrator1(y_start = Theta0 - KDampingAngle*SystemBase.omegaNom*(Omega0Pu - OmegaRef0Pu))) annotation(
+  Dynawo.Electrical.Controls.PEIR.BaseControls.GFM.PowerAngleControls.CCVSM VSM(H = H, PFilter0Pu = PFilter0Pu, PFilterRef0Pu = PFilterRef0Pu, kVSM = kVSM, Omega0Pu = Omega0Pu, Theta0 = Theta0, KDampingAngle = KDampingAngle, OmegaRef0Pu = OmegaRef0Pu, EnableAngleFreezeOnSaturation = EnableAngleFreezeOnSaturation) annotation(
     Placement(transformation(origin = {-10, 90}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Continuous.FirstOrder PLLFilter(T = 0.01, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = Omega0Pu) annotation(
     Placement(transformation(origin = {-40, 60}, extent = {{-10, -10}, {10, 10}})));
@@ -118,7 +119,7 @@ model DynGridFormingControlCCVSM
     Placement(transformation(origin = {-70, -30}, extent = {{-10, -10}, {10, 10}})));
   Dynawo.Electrical.Controls.PEIR.BaseControls.CurrentLoops.DynCurrentLoop currentLoop(Kpc = Kpc, Kic = Kic, LFilterPu = LFilterPu, Kfd = Kfd, Kfq = Kfq, UdFilter0Pu = UdFilter0Pu, UqFilter0Pu = UqFilter0Pu, IdConv0Pu = IdConv0Pu, IqConv0Pu = IqConv0Pu, UdConv0Pu = UdConv0Pu, UqConv0Pu = UqConv0Pu, IdConvRef0Pu = IdConvSatRef0Pu, IqConvRef0Pu = IqConvSatRef0Pu, Omega0Pu = Omega0Pu) annotation(
     Placement(transformation(origin = {70, 10}, extent = {{-10, -10}, {10, 10}})));
-  Dynawo.Electrical.Controls.PLL.PLL pll(Kp = Kp, Ki = Ki, u0Pu = u0Pu, OmegaMaxPu = OmegaMaxPLLPu, OmegaMinPu = OmegaMinPLLPu, omegaPLLPu(start = Omega0Pu), omegaRefPu(start = OmegaRef0Pu), limIntegrator(y_start = Omega0Pu - OmegaRef0Pu)) annotation(
+  Dynawo.Electrical.Controls.PLL.PLL pll(Kp = Kp, Ki = Ki, u0Pu = u0Pu, OmegaMaxPu = OmegaMaxPLLPu, OmegaMinPu = OmegaMinPLLPu, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu) annotation(
     Placement(transformation(origin = {-70, 50}, extent = {{-10, -10}, {10, 10}})));
 
   // Initial parameters
@@ -224,7 +225,8 @@ equation
     Line(points = {{10, -110}, {10, -80.5}, {26, -80.5}, {26, -1}, {27, -1}}, color = {85, 170, 255}, thickness = 0.5));
   connect(iqFilteredPccPu, currentSaturation.iqFilteredPccPu) annotation(
     Line(points = {{30, -110}, {30, -80.5}, {38, -80.5}, {38, -1}, {37, -1}}, color = {85, 170, 255}, thickness = 0.5));
-
+  connect(currentSaturation.BlocCurrentSaturationEnable, VSM.BlocCurrentSaturationEnable) annotation(
+    Line(points = {{30, 22}, {30, 78}, {-34, 78}, {-34, 90}, {-20, 90}}, color = {255, 0, 255}));
   annotation(
     preferredView = "diagram",
     Diagram,

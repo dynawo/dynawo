@@ -26,6 +26,8 @@ model DynGFMCCVSM "PEIR model with GFM current-controlled VSM and dynamic connec
     Dialog(tab = "VSM"));
   parameter Types.PerUnit KDampingAngle "Proportional gain of the PI action on theta (angle-damping term) in s" annotation(
     Dialog(tab = "VSM"));
+  parameter Boolean EnableAngleFreezeOnSaturation = false "Boolean enabling the freezing of the VSM angle during saturation" annotation(
+    Dialog(tab = "VSM"));
   // Virtual impedance parameters
   parameter Types.PerUnit KpVI "Proportional gain of the virtual impedance" annotation(
     Dialog(tab = "VI"));
@@ -110,7 +112,7 @@ model DynGFMCCVSM "PEIR model with GFM current-controlled VSM and dynamic connec
 
   // Output
   Modelica.Blocks.Interfaces.RealOutput omegaVSMPu(start = Omega0Pu) "Converter's own VSM frequency in pu (base omegaNom)" annotation(
-    Placement(transformation(origin = {106, 80}, extent = {{-6, -6}, {6, 6}}), iconTransformation(origin = {60, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
+    Placement(transformation(origin = {106, 80}, extent = {{-6, -6}, {6, 6}}), iconTransformation(origin = {-60, 110}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   Connectors.ACPower terminal(V(re(start = u0Pu.re), im(start = u0Pu.im)), i(re(start = i0Pu.re), im(start = i0Pu.im))) annotation(
     Placement(transformation(origin = {102, 40}, extent = {{-6, -6}, {6, 6}}), iconTransformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}})));
@@ -119,7 +121,7 @@ model DynGFMCCVSM "PEIR model with GFM current-controlled VSM and dynamic connec
     Placement(transformation(origin = {20, -40}, extent = {{-20, -20}, {20, 20}}, rotation = 180)));
   Dynawo.Electrical.Sources.PEIR.Converters.Average.DynConverter Converter(SNom = SNom, tVSC = tVSC, RFilterPu = RFilterPu, LFilterPu = LFilterPu, CFilterPu = CFilterPu, RTransformerPu = RTransformerPu, LTransformerPu = LTransformerPu, i0Pu = i0Pu, u0Pu = u0Pu, Theta0 = Theta0, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu) annotation(
     Placement(transformation(origin = {60, 40}, extent = {{-20, -20}, {20, 20}})));
-  Dynawo.Electrical.Controls.PEIR.Converters.Average.DynGridFormingControlCCVSM ControlCC(H = H, IMaxVIPu = IMaxVIPu, IdConv0Pu = Converter.transformRItoDQConv.ud0, IdPcc0Pu = Converter.transformRItoDQIPcc.ud0, IqConv0Pu = Converter.transformRItoDQConv.uq0, IqPcc0Pu = Converter.transformRItoDQIPcc.uq0, Kfd = Kfd, Kff = Kff, Kfq = Kfq, KpVI = KpVI, LFilterPu = LFilterPu, LTransformerPu = LTransformerPu, Mq = Mq, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu, PFilter0Pu = Measurements.PFilter0Pu, PFilterRef0Pu = Measurements.PFilter0Pu, QFilter0Pu = Measurements.QFilter0Pu, QFilterRef0Pu = Measurements.QFilter0Pu, RFilterPu = RFilterPu, RTransformerPu = RTransformerPu, Theta0 = Converter.Theta0, U0Pu = U0Pu, UPhase0 = UPhase0, URef0Pu = Modelica.ComplexMath.abs(uEmf0Pu), UdConv0Pu = Converter.transformRItoDQUConv.ud0, UdFilter0Pu = Converter.transformRItoDQFilter.ud0, UdPcc0Pu = Converter.transformRItoDQUPcc.ud0, UqConv0Pu = Converter.transformRItoDQUConv.uq0, UqFilter0Pu = Converter.transformRItoDQFilter.uq0, UqPcc0Pu = Converter.transformRItoDQUPcc.uq0, Omegaf = Omegaf, Omegaff = Omegaff, XRratio = XRratio, XVIPu = XVIPu, kVSM = kVSM, u0Pu = u0Pu, ImaxPu = ImaxPu, IminPu = IminPu, IdConvSatRef0Pu = Converter.transformRItoDQConv.ud0, IqConvSatRef0Pu = Converter.transformRItoDQConv.uq0, DeltaIConvMaxPu = DeltaIConvMaxPu, Kic = Kic, Kpc = Kpc, Kp = Kp, Ki = Ki, OmegaMaxPLLPu = OmegaMaxPLLPu, OmegaMinPLLPu = OmegaMinPLLPu, KDampingAngle = KDampingAngle, EpsUpPu = EpsUpPu, EpsDownPu = EpsDownPu, tSat = tSat, EpsVIUpPu = EpsVIUpPu, EpsVIDownPu = EpsVIDownPu) annotation(
+  Dynawo.Electrical.Controls.PEIR.Converters.Average.DynGridFormingControlCCVSM ControlCC(H = H, IMaxVIPu = IMaxVIPu, IdConv0Pu = Converter.transformRItoDQConv.ud0, IdPcc0Pu = Converter.transformRItoDQIPcc.ud0, IqConv0Pu = Converter.transformRItoDQConv.uq0, IqPcc0Pu = Converter.transformRItoDQIPcc.uq0, Kfd = Kfd, Kff = Kff, Kfq = Kfq, KpVI = KpVI, LFilterPu = LFilterPu, LTransformerPu = LTransformerPu, Mq = Mq, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu, PFilter0Pu = Measurements.PFilter0Pu, PFilterRef0Pu = Measurements.PFilter0Pu, QFilter0Pu = Measurements.QFilter0Pu, QFilterRef0Pu = Measurements.QFilter0Pu, RFilterPu = RFilterPu, RTransformerPu = RTransformerPu, Theta0 = Converter.Theta0, U0Pu = U0Pu, UPhase0 = UPhase0, URef0Pu = Modelica.ComplexMath.abs(uEmf0Pu), UdConv0Pu = Converter.transformRItoDQUConv.ud0, UdFilter0Pu = Converter.transformRItoDQFilter.ud0, UdPcc0Pu = Converter.transformRItoDQUPcc.ud0, UqConv0Pu = Converter.transformRItoDQUConv.uq0, UqFilter0Pu = Converter.transformRItoDQFilter.uq0, UqPcc0Pu = Converter.transformRItoDQUPcc.uq0, Omegaf = Omegaf, Omegaff = Omegaff, XRratio = XRratio, XVIPu = XVIPu, kVSM = kVSM, u0Pu = u0Pu, ImaxPu = ImaxPu, IminPu = IminPu, IdConvSatRef0Pu = Converter.transformRItoDQConv.ud0, IqConvSatRef0Pu = Converter.transformRItoDQConv.uq0, DeltaIConvMaxPu = DeltaIConvMaxPu, Kic = Kic, Kpc = Kpc, Kp = Kp, Ki = Ki, OmegaMaxPLLPu = OmegaMaxPLLPu, OmegaMinPLLPu = OmegaMinPLLPu, KDampingAngle = KDampingAngle, EpsUpPu = EpsUpPu, EpsDownPu = EpsDownPu, tSat = tSat, EpsVIUpPu = EpsVIUpPu, EpsVIDownPu = EpsVIDownPu, EnableAngleFreezeOnSaturation = EnableAngleFreezeOnSaturation) annotation(
     Placement(transformation(origin = {-40, 40}, extent = {{-20, -20}, {20, 20}})));
 
   // Operating point
@@ -139,10 +141,12 @@ model DynGFMCCVSM "PEIR model with GFM current-controlled VSM and dynamic connec
   final parameter Types.PerUnit XVirt0Pu = RVirt0Pu*XRratio "Start value of the current-limiting virtual reactance in pu (base UNom, SNom)";
   final parameter Types.ComplexVoltagePu uEmf0Pu = u0Pu + Complex(RTransformerPu, LTransformerPu*Omega0Pu + XVIPu)*iConv0Pu + Complex(RVirt0Pu, XVirt0Pu)*iConv0Pu "Start value of the internal EMF seen by the control (QSEM drop with IConv, plus the virtual impedance drop of the voltage reference control; the high-pass active damping is zero in steady state) in pu (base UNom)";
   final parameter Types.Angle Theta0 = atan2(uEmf0Pu.im, uEmf0Pu.re) "Start value of phase shift between the converter's rotating frame and the grid rotating frame in rad (d-axis aligned with the internal EMF)";
-
 equation
   ControlCC.uPccPu = terminal.V;
-
+//Switchoffs
+  connect(switchOffSignal1, Converter.switchOffSignal1);
+  connect(switchOffSignal2, Converter.switchOffSignal2);
+  connect(switchOffSignal3, Converter.switchOffSignal3);
   connect(Converter.terminal, terminal) annotation(
     Line(points = {{82, 40}, {102, 40}}, color = {0, 0, 255}));
   connect(Converter.uqPccPu, Measurements.uqPccPu) annotation(
@@ -199,7 +203,6 @@ equation
     Line(points = {{-2, -56}, {-14, -56}, {-14, 26}, {-18, 26}}, color = {85, 170, 255}));
   connect(omegaRefPu, Converter.omegaPu) annotation(
     Line(points = {{-110, 48}, {-100, 48}, {-100, 62}, {50, 62}}, color = {0, 0, 127}));
-
   annotation(
     preferredView = "diagram",
     Documentation(info = "<html><head></head><body>This model represents a power-electronics interface resource, with the following elements:<div><br></div><div>- A Grid-Forming Virtual Synchronous Machine control defining voltage source references at the converter interface</div><div>- A converter part with an AVM model, a dynamic RLC filter and a dynamic RL transformer</div><div>- A measurement block to apply measurement treatment to the voltage and current</div><div><br></div><div>The model includes a current limitation through Virtual Impedance and a saturation scheme which keeps the current angle (i.e. active / reactive ratio constant).&nbsp;<br><br></div><div><b>Initialization</b></div>
