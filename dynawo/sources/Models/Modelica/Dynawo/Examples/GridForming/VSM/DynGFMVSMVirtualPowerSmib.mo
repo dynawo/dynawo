@@ -25,7 +25,7 @@ model DynGFMVSMVirtualPowerSmib "Grid-forming VSM converter with current saturat
   parameter Types.PerUnit RoCoFPu = -0.04 "Rate of change of frequency of the grid in pu/s (base omegaNom)";
   parameter Types.Time tRoCoF = 50 "Start time of the RoCoF event in s";
   // Grid
-  Electrical.Sources.AcGridRoCoF grid(U0Pu = Modelica.ComplexMath.'abs'(uGrid0Pu), UPhase0 = Modelica.ComplexMath.arg(uGrid0Pu), tRoCoFStart = tRoCoF, tRoCoFDuration = 0.5, RoCoFPu = RoCoFPu, deltaOmega0Pu = 0.01, ReturnRoCoF = false) annotation(
+  Electrical.Sources.AcGridRoCoF grid(U0Pu = Modelica.ComplexMath.abs(uGrid0Pu), UPhase0 = Modelica.ComplexMath.arg(uGrid0Pu), tRoCoFStart = tRoCoF, tRoCoFDuration = 0.5, RoCoFPu = RoCoFPu, deltaOmega0Pu = 0.01, ReturnRoCoF = false) annotation(
     Placement(transformation(origin = {26, -60}, extent = {{-10, -10}, {10, 10}})));
   Electrical.Lines.Line line(BPu = 0, GPu = 0, RPu = 4*RLinePu, XPu = 4*XLinePu) annotation(
     Placement(transformation(origin = {98, -36}, extent = {{-10, -10}, {10, 10}})));
