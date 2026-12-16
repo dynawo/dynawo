@@ -724,7 +724,14 @@ if(NOT OMCompiler)
         string(APPEND openmodelica_cflags " -std=gnu17")
       endif()
     endif()
+    # ParModelica, always built with omc, includes Boost headers (header-only, static library): when Boost is not
+    # the system one (built here, or found through BOOST_ROOT), give its headers to OpenModelica
+    set(openmodelica_boost_include "")
+    if(BOOST_ROOT)
+      set(openmodelica_boost_include "CPLUS_INCLUDE_PATH=${BOOST_ROOT}/include")
+    endif()
     ExternalProject_Add(openmodelica
+      DEPENDS             boost
       INSTALL_DIR         ${OPENMODELICA_INSTALL}
       DOWNLOAD_DIR        ${DOWNLOAD_DIR}
       TMP_DIR             ${TMP_DIR}
@@ -749,7 +756,7 @@ if(NOT OMCompiler)
                           --disable-omshell
                           --with-qwt=NO
                           --with-omc=no
-      BUILD_COMMAND       ${CMAKE_COMMAND} -E env ${openmodelica_cflags} make -j ${CPU_COUNT} omc
+      BUILD_COMMAND       ${CMAKE_COMMAND} -E env ${openmodelica_cflags} ${openmodelica_boost_include} make -j ${CPU_COUNT} omc
       INSTALL_COMMAND     make install
               COMMAND     cd <INSTALL_DIR>/bin && ln -s -f omc omcDynawo
     )
