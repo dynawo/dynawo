@@ -23,6 +23,7 @@
 #include <map>
 #include <fstream>
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 #include "TLTimeline.h"
@@ -61,6 +62,34 @@ using constraints::ConstraintsCollection;
 using std::fstream;
 
 namespace DYN {
+
+namespace {
+
+/**
+ * @brief Log the NaN or infinite terms of a transposed jacobian, with the equation and the variable involved
+ *
+ * All the NaN or infinite terms are supposed to belong to the given submodel: the jacobian is checked
+ * after each submodel evaluation
+ *
+ * @param jt transposed jacobian (one column per equation, one row per variable)
+ * @param subModel submodel whose evaluation produced the NaN or infinite terms
+ */
+void
+logNanOrInfJacobianTerms(const SparseMatrix& jt, SubModel& subModel) {
+  constexpr std::size_t nbTermsMax = 10;
+  const auto& terms = jt.getNanOrInfTerms();
+  Trace::error() << DYNLog(JacobianNanInfTerms, terms.size(), subModel.name(), std::min(terms.size(), nbTermsMax)) << Trace::endline;
+  const vector<string>& xNames = subModel.xNames();
+  for (std::size_t i = 0; i < terms.size() && i < nbTermsMax; ++i) {
+    const int localYIndex = terms[i].first - subModel.yDeb();
+    const int localFIndex = terms[i].second - subModel.fDeb();
+    const string variableName = (localYIndex >= 0 && localYIndex < static_cast<int>(xNames.size())) ? xNames[localYIndex] : "";
+    Trace::error() << DYNLog(JacobianNanInfTerm, localFIndex, subModel.getFequationByLocalIndex(localFIndex), localYIndex, variableName)
+        << Trace::endline;
+  }
+}
+
+}  // namespace
 
 ModelMulti::ModelMulti() :
 sizeF_(0),
@@ -431,7 +460,14 @@ ModelMulti::evalJt(const double t, const double cj, SparseMatrix& jt) {
   int rowOffset = 0;
   for (const auto& subModel : subModels_) {
     subModel->evalJtSub(t, cj, rowOffset, jt);
+#ifdef _DEBUG_
+    if (jt.nbColStarted() != subModel->fDeb() + static_cast<int>(subModel->sizeF())) {
+      throw DYNError(Error::MODELER, JacobianWrongBuild, subModel->modelType(), subModel->name(), jt.nbColStarted() - subModel->fDeb(),
+          subModel->sizeF());
+    }
+#endif
     if (!jt.withoutNan() || !jt.withoutInf()) {
+      logNanOrInfJacobianTerms(jt, *subModel);
       throw DYNError(Error::MODELER, SparseMatrixWithNanInf, subModel->modelType(), subModel->name());
     }
   }
@@ -451,6 +487,7 @@ ModelMulti::evalJtPrim(const double t, const double cj, SparseMatrix& jtPrim) {
   for (const auto& subModel : subModels_) {
     subModel->evalJtPrimSub(t, cj, rowOffset, jtPrim);
     if (!jtPrim.withoutNan() || !jtPrim.withoutInf()) {
+      logNanOrInfJacobianTerms(jtPrim, *subModel);
       throw DYNError(Error::MODELER, SparseMatrixWithNanInf, subModel->modelType(), subModel->name());
     }
   }
@@ -923,9 +960,34 @@ ModelMulti::checkConnects() {
   return connectOk;
 }
 
+string
+ModelMulti::getVariableNameNoCache(const int numVar) const {
+  for (const auto& subModel : subModels_) {
+    const int localIndex = numVar - subModel->yDeb();
+    if (localIndex >= 0 && static_cast<unsigned int>(localIndex) < subModel->sizeY())
+      return subModel->name() + "_" + subModel->xNames()[localIndex];
+  }
+  return "";
+}
+
+vector<string>
+ModelMulti::getOptionalVariableNames() const {
+  vector<string> names;
+  names.reserve(numVarsOptional_.size());
+  for (const auto numVarOptional : numVarsOptional_)
+    names.push_back(getVariableNameNoCache(numVarOptional));
+  return names;
+}
+
 void
 ModelMulti::getFInfos(const int globalFIndex, string& subModelName, int& localFIndex, string& fEquation) const {
-  if (globalFIndex >= connectorContainer_->getOffsetModel()) {
+  if (globalFIndex >= static_cast<int>(offsetFOptional_) && globalFIndex < sizeF_ && !numVarsOptional_.empty()) {
+    // fictitious equation X = 0 of an unconnected optional variable
+    localFIndex = globalFIndex - static_cast<int>(offsetFOptional_);
+    const int numVarOptional = *std::next(numVarsOptional_.begin(), localFIndex);
+    subModelName = "Optional variable";
+    fEquation = getVariableNameNoCache(numVarOptional) + " = 0 (unconnected optional variable)";
+  } else if (globalFIndex >= connectorContainer_->getOffsetModel()) {
     connectorContainer_->getConnectorInfos(globalFIndex, subModelName, localFIndex, fEquation);
   } else {
     const auto iter = mapAssociationF_.find(globalFIndex);
@@ -1095,8 +1157,9 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "X variables init" << Trace::endline;
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   for (const auto& subModel : subModels_) {
-    for (const auto& xNameInit : subModel->xNamesInit()) {
-       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << xNameInit << Trace::endline;
+    const vector<string>& xNamesInit = subModel->xNamesInit();
+    for (std::size_t j = 0; j < xNamesInit.size(); ++j) {
+       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << xNamesInit[j] << " (local " << j << ")" << Trace::endline;
        ++nVar;
     }
   }
@@ -1105,8 +1168,10 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "X calculated variables init" << Trace::endline;
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   for (const auto& subModel : subModels_) {
-    for (const auto& xCalculatedVarNameInit : subModel->getCalculatedVarNamesInit()) {
-       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << xCalculatedVarNameInit << Trace::endline;
+    const vector<string>& calculatedVarNamesInit = subModel->getCalculatedVarNamesInit();
+    for (std::size_t j = 0; j < calculatedVarNamesInit.size(); ++j) {
+       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << calculatedVarNamesInit[j] << " (local " << j << ")"
+           << Trace::endline;
        ++nVar;
     }
   }
@@ -1115,8 +1180,9 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "Z variables init" << Trace::endline;
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   for (const auto& subModel : subModels_) {
-    for (const auto& zNameInit : subModel->zNamesInit()) {
-      Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << zNameInit << Trace::endline;
+    const vector<string>& zNamesInit = subModel->zNamesInit();
+    for (std::size_t j = 0; j < zNamesInit.size(); ++j) {
+      Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << zNamesInit[j] << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }
@@ -1129,12 +1195,14 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   const std::vector<propertyContinuousVar_t>& modelYType = getYType();
   for (const auto& subModel : subModels_) {
-    for (const auto& xName : subModel->xNames()) {
-      const std::string varName = subModel->name() + " | " + xName;
+    const vector<string>& xNames = subModel->xNames();
+    for (std::size_t j = 0; j < xNames.size(); ++j) {
+      const std::string varName = subModel->name() + " | " + xNames[j];
       if (withVariableType) {
-        Trace::debug(Trace::variables()) << nVar << " " << varName << " ¦ " << propertyVar2Str(modelYType[nVar]) << Trace::endline;
+        Trace::debug(Trace::variables()) << nVar << " " << varName << " (local " << j << ")" << " ¦ " << propertyVar2Str(modelYType[nVar])
+            << Trace::endline;
       } else {
-        Trace::debug(Trace::variables()) << nVar << " " << varName << Trace::endline;
+        Trace::debug(Trace::variables()) << nVar << " " << varName << " (local " << j << ")" << Trace::endline;
       }
       ++nVar;
     }
@@ -1150,9 +1218,10 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "X calculated variables" << Trace::endline;
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   for (const auto& subModel : subModels_) {
-    for (const auto& calculatedVarName : subModel->getCalculatedVarNames()) {
-      const std::string varName = subModel->name() + " | " + calculatedVarName;
-      Trace::debug(Trace::variables()) << nVar << " " << varName << Trace::endline;
+    const vector<string>& calculatedVarNames = subModel->getCalculatedVarNames();
+    for (std::size_t j = 0; j < calculatedVarNames.size(); ++j) {
+      const std::string varName = subModel->name() + " | " + calculatedVarNames[j];
+      Trace::debug(Trace::variables()) << nVar << " " << varName << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }
@@ -1161,8 +1230,9 @@ void ModelMulti::printVariableNames(const bool withVariableType) {
   Trace::debug(Trace::variables()) << "Z variables" << Trace::endline;
   Trace::debug(Trace::variables()) << "------------------------------" << Trace::endline;
   for (const auto& subModel : subModels_) {
-    for (const auto& zName : subModel->zNames()) {
-       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << zName << Trace::endline;
+    const vector<string>& zNames = subModel->zNames();
+    for (std::size_t j = 0; j < zNames.size(); ++j) {
+       Trace::debug(Trace::variables()) << nVar << " " << subModel->name() << " ¦ " << zNames[j] << " (local " << j << ")" << Trace::endline;
        ++nVar;
     }
   }
@@ -1184,7 +1254,7 @@ void ModelMulti::printEquations() {
   for (const auto& subModel : subModels_) {
     for (unsigned int j = 0 ; j < subModel->sizeFInit() ; ++j) {
       Trace::debug(Trace::equations()) << nVar << " " << subModel->getFequationByLocalIndex(j) <<
-          " model: " << subModel->name() <<  Trace::endline;
+          " model: " << subModel->name() << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }
@@ -1196,11 +1266,11 @@ void ModelMulti::printEquations() {
   for (const auto& subModel : subModels_) {
     for (unsigned int j = 0 ; j < subModel->sizeF() ; ++j) {
       Trace::debug(Trace::equations()) << nVar << " " << subModel->getFequationByLocalIndex(j) <<
-          " model: " << subModel->name() << Trace::endline;
+          " model: " << subModel->name() << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }
-  connectorContainer_->printEquations();
+  connectorContainer_->printEquations(getOptionalVariableNames());
 
   setIsInitProcess(true);
   nVar = 0;
@@ -1210,7 +1280,7 @@ void ModelMulti::printEquations() {
   for (const auto& subModel : subModels_) {
     for (unsigned int j = 0 ; j < subModel->sizeGInit() ; ++j) {
       Trace::debug(Trace::equations()) << nVar << " " << subModel->getGequationByLocalIndex(j) <<
-          " model: " << subModel->name() <<  Trace::endline;
+          " model: " << subModel->name() << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }
@@ -1222,7 +1292,7 @@ void ModelMulti::printEquations() {
   for (const auto& subModel : subModels_) {
     for (unsigned int j = 0 ; j < subModel->sizeG() ; ++j) {
       Trace::debug(Trace::equations()) << nVar << " " << subModel->getGequationByLocalIndex(j) <<
-          " model: " << subModel->name() << Trace::endline;
+          " model: " << subModel->name() << " (local " << j << ")" << Trace::endline;
       ++nVar;
     }
   }

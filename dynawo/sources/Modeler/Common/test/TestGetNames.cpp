@@ -263,6 +263,29 @@ void SubModelMock2::defineVariables(std::vector<boost::shared_ptr<Variable> >& v
   variables.push_back(VariableNativeFactory::create("VarF2", FLOW, true));
 }
 
+class SubModelMockOptional : public SubModelMock0 {
+ public:
+  SubModelMockOptional() : SubModelMock0(2, 0) {
+    sizeF_ = 1;
+  }
+
+  void defineVariables(std::vector<boost::shared_ptr<Variable> >& variables) override;
+
+  void evalStaticYType() override {
+    yType_[0] = OPTIONAL_EXTERNAL;
+    yType_[1] = ALGEBRAIC;
+  }
+
+  void setFequations() override {
+    fEquationIndex_[0] = "EqAlg";
+  }
+};
+
+void SubModelMockOptional::defineVariables(std::vector<boost::shared_ptr<Variable> >& variables) {
+  variables.push_back(VariableNativeFactory::create("VarOpt", CONTINUOUS, true));
+  variables.push_back(VariableNativeFactory::create("VarAlg", CONTINUOUS, true));
+}
+
 TEST(TestGetName, getVariableName) {
   ModelMulti model;
   boost::shared_ptr<DYN::SubModel> sub = boost::make_shared<DYN::SubModelMock1>(2, 1);
@@ -308,6 +331,32 @@ TEST(TestGetName, getFInfos) {
   ASSERT_EQ("MOCK2", name);
   ASSERT_EQ(0, index);
   ASSERT_EQ("Eq2_1", eq);
+}
+
+TEST(TestGetName, getFInfosOptionalEquation) {
+  ModelMulti model;
+  boost::shared_ptr<DYN::SubModel> sub = boost::make_shared<DYN::SubModelMockOptional>();
+  sub->name("MOCK");
+  model.addSubModel(sub, "");
+
+  model.initBuffers();
+  model.setFequationsModel();
+
+  // one equation of the submodel + one fictitious equation X = 0 for the unconnected optional variable
+  ASSERT_EQ(2, model.sizeF());
+
+  std::string name;
+  int index;
+  std::string eq;
+  model.getFInfos(0, name, index, eq);
+  ASSERT_EQ("MOCK", name);
+  ASSERT_EQ(0, index);
+  ASSERT_EQ("EqAlg", eq);
+
+  model.getFInfos(1, name, index, eq);
+  ASSERT_EQ("Optional variable", name);
+  ASSERT_EQ(0, index);
+  ASSERT_EQ("MOCK_VarOpt = 0 (unconnected optional variable)", eq);
 }
 
 }  // namespace DYN

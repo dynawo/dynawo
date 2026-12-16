@@ -201,10 +201,12 @@ class ConnectorContainer {
   void printConnectors() const;
 
   /**
-   * @brief print informations about the equations stored in the container
+   * @brief print informations about the equations stored in the container,
+   * followed by the fictitious equations (X = 0) of the unconnected optional variables
    *
+   * @param optionalVariableNames names of the unconnected optional variables, in the order of their fictitious equations
    */
-  void printEquations() const;
+  void printEquations(const std::vector<std::string>& optionalVariableNames) const;
 
   /**
    * @brief get connector's information according to it global index in F matrix

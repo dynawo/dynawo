@@ -358,7 +358,7 @@ ConnectorContainer::printConnectors() const {
 }
 
 void
-ConnectorContainer::printEquations() const {
+ConnectorContainer::printEquations(const std::vector<std::string>& optionalVariableNames) const {
   int offset = 0;
   for (const auto& yConnector : yConnectors_) {
     if (yConnector->connectedSubModels().empty()) {
@@ -392,6 +392,13 @@ ConnectorContainer::printEquations() const {
     const int numEq = offsetModel_ + offset;
     Trace::debug(Trace::equations()) << numEq << " " << ss.str() << Trace::endline;
     ++offset;
+  }
+
+  // fictitious equations of the unconnected optional variables, placed after the continuous connectors
+  const int offsetOptional = offsetModel_ + static_cast<int>(nbContinuousConnectors());
+  for (std::size_t i = 0; i < optionalVariableNames.size(); ++i) {
+    Trace::debug(Trace::equations()) << offsetOptional + static_cast<int>(i) << " " << optionalVariableNames[i]
+        << " = 0 (unconnected optional variable)" << Trace::endline;
   }
 }
 

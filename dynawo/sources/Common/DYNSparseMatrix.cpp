@@ -79,10 +79,12 @@ SparseMatrix::addStructuralTerm(const int row, const double val) {
   ++nbTerm_;
   if (std::isnan(val)) {   // right way to check is the value is a NaN value
     withoutNan_ = false;
+    nanOrInfTerms_.emplace_back(row, iAp_ - 1);
   }
 
   if (std::isinf(val)) {  // if val is INFINITY
     withoutInf_ = false;
+    nanOrInfTerms_.emplace_back(row, iAp_ - 1);
   }
 }
 
@@ -107,6 +109,7 @@ SparseMatrix::init(const int nbRow, const int nbCol) {
 
   withoutNan_ = true;
   withoutInf_ = true;
+  nanOrInfTerms_.clear();
 }
 
 void
@@ -258,8 +261,12 @@ void SparseMatrix::getRowColIndicesFromPosition(const unsigned int position, int
 SparseMatrix::CheckError
 SparseMatrix::check() const {
   // check all lines are not zeros
+  // only the iAi_ stored terms are relevant: Ai_ is allocated by blocks and its unused part is filled with 0
+  vector<bool> rowWithTerm(nbRow_, false);
+  for (int ind = 0; ind < iAi_; ++ind)
+    rowWithTerm[Ai_[ind]] = true;
   for (unsigned int i = 0; i < static_cast<unsigned int>(nbRow_); i++) {
-    if (std::find(Ai_.begin(), Ai_.end(), i) == Ai_.end()) {
+    if (!rowWithTerm[i]) {
       return CheckError(CHECK_ZERO_ROW, i);
     }
   }

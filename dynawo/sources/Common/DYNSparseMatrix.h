@@ -20,6 +20,7 @@
 #ifndef COMMON_DYNSPARSEMATRIX_H_
 #define COMMON_DYNSPARSEMATRIX_H_
 
+#include <utility>
 #include <vector>
 #include <boost/shared_ptr.hpp>
 #include <unordered_set>
@@ -187,6 +188,24 @@ class SparseMatrix {
   }
 
   /**
+   * @brief getter of the terms with a NaN or infinite value
+   *
+   * @return (row, column) indices of each NaN or infinite term, in insertion order
+   */
+  inline const std::vector<std::pair<int, int> >& getNanOrInfTerms() const {
+    return nanOrInfTerms_;
+  }
+
+  /**
+   * @brief getter of the number of columns already started with changeCol()
+   *
+   * @return number of columns already started
+   */
+  inline int nbColStarted() const {
+    return iAp_;
+  }
+
+  /**
    * @brief getter of the number of elements stored in the matrix
    * @return number of elements stored in the matrix
    */
@@ -261,6 +280,7 @@ class SparseMatrix {
  private:
   bool withoutNan_;  ///< @b true if there isn't any NaN value in the Sparse Matrix
   bool withoutInf_;  ///< @b true if there isn't any infinite value in the Sparse Matrix
+  std::vector<std::pair<int, int> > nanOrInfTerms_;  ///< (row, column) indices of the NaN or infinite terms
   // @b index begins with the zero value (0<=i<nbRow_, 0<=j<nbCol_)
   int nbRow_;  ///< number of row in the sparse Matrix structure
   int nbCol_;  ///< number of column in the sparse Matrix structure

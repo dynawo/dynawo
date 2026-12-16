@@ -147,6 +147,18 @@ class SolverKINAlgRestoration : public SolverKINCommon, private boost::noncopyab
   void setCheckJacobian(const bool checkJacobian) {
     checkJacobian_ = checkJacobian;
   }
+
+  /**
+   * @brief Check jacobian
+   *
+   * @throw exceptions if jacobian is incorrect
+   *
+   * @param smj the reduced jacobian to check (without the ignored equations and variables)
+   * @param model the model currently used
+   * @param indexF global index of each equation kept in the reduced jacobian
+   * @param indexY global index of each variable kept in the reduced jacobian
+   */
+  static void checkJacobian(const SparseMatrix& smj, Model& model, const std::vector<int>& indexF, const std::vector<int>& indexY);
 #endif
 
   /**
@@ -219,18 +231,6 @@ class SolverKINAlgRestoration : public SolverKINCommon, private boost::noncopyab
   */
   void updateKINSOLSettings(double fnormtol, double initialaddtol, double scsteptol, double mxnewtstep,
                             int msbset, int mxiter, int printfl) const;
-
-#if _DEBUG_
-  /**
-   * @brief Check jacobian
-   *
-   * @throw exceptions if jacobian is incorrect
-   *
-   * @param smj the jacobian to check
-   * @param model the model currelty used
-   */
-  static void checkJacobian(const SparseMatrix& smj, Model& model);
-#endif
 
   /**
   * @brief save state before performing algebraic restoration

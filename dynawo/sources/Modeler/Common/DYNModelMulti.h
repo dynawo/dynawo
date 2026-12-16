@@ -424,6 +424,22 @@ class ModelMulti : public Model, private boost::noncopyable {
   boost::shared_ptr<SubModel> findSubModelByName(const std::string& name) const;
 
   /**
+   * @brief get the name of a variable from its global index, without using the yNames_ cache
+   *
+   * @param numVar global index of the variable
+   *
+   * @return name of the variable (subModel name + "_" + variable name), empty if not found
+   */
+  std::string getVariableNameNoCache(int numVar) const;
+
+  /**
+   * @brief get the names of the unconnected optional variables, in the order of their fictitious equations
+   *
+   * @return names of the unconnected optional variables
+   */
+  std::vector<std::string> getOptionalVariableNames() const;
+
+  /**
    * @brief find all subModels created from a library thanks to its name
    *
    * @param libName name of the library used to create subModels

@@ -37,6 +37,7 @@
 #include "DYNSolverKINCommon.h"
 #include "DYNSolverKINEuler.h"
 #include "DYNSolverKINAlgRestoration.h"
+#include "DYNSparseMatrix.h"
 #include "DYNModeler.h"
 #include "DYNModel.h"
 #include "DYNModelMulti.h"
@@ -295,6 +296,66 @@ TEST(AlgebraicSolvers, testModifySettings) {
 
   ASSERT_EQ(SolverKINAlgRestoration::stringFromMode(SolverKINAlgRestoration::KIN_ALGEBRAIC), "algebraic");
   ASSERT_EQ(SolverKINAlgRestoration::stringFromMode(SolverKINAlgRestoration::KIN_DERIVATIVES), "derivatives");
+}
+
+TEST(AlgebraicSolvers, testCheckJacobianGlobalIndices) {
+  // The checked jacobian is reduced (ignored equations and variables are erased): the error must report
+  // the global index and name of the faulty variable or equation, not the ones at the reduced index
+  std::shared_ptr<Model> model = initModelFromDyd("dyd/solverTestAlpha.dyd");
+  model->setFequationsModel();
+  ASSERT_EQ(model->sizeY(), 2);
+  ASSERT_EQ(model->sizeF(), 2);
+  // reduced index i corresponds to global index 1 - i
+  const std::vector<int> reversedIndices = {1, 0};
+
+  std::string subModelName;
+  int localFIndex;
+  std::string equation0;
+  model->getFInfos(0, subModelName, localFIndex, equation0);
+  std::string equation1;
+  model->getFInfos(1, subModelName, localFIndex, equation1);
+  ASSERT_FALSE(equation0.empty());
+  ASSERT_FALSE(equation1.empty());
+  ASSERT_NE(equation0, equation1);
+  const std::string variable0 = model->getVariableName(0);
+  const std::string variable1 = model->getVariableName(1);
+
+  // zero row at reduced index 1: variable of global index 0
+  SparseMatrix smjZeroRow;
+  smjZeroRow.init(2, 2);
+  smjZeroRow.changeCol();
+  smjZeroRow.addTerm(0, 1.);
+  smjZeroRow.changeCol();
+  smjZeroRow.addTerm(0, 1.);
+  ASSERT_EQ(smjZeroRow.check().code, SparseMatrix::CHECK_ZERO_ROW);
+  ASSERT_EQ(smjZeroRow.check().info, 1U);
+  ASSERT_THROW_DYNAWO(SolverKINAlgRestoration::checkJacobian(smjZeroRow, *model, reversedIndices, reversedIndices), Error::SOLVER_ALGO,
+                      KeyError_t::SolverJacobianWithNulRow);
+  try {
+    SolverKINAlgRestoration::checkJacobian(smjZeroRow, *model, reversedIndices, reversedIndices);
+  } catch (const Error& e) {
+    const std::string message = e.what();
+    ASSERT_NE(message.find(variable0), std::string::npos);
+    ASSERT_EQ(message.find(variable1), std::string::npos);
+  }
+
+  // zero column at reduced index 1: equation of global index 0
+  SparseMatrix smjZeroColumn;
+  smjZeroColumn.init(2, 2);
+  smjZeroColumn.changeCol();
+  smjZeroColumn.addTerm(0, 1.);
+  smjZeroColumn.addTerm(1, 1.);
+  smjZeroColumn.changeCol();
+  ASSERT_EQ(smjZeroColumn.check().code, SparseMatrix::CHECK_ZERO_COLUMN);
+  ASSERT_EQ(smjZeroColumn.check().info, 1U);
+  ASSERT_THROW_DYNAWO(SolverKINAlgRestoration::checkJacobian(smjZeroColumn, *model, reversedIndices, reversedIndices), Error::SOLVER_ALGO,
+                      KeyError_t::SolverJacobianWithNulColumn);
+  try {
+    SolverKINAlgRestoration::checkJacobian(smjZeroColumn, *model, reversedIndices, reversedIndices);
+  } catch (const Error& e) {
+    const std::string message = e.what();
+    ASSERT_NE(message.find(equation0), std::string::npos);
+  }
 }
 
 TEST(AlgebraicSolvers, testAnalyseFlag) {
