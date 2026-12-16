@@ -90,12 +90,12 @@ model DynGridFormingControlVSM "Control block of a Virtual Synchronous Machine (
     Placement(transformation(origin = {-66, 22}, extent = {{-16, -16}, {16, 16}})));
   Electrical.Controls.PEIR.BaseControls.GFM.VoltageControls.DynQSEM QSEM(IdConv0Pu = IdConv0Pu, IqConv0Pu = IqConv0Pu, LFilterPu = LTransformerPu, RFilterPu = RTransformerPu, UdFilter0Pu = voltageReferenceControl.UdRef0Pu, UdPcc0Pu = UdPcc0Pu, UqFilter0Pu = voltageReferenceControl.UqRef0Pu, UqPcc0Pu = UqPcc0Pu, XVIPu = XVIPu, Omega0Pu = Omega0Pu) annotation(
     Placement(transformation(origin = {-14, 22}, extent = {{-16, -16}, {16, 16}})));
-  Electrical.Controls.PEIR.BaseControls.GFM.PowerAngleControls.VSM VSM(H = H, PFilter0Pu = PFilter0Pu, PFilterRef0Pu = PFilterRef0Pu, kVSM = kVSM, Omega0Pu = Omega0Pu, Theta0 = Theta0) annotation(
+  Electrical.Controls.PEIR.BaseControls.GFM.PowerAngleControls.VSM VSM(H = H, PFilter0Pu = PFilter0Pu, PFilterRef0Pu = PFilterRef0Pu, kVSM = kVSM, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu, Theta0 = Theta0) annotation(
     Placement(transformation(origin = {-10, 80}, extent = {{-16, -16}, {16, 16}})));
   Dynawo.Electrical.Controls.PEIR.BaseControls.GFM.VoltageControls.VirtualImpedance2 VI(IMaxVIPu = IMaxVIPu, IdConv0Pu = IdConv0Pu, IqConv0Pu = IqConv0Pu, KpVI = KpVI, XRratio = XRratio, EpsVIUpPu = EpsVIUpPu, EpsVIDownPu = EpsVIDownPu) annotation(
     Placement(transformation(origin = {-69, -21}, extent = {{-17, -17}, {17, 17}})));
   // Current Saturation
-  PLL.PLL pll(Kp = Kp, Ki = Ki, u0Pu = u0Pu, OmegaMaxPu = OmegaMaxPLLPu, OmegaMinPu = OmegaMinPLLPu, omegaPLLPu(start = Omega0Pu), omegaRefPu(start = OmegaRef0Pu), limIntegrator(y_start = Omega0Pu - OmegaRef0Pu)) annotation(
+  PLL.PLL pll(Kp = Kp, Ki = Ki, u0Pu = u0Pu, OmegaMaxPu = OmegaMaxPLLPu, OmegaMinPu = OmegaMinPLLPu, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu) annotation(
     Placement(transformation(origin = {-78, 50}, extent = {{-6, -6}, {6, 6}})));
   BaseControls.CurrentLoops.DynCurrentLoop currentLoop(Kpc = Kpc, Kic = Kic, LFilterPu = LFilterPu, Kfd = Kfd, Kfq = Kfq, UdFilter0Pu = UdFilter0Pu, UqFilter0Pu = UqFilter0Pu, IdConv0Pu = IdConv0Pu, IqConv0Pu = IqConv0Pu, UdConv0Pu = UdConv0Pu, UqConv0Pu = UqConv0Pu, IdConvRef0Pu = IdConv0Pu, IqConvRef0Pu = IqConv0Pu, Omega0Pu = Omega0Pu) annotation(
     Placement(transformation(origin = {72, 24}, extent = {{-12, -12}, {12, 12}})));

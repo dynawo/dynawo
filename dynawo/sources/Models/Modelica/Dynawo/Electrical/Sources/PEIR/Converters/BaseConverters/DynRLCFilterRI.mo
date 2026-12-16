@@ -36,13 +36,14 @@ model DynRLCFilterRI "Dynamic RLC Filter in (RI) frame"
   Dynawo.Connectors.ACPower terminal2(V(re(start = uFilter0Pu.re), im(start = uFilter0Pu.im)), i(re(start = iPcc0Pu.re), im(start = iPcc0Pu.im))) annotation(
     Placement(transformation(origin = {110, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {114,-2}, extent = {{-15, -15}, {15, 15}})));
 
-  Modelica.Blocks.Interfaces.RealInput omegaPu(start = Omega0Pu) "Converter's frequency in pu (base omegaNom)" annotation(
+  Modelica.Blocks.Interfaces.RealInput omegaPu(start = OmegaRef0Pu) "Angular frequency used in the cross-coupling terms of the RI-frame equations (rotation speed of the RI reference frame) in pu (base omegaNom)" annotation(
     Placement(transformation(origin = {-120, 40}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {0, -120}, extent = {{-20, -20}, {20, 20}}, rotation = 90)));
 
   // Initial parameters
   parameter Types.ComplexVoltagePu uFilter0Pu "Start value of complex voltage at the filter terminal in pu (base UNom)";
   parameter Types.ComplexCurrentPu iPcc0Pu "Start value of complex current at the PCC terminal in pu (base UNom, SNom) (receptor convention)";
-  parameter Types.AngularVelocityPu Omega0Pu "Start value of the converter's frequency in pu (base omegaNom)";
+  parameter Types.AngularVelocityPu Omega0Pu "Start value of the physical frequency of the grid and converter in pu (base omegaNom), used to compute the steady-state phasors";
+  parameter Types.AngularVelocityPu OmegaRef0Pu = SystemBase.omegaRef0Pu "Start value of the omegaPu input (rotation speed of the RI reference frame) in pu (base omegaNom)";
 
   // Final parameters
   final parameter Types.ComplexCurrentPu iConv0Pu =  Complex(- iPcc0Pu.re - Omega0Pu * CPu * uFilter0Pu.im,

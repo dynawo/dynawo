@@ -73,9 +73,9 @@ model DynConverter "Converter physical part comprising an AVM voltage source, a 
     Placement(transformation(origin = {80, -36}, extent = {{-10, -10}, {10, 10}})));
   Controls.Utilities.TransformRItoDQ transformRItoDQIPcc(phi0 = Theta0, u0Pu(re = -changeofBaseSNom.iPcc0Pu.re, im = -changeofBaseSNom.iPcc0Pu.im)) annotation(
     Placement(transformation(origin = {82, -58}, extent = {{-10, -10}, {10, 10}})));
-  BaseConverters.DynRLCFilterRI RLCFilter(RPu = RFilterPu, LPu = LFilterPu, CPu = CFilterPu, uFilter0Pu = RLTransformer.uFilter0Pu, iPcc0Pu = RLTransformer.iPcc0Pu, Omega0Pu = Omega0Pu, omegaPu(start = OmegaRef0Pu)) annotation(
+  BaseConverters.DynRLCFilterRI RLCFilter(RPu = RFilterPu, LPu = LFilterPu, CPu = CFilterPu, uFilter0Pu = RLTransformer.uFilter0Pu, iPcc0Pu = RLTransformer.iPcc0Pu, Omega0Pu = Omega0Pu, OmegaRef0Pu = OmegaRef0Pu) annotation(
     Placement(transformation(origin = {48, 24}, extent = {{-9, -9}, {9, 9}}, rotation = -90)));
-  BaseConverters.DynRLTransformerRI RLTransformer(RPu = RTransformerPu, LPu = LTransformerPu, Omega0Pu = Omega0Pu, iPcc0Pu = changeofBaseSNom.iPcc0Pu, uPcc0Pu = changeofBaseSNom.uPcc0Pu, omegaPu(start = OmegaRef0Pu)) annotation(
+  BaseConverters.DynRLTransformerRI RLTransformer(RPu = RTransformerPu, LPu = LTransformerPu, Omega0Pu = Omega0Pu, iPcc0Pu = changeofBaseSNom.iPcc0Pu, uPcc0Pu = changeofBaseSNom.uPcc0Pu, OmegaRef0Pu = OmegaRef0Pu) annotation(
     Placement(transformation(origin = {49, -31}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
   Controls.WECC.Utilities.MeasurementsConverter measurementsPcc(SNom = SNom) annotation(
     Placement(transformation(origin = {50, -58}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
