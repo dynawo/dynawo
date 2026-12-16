@@ -41,6 +41,8 @@ set(MODEL_FILES
     PssKundur.mo
     PssKundur.extvar
     PssKundur.mandatoryParam
+    PssKundur2LeadLag.mo
+    PssKundur2LeadLag.mandatoryParam
     )
 
 #

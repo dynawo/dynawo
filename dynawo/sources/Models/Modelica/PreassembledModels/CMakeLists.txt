@@ -122,6 +122,7 @@ set(MODELICA_PREASSEMBLED_MODELS
   GeneratorSynchronousFourWindingsTGov3IEEX2A.xml
   GeneratorSynchronousFourWindingsVRKundur.xml
   GeneratorSynchronousFourWindingsVRKundurPssKundur.xml
+  GeneratorSynchronousFourWindingsVRKundurPssKundur2LeadLag.xml
   GeneratorSynchronousProportionalRegulationsInternalParameters.xml
   GeneratorSynchronousThreeWindings.xml
   GeneratorSynchronousThreeWindingsDTRI8.xml

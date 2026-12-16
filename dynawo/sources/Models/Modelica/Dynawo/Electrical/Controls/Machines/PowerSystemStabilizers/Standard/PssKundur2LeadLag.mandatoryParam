@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mandatoryParameters>
+  <mandatoryParameter name="KStab" type="DOUBLE"/>
+  <mandatoryParameter name="t1" type="DOUBLE"/>
+  <mandatoryParameter name="t2" type="DOUBLE"/>
+  <mandatoryParameter name="t3" type="DOUBLE"/>
+  <mandatoryParameter name="t4" type="DOUBLE"/>
+  <mandatoryParameter name="tW" type="DOUBLE"/>
+  <mandatoryParameter name="VsMinPu" type="DOUBLE"/>
+  <mandatoryParameter name="VsMaxPu" type="DOUBLE"/>
+</mandatoryParameters>
