@@ -31,6 +31,16 @@ class Alarm(Exception):
 def alarm_handler(signum, frame):
     raise Alarm
 
+##
+# Kill all subprocesses of a given process
+# @param proc_pid : the id of the parent process
+def kill_subprocess(proc_pid):
+    import psutil # only needed on timeout, not available in every environment
+    process = psutil.Process(proc_pid)
+    for proc in process.children(recursive=True):
+        proc.kill()
+    process.kill()
+
 class Job:
     def __init__(self):
         self.name_ = ""
