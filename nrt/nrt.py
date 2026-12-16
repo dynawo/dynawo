@@ -40,15 +40,6 @@ def get_last_child_pid(pid):
         child_pid = process.pid
     return child_pid
 
-##
-# Kill all subprocesses of a given process
-# @param proc_pid : the id of the parent process
-def kill_subprocess(proc_pid):
-    process = psutil.Process(proc_pid)
-    for proc in process.children(recursive=True):
-        proc.kill()
-    process.kill()
-
 CLEANR = re.compile('<.*?>|&([a-z0-9]+|#[0-9]{1,6}|#x[0-9a-f]{1,6});')
 
 def cleanHtml(raw_html):

@@ -26,10 +26,16 @@ except:
 
 class TestBasicNrtUtils(unittest.TestCase):
     def test_launch(self):
+        # launching a job without an installed launcher would trigger a full (silent) Dynawo build
+        launcher = os.path.join(os.environ.get("DYNAWO_INSTALL_DIR", ""), "bin", "launcher")
+        if not os.access(launcher, os.X_OK):
+            self.skipTest("Dynawo launcher not installed: " + launcher)
         case_path = os.path.join(os.path.dirname(__file__), "cases")
         test = nrtUtils.TestCase("case_0", "cases", "Test case", os.path.join(
             case_path, "IEEE14.jobs"), 1, "ALLOWED", [0])
-        test.launch(1)
+        test.launch(5)
+        self.assertFalse(test.tooLong_)
+        self.assertEqual(test.code_, 0)
 
 
 # the main function
