@@ -1074,29 +1074,20 @@ Simulation::simulate() {
         printHighestDerivativesValues();
 
       BitMask solverState = solver_->getState();
-      if (solverState.getFlags(ModeChange)) {
-        std::vector<double> zNew;
-        model_->getCurrentZ(zNew);
-        model_->setCurrentZ(zCurrent_);
-        // curve point before the event: calculated variables saved by the solver before the discrete update
-        updateCurves(!model_->restoreCalculatedVarForCurvesBeforeEvent());
-        model_->setCurrentZ(zNew);
-        model_->notifyTimeStep();
-        solver_->reinit();
-        model_->getCurrentZ(zCurrent_);
-        solver_->printSolve();
-        printHighestDerivativesValues();
-      } else if (solverState.getFlags(NotSilentZChange)
-          || solverState.getFlags(SilentZNotUsedInDiscreteEqChange)
-          || solverState.getFlags(SilentZNotUsedInContinuousEqChange)) {
+      if (!solverState.noFlagSet()) {
         std::vector<double> zNew;
         model_->getCurrentZ(zNew);
         model_->setCurrentZ(zCurrent_);
         updateCurves(!model_->restoreCalculatedVarForCurvesBeforeEvent());
         model_->setCurrentZ(zNew);
+        if (solverState.getFlags(ModeChange)) {
+          model_->notifyTimeStep();
+          solver_->reinit();
+          solver_->printSolve();
+          printHighestDerivativesValues();
+        }
         model_->getCurrentZ(zCurrent_);
       }
-
       if (isCheckCriteriaIter)
         model_->evalCalculatedVariables(tCurrent_, solver_->getCurrentY(), solver_->getCurrentYP(), zCurrent_);
 

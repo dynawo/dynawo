@@ -249,7 +249,7 @@ SolverCommonFixedTimeStep::calculateICCommon() {
   vectorYSave_.assign(vectorY_.begin(), vectorY_.end());
 
   // Updating discrete variable values and mode
-  model_->copyContinuousVariables(&vectorY_[0], &vectorYp_[0]);
+  model_->importContinuousVariables(&vectorY_[0], &vectorYp_[0]);
   model_->evalG(tSolve_, g0_);
   // evalZMode copies G1 into G0: G1 must hold the current root values
   g1_.assign(g0_.begin(), g0_.end());

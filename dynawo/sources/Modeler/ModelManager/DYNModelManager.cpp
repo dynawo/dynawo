@@ -568,7 +568,7 @@ ModelManager::evalJtPrim(const double t, const double cj, const int rowOffset, S
 
 void
 ModelManager::evalZ(const double t) {
-  if (sizeZ() > 0) {
+  // if (sizeZ() > 0) {
     setManagerTime(t);
 
     // setZomc reads the calculated variables through the cache (getCalculatedVar).
@@ -579,7 +579,7 @@ ModelManager::evalZ(const double t) {
       calculatedVarsUpToDate_ = true;
     }
     modelModelica()->setZomc();
-  }
+  // }
 }
 
 modeChangeType_t

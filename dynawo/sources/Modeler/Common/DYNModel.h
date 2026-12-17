@@ -99,7 +99,8 @@ class Model {
    * @param y current values of continuous variables
    * @param yp current values of the derivative of the continuous variables
    */
-  virtual void copyContinuousVariables(const double* y, const double* yp) = 0;
+  virtual void importContinuousVariables(const double* y, const double* yp) = 0;
+  virtual void exportContinuousVariables(double* y, double* yp) const = 0;
 
   /**
    * @brief restore the residual from a previous state

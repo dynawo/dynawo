@@ -414,7 +414,7 @@ SolverIDA::calculateIC(const double /*tEnd*/) {
 #endif
 
   // Updating discrete variable values and mode
-  model_->copyContinuousVariables(&vectorY_[0], &vectorYp_[0]);
+  model_->importContinuousVariables(&vectorY_[0], &vectorYp_[0]);
   model_->evalG(tSolve_, g0_);
   ++stats_.ngeInternal_;
   // evalZMode copies G1 into G0: G1 must hold the current root values
@@ -488,7 +488,7 @@ SolverIDA::calculateIC(const double /*tEnd*/) {
 #endif
     // Root stabilization
     change = false;
-    model_->copyContinuousVariables(&vectorY_[0], &vectorYp_[0]);
+    model_->importContinuousVariables(&vectorY_[0], &vectorYp_[0]);
     model_->evalG(tSolve_, g1_);
     ++stats_.ngeInternal_;
     if (!(std::equal(g0_.begin(), g0_.end(), g1_.begin()))) {
@@ -702,7 +702,7 @@ SolverIDA::evalG(realtype tres, N_Vector yy, N_Vector yp, realtype* gout,
 
   std::vector<state_g>& g1 = solver->getG1();
 
-  model.copyContinuousVariables(iyy, iyp);
+  model.importContinuousVariables(iyy, iyp);
   model.evalG(tres, g1);
 
   for (unsigned int i = 0 ; i < g1.size(); ++i) {
@@ -729,7 +729,7 @@ SolverIDA::evalJ(realtype tt, realtype cj,
   SparseMatrix smj;
   const int size = model.sizeY();
   smj.init(size, size);
-  model.copyContinuousVariables(iyy, iyp);
+  model.importContinuousVariables(iyy, iyp);
   model.evalJt(tt, cj, smj);
   SolverCommon::propagateMatrixStructureChangeToKINSOL(smj, JJ, size, &solver->lastRowVals_, solver->lastZeroPattern_,
                                                        solver->linearSolver_, true);
@@ -827,7 +827,7 @@ SolverIDA::solveStep(double tAim, double& tNxt) {
       break;
     case IDA_ROOT_RETURN:
       msg = "IDA_ROOT_RETURN";
-      model_->copyContinuousVariables(&vectorY_[0], &vectorYp_[0]);
+      model_->importContinuousVariables(&vectorY_[0], &vectorYp_[0]);
       model_->evalG(tNxt, g1_);
       ++stats_.ngeInternal_;
       evalZMode(g0_, g1_, tNxt);
@@ -964,6 +964,11 @@ SolverIDA::reinit() {
   int counter = 0;
   modeChangeType_t modeChangeType = model_->getModeChangeType();
   if (modeChangeType == NO_MODE) return;
+
+  if (modeChangeType == MODEL_REINIT_MODE) {
+    model_->exportContinuousVariables(&vectorY_[0], &vectorYp_[0]);
+    modeChangeType == DIFFERENTIAL_MODE;
+  }
 
   const bool evaluateOnlyMode = optimizeReinitAlgebraicResidualsEvaluations_;
   if (modeChangeType >= minimumModeChangeTypeForAlgebraicRestoration_) {

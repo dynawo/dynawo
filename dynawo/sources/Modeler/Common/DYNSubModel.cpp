@@ -806,10 +806,10 @@ void SubModel::defineNamesImpl(vector<shared_ptr<Variable> >& variables, vector<
 void
 SubModel::evalZSub(const double t) {
   setCurrentTime(t);
-  if (sizeZ() > 0) {
-    // compute each sub-model Z
-    evalZ(t);
-  }
+  // if (sizeZ() > 0) {
+  // compute each sub-model Z
+  evalZ(t);
+  // }
 }
 
 void

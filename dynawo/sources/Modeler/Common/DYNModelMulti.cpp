@@ -338,7 +338,7 @@ ModelMulti::printInitModelValues(const string& directory, const string& dumpFile
 }
 
 void
-ModelMulti::copyContinuousVariables(const double* y, const double* yp) {
+ModelMulti::importContinuousVariables(const double* y, const double* yp) {
   yLocal_.assign(y, y + sizeY());
   ypLocal_.assign(yp, yp + sizeY());
   // y/y' just changed, whether through a genuine evalF or a solver-internal interpolation (e.g.
@@ -346,6 +346,12 @@ ModelMulti::copyContinuousVariables(const double* y, const double* yp) {
   // evalF) -- any cached calculated variable is now potentially stale.
   for (const auto& subModel : subModels_)
     subModel->invalidateCalculatedVarsBuffer();
+}
+
+void
+ModelMulti::exportContinuousVariables(double* y, double* yp) const {
+  memcpy(y, yLocal_.data(), yLocal_.size() * sizeof(yLocal_[0]));
+  memcpy(yp, ypLocal_.data(), ypLocal_.size() * sizeof(ypLocal_[0]));
 }
 
 void ModelMulti::restoreResidual(const std::vector<double>& f) {
@@ -366,7 +372,7 @@ ModelMulti::evalF(const double t, const double* y, const double* yp, double* f) 
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer timer("ModelMulti::evalF");
 #endif
-  copyContinuousVariables(y, yp);
+  importContinuousVariables(y, yp);
 
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer* timer2 = new Timer("ModelMulti::evalF_subModels");
@@ -389,7 +395,7 @@ ModelMulti::evalFDiff(const double t, const double* y, const double* yp, double*
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer timer("ModelMulti::evalFDiff");
 #endif
-  copyContinuousVariables(y, yp);
+  importContinuousVariables(y, yp);
 
   for (const auto& subModel : subModels_)
     subModel->evalFDiffSub(t);
@@ -402,7 +408,7 @@ ModelMulti::evalFMode(const double t, const double* y, const double* yp, double*
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer timer("ModelMulti::evalFMode");
 #endif
-  copyContinuousVariables(y, yp);
+  importContinuousVariables(y, yp);
 
   for (unsigned int i = 0; i < subModels_.size(); ++i) {
     const auto& subModel = subModels_[i];
@@ -477,7 +483,7 @@ ModelMulti::evalZ(const double t) {
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer timer("ModelMulti::evalZ");
 #endif
-  if (sizeZ() == 0) return;
+  // if (sizeZ() == 0) return;
   // calculate Z by model
   for (const auto& subModel : subModels_)
     subModel->evalZSub(t);

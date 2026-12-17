@@ -403,7 +403,7 @@ class Factory:
         return len(self.reader.list_delay_defs)
 
     def keep_continous_modelica_reinit(self):
-        return False
+        return True
 
     ##
     # Indicates if additional relations should be created by the Python scripts
@@ -2415,6 +2415,10 @@ class Factory:
     # prepare the lines for the evalMode body
     # @param self : object pointer
     def prepare_for_evalmode(self):
+        self.list_for_evalmode.append("  std::cout << \"evalMode() at t = \" << t <<\"\\n\";\n")
+        self.list_for_evalmode.append("  std::cout << \"data->localData[0]->booleanVars[0] : \" << (data->localData[0]->booleanVars[0] ? \"true\" : \"false\") << \"\\n\";\n")
+        self.list_for_evalmode.append("  std::cout << \"data->simulationInfo->booleanVarsPre[0] : \" << (data->simulationInfo->booleanVarsPre[0] ? \"true\" : \"false\") << \"\\n\";\n")
+
         ptrn_calc_var = re.compile(r'SHOULD NOT BE USED - CALCULATED VAR \/\* (?P<varName>[ \w\$\.()\[\],]*) [\w\(\),\.]+ \*\/')
         index = 0
         calc_var_2_index = {}
@@ -2434,11 +2438,16 @@ class Factory:
         self.list_for_evalmode.extend(body)
 
         if (self.keep_continous_modelica_reinit()):
-            for var_name, eq_list in self.get_map_eq_reinit_continuous().iteritems():
+            for var_name, eq_list in self.get_map_eq_reinit_continuous().items():
                 for eq in eq_list:
                     self.list_for_evalmode.append("\n  // mode linked with " + var_name + "\n")
                     self.list_for_evalmode.extend (eq.get_body_for_evalmode())
+                    self.list_for_evalmode.extend("  modeChangeType = MODEL_REINIT_MODE;\n \n")
                     self.list_for_evalmode.append("\n")
+
+        self.list_for_evalmode.append("  std::cout << \"data->localData[0]->realVars[1] : \" << data->localData[0]->realVars[1] << \"\\n\";\n")
+        self.list_for_evalmode.append("  std::cout << \"data->simulationInfo->realVarsPre[1] : \" << data->simulationInfo->realVarsPre[1] << \"\\n\";\n")
+        self.list_for_evalmode.append("  std::cout << \"\\n\";\n")
 
         self.list_for_evalmode.append("  return modeChangeType;\n")
 

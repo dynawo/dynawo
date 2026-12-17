@@ -68,7 +68,8 @@ class ModelMulti : public Model, private boost::noncopyable {
   /**
    * @copydoc Model::copyContinuousVariables(const double* y, const double* yp)
    */
-  void copyContinuousVariables(const double* y, const double* yp) override;
+  void importContinuousVariables(const double* y, const double* yp) override;
+  void exportContinuousVariables(double* y, double* yp) const override;
 
   /**
    * @copydoc Model::restoreResidual(const std::vector<double>& f)
