@@ -43,6 +43,8 @@ set(MODELICA_PREASSEMBLED_MODELS
   DynGridFormingCCVSMPlantControlFull.xml
   DynGridFormingVSMPlantControlFull.xml
   DynGridFormingDroopPlantControlFull.xml
+  DynGridFormingVirtualSynchronousMachineVirtualPower.xml
+  DynGridFormingVirtualSynchronousMachineVirtualPowerPlantControlFull.xml
   DynLineRL.xml
   ElectronicLoad.xml
   EventConnectedStatus.xml

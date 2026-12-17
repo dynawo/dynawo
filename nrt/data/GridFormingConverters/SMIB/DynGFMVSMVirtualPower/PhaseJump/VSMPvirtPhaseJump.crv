@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite
+    of simulation tools for power systems.
+-->
+<curvesInput xmlns="http://www.rte-france.com/dynawo">
+  <!-- Grid phase jump -->
+  <curve model="Grid" variable="infiniteBus_UPhaseStep"/>
+  <!-- Quantities of Fig. 3.4 of the thesis -->
+  <!-- Measured and virtual active power (base SNom, generator convention) -->
+  <curve model="GFMPvirt" variable="GFMPvirt_control_PFilterPu"/>
+  <curve model="GFMPvirt" variable="GFMPvirt_control_virtualPower_PVirtPu"/>
+  <!-- Converter current: dq components, unsaturated and saturated reference modules (Imax = 1.2 pu) -->
+  <curve model="GFMPvirt" variable="GFMPvirt_control_currentSaturation_IConvRefPu"/>
+  <curve model="GFMPvirt" variable="GFMPvirt_control_currentSaturation_IConvSatRefPu"/>
+  <!-- Angle and frequency: delta = GFMPvirt_control_theta - infiniteBus_UPhase, with infiniteBus_UPhase = -0.05005810653501148 rad -->
+  <curve model="GFMPvirt" variable="GFMPvirt_control_theta"/>
+
+</curvesInput>

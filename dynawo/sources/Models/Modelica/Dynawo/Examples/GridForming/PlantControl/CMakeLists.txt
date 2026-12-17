@@ -15,6 +15,7 @@ set(MODEL_FILES
   DynGFMCCPlantControl.mo
   DynGFMDroopPlantControl.mo
   DynGFMVSMPlantControl.mo
+  DynGFMVSMVirtualPowerPlantControl.mo
   )
 
 #
