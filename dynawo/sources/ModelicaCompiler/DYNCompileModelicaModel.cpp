@@ -443,14 +443,24 @@ compileLib(const string& modelName, const string& compilationDir) {
 
   cmakeFile.close();
 
+  string cmake = "cmake";
+#if __linux__
+  // dynawo.sh puts the libraries bundled with Dynawo first in LD_LIBRARY_PATH: the system cmake (and the compiler and linker it calls)
+  // must be run with the library path of the system, as the bundled libraries may not be compatible with it (e.g. built against another ICU)
+  if (hasEnvVar("DYNAWO_ORIGINAL_LD_LIBRARY_PATH")) {
+    const string originalLdLibraryPath = getEnvVar("DYNAWO_ORIGINAL_LD_LIBRARY_PATH");
+    cmake = (originalLdLibraryPath.empty() ? "env -u LD_LIBRARY_PATH " : "env LD_LIBRARY_PATH=" + quoteShellArgument(originalLdLibraryPath) + " ") + cmake;
+  }
+#endif
+
   const string quotedCompilationDir = quoteShellArgument(compilationDir);
-  string compileLibCommand = "cmake -B" + quotedCompilationDir + " -H" + quotedCompilationDir
+  string compileLibCommand = cmake + " -B" + quotedCompilationDir + " -H" + quotedCompilationDir
                            + " -C" + quoteShellArgument(absolute("PreloadCache.cmake", scriptsDir))
 #if __linux__
-                           + " -DMODEL_NAME=" + modelName + " -DCMAKE_SKIP_BUILD_RPATH=True && { cmake --build " + quotedCompilationDir + " || cmake --build "
-                            + quotedCompilationDir + " > /dev/null; }";
+                           + " -DMODEL_NAME=" + modelName + " -DCMAKE_SKIP_BUILD_RPATH=True && { " + cmake + " --build " + quotedCompilationDir + " || "
+                           + cmake + " --build " + quotedCompilationDir + " > /dev/null; }";
 #else
-                           + " -DMODEL_NAME=" + modelName + " && cmake --build " + quotedCompilationDir;
+                           + " -DMODEL_NAME=" + modelName + " && " + cmake + " --build " + quotedCompilationDir;
 #endif
   bool doPrintLogs = true;
   string result = executeCommand(compileLibCommand, doPrintLogs);

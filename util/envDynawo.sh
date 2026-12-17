@@ -1126,16 +1126,24 @@ build_tests() {
   fi
   echo "Running nrtUtilsTests.py"
   ${DYNAWO_PYTHON_COMMAND} $DYNAWO_NRT_DIFF_DIR/test/nrtUtilsTests.py
+  RETURN_CODE=$?
   if [ ${RETURN_CODE} -ne 0 ]; then
     return ${RETURN_CODE}
   fi
   echo "Running defineTestReferenceTests.py"
   ${DYNAWO_PYTHON_COMMAND} $DYNAWO_NRT_DIFF_DIR/test/defineTestReferenceTests.py
+  RETURN_CODE=$?
   if [ ${RETURN_CODE} -ne 0 ]; then
     return ${RETURN_CODE}
   fi
   echo "Running testListMandatoryParameters.py"
   ${DYNAWO_PYTHON_COMMAND} $DYNAWO_MANDATORY_PARAM_DIR/test/testListMandatoryParameters.py
+  RETURN_CODE=$?
+  if [ ${RETURN_CODE} -ne 0 ]; then
+    return ${RETURN_CODE}
+  fi
+  echo "Running updateXML tests"
+  ${DYNAWO_PYTHON_COMMAND} $DYNAWO_UPDATE_XML_DIR/content/test/test.py
   RETURN_CODE=$?
   if [ ${RETURN_CODE} -ne 0 ]; then
     return ${RETURN_CODE}

@@ -61,17 +61,13 @@ model BasePCS "Base model of the Power Collection System to be extended in the W
     Placement(visible = true, transformation(origin = {25, 39}, extent = {{5, -5}, {-5, 5}}, rotation = 0)));
   Modelica.Blocks.Sources.RealExpression PRegPuSnExtern(y = -SystemBase.SnRef/SNom*PPccPu) annotation(
     Placement(visible = true, transformation(origin = {59, 19.5}, extent = {{13, -7.5}, {-13, 7.5}}, rotation = 0)));
-  Modelica.Blocks.Math.Gain gain(k = SNom/SystemBase.SnRef) annotation(
-    Placement(visible = true, transformation(origin = {64, 104}, extent = {{4, -4}, {-4, 4}}, rotation = 0)));
-  Modelica.Blocks.Math.Gain gain1(k = SNom/SystemBase.SnRef) annotation(
-    Placement(visible = true, transformation(origin = {64, 89}, extent = {{4, -4}, {-4, 4}}, rotation = 0)));
   Modelica.ComplexBlocks.ComplexMath.ComplexToReal complexToReal2 annotation(
     Placement(visible = true, transformation(origin = {99, 100}, extent = {{5, -5}, {-5, 5}}, rotation = 0)));
   Modelica.ComplexBlocks.ComplexMath.ComplexToReal complexToReal3 annotation(
     Placement(visible = true, transformation(origin = {99, 70}, extent = {{5, -5}, {-5, 5}}, rotation = 0)));
   Dynawo.Electrical.Transformers.TransformersFixedTap.TransformerFixedRatio HvTfo(BPu = BPcsPu*SNom/SystemBase.SnRef, GPu = GPcsPu*SNom/SystemBase.SnRef, RPu = RPcsPu*SystemBase.SnRef/SNom, XPu = XPcsPu*SystemBase.SnRef/SNom, rTfoPu = rTfoPu) annotation(
     Placement(visible = true, transformation(origin = {90, 0}, extent = {{10, -10}, {-10, 10}}, rotation = 0)));
-  Modelica.ComplexBlocks.Sources.ComplexExpression complexExpr(y = ComplexMath.conj(Complex(PPccPu, QPccPu)/uPccPu)) annotation(
+  Modelica.ComplexBlocks.Sources.ComplexExpression complexExpr(y = -ComplexMath.conj(Complex(PPccPu, QPccPu)/uPccPu)) annotation(
     Placement(transformation(origin = {134, 84}, extent = {{10, -10}, {-10, 10}})));
   Dynawo.NonElectrical.Blocks.Complex.ComplexToPolar complexToPolar annotation(
     Placement(transformation(origin = {-40, 80}, extent = {{5, -5}, {-5, 5}}, rotation = -90)));
@@ -127,12 +123,8 @@ equation
     Line(points = {{93, 57}, {90, 57}, {90, 66}, {31, 66}}, color = {0, 0, 127}));
   connect(complexToReal1.im, switch3.u3) annotation(
     Line(points = {{93, 81}, {31, 81}}, color = {0, 0, 127}));
-  connect(gain1.y, switch3.u1) annotation(
-    Line(points = {{60, 89}, {32, 89}}, color = {0, 0, 127}));
   connect(complexToReal1.re, switch4.u3) annotation(
     Line(points = {{93, 87}, {90, 87}, {90, 96}, {31, 96}}, color = {0, 0, 127}));
-  connect(gain.y, switch4.u1) annotation(
-    Line(points = {{60, 104}, {32, 104}}, color = {0, 0, 127}));
   connect(HvMeasurements.uPu, complexToReal3.u) annotation(
     Line(points = {{116, 6}, {116, 70}, {106, 70}}, color = {85, 170, 255}));
   connect(complexToReal3.im, switch2.u1) annotation(
@@ -141,10 +133,10 @@ equation
     Line(points = {{94, 74}, {32, 74}}, color = {0, 0, 127}));
   connect(HvMeasurements.iPu, complexToReal2.u) annotation(
     Line(points = {{118, 6}, {118, 100}, {106, 100}}, color = {85, 170, 255}));
-  connect(complexToReal2.re, gain.u) annotation(
-    Line(points = {{94, 104}, {68, 104}}, color = {0, 0, 127}));
-  connect(complexToReal2.im, gain1.u) annotation(
-    Line(points = {{94, 97}, {80, 97}, {80, 89}, {68, 89}}, color = {0, 0, 127}));
+  connect(complexToReal2.re, switch4.u1) annotation(
+    Line(points = {{94, 104}, {32, 104}}, color = {0, 0, 127}));
+  connect(complexToReal2.im, switch3.u1) annotation(
+    Line(points = {{94, 97}, {80, 97}, {80, 89}, {60, 89}, {32, 89}}, color = {0, 0, 127}));
   connect(HvMeasurements.PPu, switch.u1) annotation(
     Line(points = {{112, 6}, {112, 27}, {31, 27}}, color = {0, 0, 127}));
   connect(HvMeasurements.QPu, switch5.u1) annotation(

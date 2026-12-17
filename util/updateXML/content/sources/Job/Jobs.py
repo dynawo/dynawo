@@ -21,6 +21,7 @@ from collections import Counter
 from ..utils.Common import *
 from .JobData import JobData
 from ..Dyd.Dyds import Dyds
+from ..Par.Parset import start_new_update_pass
 from ..utils.UpdateXMLExceptions import *
 
 
@@ -208,6 +209,7 @@ class Jobs:
                 log_filepath = os.path.join(outputs_dir_path, log_filename)
                 with open(log_filepath, 'a') as logfile:
                     print(update_module.update.ticket_number, file=logfile)
+            start_new_update_pass()  # a parset shared by several models is migrated once per update function
             update_module.update(self)
         self.__generate_configuration_files()
 
@@ -308,10 +310,11 @@ class Jobs:
                 if not re.match(r'^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(\.[0-9])?[0-9]*$', module_version):
                     invalid_update_files.append(update_file)
                     continue
+                module_version_tuple = tuple(map(int, module_version.split('.')))
                 min_limit_version = (self.__dynawo_origin[0], self.__dynawo_origin[1], self.__dynawo_origin[2]+1)
                 max_limit_version = (self.__dynawo_version[0], self.__dynawo_version[1], self.__dynawo_version[2]+1)
-                if min_limit_version < tuple(map(int, module_version.split('.'))) < max_limit_version:
-                    unsorted_update_modules_list.append(update_filepath)
+                if min_limit_version < module_version_tuple < max_limit_version:
+                    unsorted_update_modules_list.append((module_version_tuple, update_filepath))
 
         if len(duplicate_update_file_names) != 0:
             for duplicate_update_file_name in duplicate_update_file_names:
@@ -325,13 +328,8 @@ class Jobs:
             print("Error : Patch files between version " + '.'.join(map(str, self.__dynawo_origin)) + "+ and " + '.'.join(map(str, self.__dynawo_version)) + " not found")
             sys.exit(1)
 
-        sorted_update_modules_list = sorted(unsorted_update_modules_list, key=lambda update_filepath: (
-        int(os.path.basename(update_filepath).replace("update","").split(".")[0]),
-        int(os.path.basename(update_filepath).split(".")[1]),
-        int(os.path.basename(update_filepath).split(".")[2]),
-        int(os.path.basename(update_filepath).split(".")[3]),
-        int(os.path.basename(update_filepath).count(".")),
-        int(os.path.basename(update_filepath).split(".")[-2])))
+        # numerical order on the version numbers, whatever the main update script name: 1.8.0.1 < 1.8.0.1.2 < 1.8.0.2
+        sorted_update_modules_list = [update_filepath for _, update_filepath in sorted(unsorted_update_modules_list)]
         return sorted_update_modules_list
 
     def __filter_update_modules(self, sorted_update_modules_filepath_list):
@@ -527,4 +525,11 @@ class Jobs:
 
 
 def format_xml_tree(root_element):
-    lxml.etree.indent(root_element, space="  ")
+    indentation = "  "
+    lxml.etree.indent(root_element, space=indentation)
+    # lxml does not modify the text of an element without children: if all the children of an element were removed,
+    # its closing tag keeps the indentation of its former children
+    for elem in root_element.iter(lxml.etree.Element):
+        if len(elem) == 0 and elem.text is not None and "\n" in elem.text and elem.text.strip() == "":
+            depth = sum(1 for _ in elem.iterancestors())
+            elem.text = "\n" + indentation * depth

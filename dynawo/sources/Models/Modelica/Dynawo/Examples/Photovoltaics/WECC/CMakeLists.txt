@@ -12,6 +12,11 @@ set(MODEL_FILES
   package.mo
   package.order
   PVCurrentSource.mo
+  PVCurrentSource2.mo
+  PVCurrentSource2Freeze.mo
+  PVCurrentSource2RefFlag0.mo
+  PVCurrentSource2RefFlag2.mo
+  PVCurrentSource2SNom200.mo
   PVVoltageSource2.mo
   PVVoltageSource4.mo
   PVVoltageSourceNoPPC.mo

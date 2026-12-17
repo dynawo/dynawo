@@ -11,7 +11,6 @@ within Dynawo.Electrical.Wind.WECC;
 *
 * This file is part of Dynawo, an hybrid C++/Modelica open source suite of simulation tools for power systems.
 */
-
 model WTG4BCurrentSource "WECC Wind Turbine model with a current source as interface with the grid"
   extends Dynawo.Electrical.Controls.PLL.ParamsPLL;
   extends Dynawo.Electrical.Controls.WECC.Parameters.REPC.ParamsREPC;
@@ -50,12 +49,12 @@ model WTG4BCurrentSource "WECC Wind Turbine model with a current source as inter
     QConv0Pu = QConv0Pu,
     QMaxREPCPu = QMaxREPCPu,
     QMinREPCPu = QMinREPCPu,
-    RcPu = RPu,
+    RcPu = RPu * SystemBase.SnRef / SNom,
     RefFlag = RefFlag,
     SNom = SNom,
     VCompFlag = VCompFlag,
-    VFrz = VFrz,
-    XcPu = XPu,
+    VFrzPu = VFrzPu,
+    XcPu = XPu * SystemBase.SnRef / SNom,
     iControl0Pu = iControl0Pu,
     tFilterPC = tFilterPC,
     tFt = tFt,
@@ -93,7 +92,7 @@ equation
 
   annotation(
     preferredView = "diagram",
-    Documentation(info = "<html><head></head><body><p> This block contains the generic WECC WTG model according to (in case page cannot be found, copy link in browser): <br><a href=\"https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf\">https://www.wecc.org/Reliability/WECC-Second-Generation-Wind-Turbine-Models-012314.pdf</a> </p>
+    Documentation(info = "<html><head></head><body><p> This block contains the generic WECC WTG model.</p>
 <p>This model could also be used for Photovoltaics current source modeling.</p><p> The overall model is structured as follows:
 </p><ul>
 <li> Main model: WECC_Wind with terminal connection and measurement inputs for P/Q/U/I. </li>
