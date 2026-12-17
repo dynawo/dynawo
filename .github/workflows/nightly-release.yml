@@ -237,6 +237,9 @@ jobs:
           apt-get install -y --no-install-recommends libzmq3-dev
           # cppzmq (zmq.hpp alone) is not packaged in Ubuntu 22.04
           curl -sSL -o /usr/local/include/zmq.hpp https://raw.githubusercontent.com/zeromq/cppzmq/v4.10.0/zmq.hpp
+          # libnorm-dev (needed by libzmq3-dev) pulls libxml2-dev, which depends on ICU 70: remove the headers so that
+          # the 3rd parties build their own libxml2 without ICU instead of bundling the system one
+          dpkg -r --force-depends libxml2-dev libicu-dev
 
       - name: Build
         run: |

@@ -73,6 +73,9 @@ where [option] can be:
 set_environment() {
   export_var_env DYNAWO_INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+  # keep the library path of the system: the system tools called by Dynawo (cmake during model compilation)
+  # must not load the libraries bundled in $DYNAWO_INSTALL_DIR/lib
+  export DYNAWO_ORIGINAL_LD_LIBRARY_PATH="${DYNAWO_ORIGINAL_LD_LIBRARY_PATH-$LD_LIBRARY_PATH}"
   export LD_LIBRARY_PATH="$DYNAWO_INSTALL_DIR/lib:$LD_LIBRARY_PATH"
 
   export_var_env DYNAWO_INSTALL_OPENMODELICA="$DYNAWO_INSTALL_DIR/OpenModelica"
