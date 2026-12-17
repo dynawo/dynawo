@@ -6,7 +6,7 @@
 # file, you can obtain one at http://mozilla.org/MPL/2.0/.
 # SPDX-License-Identifier: MPL-2.0
 #
-# This file is part of Dynawo, an hybrid C++/Modelica open source time domain simulation tool for power systems.
+# This file is part of Dynawo, a hybrid C++/Modelica open source time domain simulation tool for power systems.
 
 # - Find the external C library of the Modelica Standard Library
 # It is built as a static library by the Dynawo 3rd parties (see 3rdParty/modelicaexternalc)
