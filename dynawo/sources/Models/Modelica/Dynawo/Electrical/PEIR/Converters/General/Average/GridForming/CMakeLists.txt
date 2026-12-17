@@ -24,6 +24,7 @@ set(MODEL_FILES
   DynGFMDroop.mo
   DynGFMDroop.extvar
   DynGFMDroop.mandatoryParam
+  DynGFMTailorInertia.mo
   )
 
 #

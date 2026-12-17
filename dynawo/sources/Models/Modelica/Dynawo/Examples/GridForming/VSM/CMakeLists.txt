@@ -15,6 +15,8 @@ set(MODEL_FILES
   DynGFMCCVSMSmib.mo
   DynGFMVSMSmib.mo
   DynGFMVSMSmibConvPLL.mo
+  DynGFMTailorInertiaRoCoF.mo
+  DynGFMTailorInertiaSMIB.mo
   )
 
 #

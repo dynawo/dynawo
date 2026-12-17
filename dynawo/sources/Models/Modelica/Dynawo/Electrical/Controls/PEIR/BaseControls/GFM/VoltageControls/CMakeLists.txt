@@ -16,6 +16,7 @@ set(MODEL_FILES
   VirtualImpedance2.mo
   VirtualImpedance2CC.mo
   VoltageReferenceControl.mo
+  AvoidCurrent.mo
   )
 
 #

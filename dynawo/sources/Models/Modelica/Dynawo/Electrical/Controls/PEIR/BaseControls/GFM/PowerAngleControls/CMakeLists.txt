@@ -15,6 +15,8 @@ set(MODEL_FILES
   package.order
   VSM.mo
   CCVSM.mo
+  TailorInertia.mo
+  TpSelection.mo
   )
 
 #
