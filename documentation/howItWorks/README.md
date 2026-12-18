@@ -13,5 +13,11 @@ are built and linked, and how the simulation runs. It complements the user docum
 
 ## Contents
 
+- [Overview](overview.md): the main building blocks, and the path from the inputs to a solved system.
 - [Static models](staticModels/README.md): the static description of the network, independently of its
   input format, and its link with the dynamic models.
+- [Models](models/README.md): what a model is, its variables and equations, connections, parameters,
+  initialization, C++ and Modelica models.
+- [Solvers](solvers/README.md): time integration, events and modes, algebraic solvers.
+- [Simulation](simulation/README.md): inputs, simulation loop, outputs, dumps, real-time simulation.
+- [Glossary](glossary.md): the main terms used in these pages.

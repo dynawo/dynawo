@@ -1118,7 +1118,7 @@ In addition to these parameters, other have default values in the tool but could
 \end{itemize}
 
 The parameters names have an additional suffix when they are related to the algebraic equations restoration part (fnormtolAlg for restoration following a soft event, fnormtolAlgJ for a restoration following a tough event).
-In case of restoration following a soft event and only during solver initialization, AlgInit suffix is used. The default values are the same as with Alg suffix.
+In case of restoration following a soft event and only during solver initialization, AlgInit suffix is used (\textit{fnormtolAlgInit}, \textit{initialaddtolAlgInit}, \textit{scsteptolAlgInit}, \textit{mxnewtstepAlgInit}, \textit{msbsetAlgInit}, \textit{mxiterAlgInit}, \textit{printflAlgInit}). The default values are the same as with Alg suffix.
 The default values for all these parameters are the following ones:
 
 \begin{table}[h!]
@@ -1135,17 +1135,23 @@ scsteptol & 1e-4 & scsteptolAlg & 1e-4 & scsteptolAlgJ & 1e-4 \\
 mxnewtstep & 100 000 & mxnewtstepAlg & 100 000 & mxnewtstepAlgJ & 100 000 \\
 msbset & 10 & msbsetAlg & 5 & msbsetAlgJ & 1 \\
 mxiter & 15 & mxiterAlg & 30 & mxiterAlgJ & 50 \\
-printfl & 0 & prinflAlg & 0 & printflAlgJ & 0 \\
+printfl & 0 & printflAlg & 0 & printflAlgJ & 0 \\
 \bottomrule
 \end{tabular}
 \caption{Optional parameters for the simplified solver}
 \label{OptionalParameters}
 \end{table}
 
+Two optional parameters speed up the time steps of the Simplified and Trapezoidal solvers:
+\begin{itemize}
+\item \textit{optimizeAlgebraicResidualsEvaluations} (boolean, true by default): after a converged time step, the algebraic residuals are not evaluated again at the first iteration of the next Newton-Raphson resolution, only the differential ones, as the algebraic residuals are unchanged with the 0-order prediction scheme;
+\item \textit{skipNRIfInitialGuessOK} (boolean, true by default): when a Newton-Raphson resolution converges with its initial guess (no iteration needed), the following time steps are accepted without Newton-Raphson resolution, until a mode change or a change of a discrete variable used in the equations occurs. This makes the steady-state parts of a simulation faster.
+\end{itemize}
+
 In addition, a few other parameters are available for all solvers (Simplified, Trapezoidal and \ac{IDA}) to fine-tune the algebraic equations restoration and the solver behavior [see below]. We advise not to modify these parameters except if you encounter an unexpected simulation problem ; in this case, you can try to deactivate some of these parameters. Nevertheless, they have been thoroughly tested before being integrated.
 \label{CommonBehaviorParameters}
 \begin{itemize}
-\item \textit{optimizeReinitAlgebraicResidualsEvaluations} (boolean, true by default) discards some algorithmic optimizations realized in the solver implementation (for example, we currently avoid recalculating algebraic residuals at the first iteration of a time-step because their value is the same due to the 0-order prediction scheme use) ;
+\item \textit{optimizeReinitAlgebraicResidualsEvaluations} (boolean, true by default): at the first iteration of an algebraic equations restoration, only the residuals of the models whose mode changed are evaluated again, the others being unchanged; set to false, all residuals are evaluated ;
 \item \textit{enableSilentZ} (boolean, true by default) allows the discrete variable propagation loop to stop early when only "silent" discrete variables (i.e. without effect on the continuous equations) are still being modified ;
 \item \textit{minimumModeChangeTypeForAlgebraicRestoration} (string, \textit{ALGEBRAIC} by default, other possible value \textit{ALGEBRAIC\_J\_UPDATE}) sets the minimum mode change severity that triggers an algebraic equations restoration ; \textit{minimumModeChangeTypeForAlgebraicRestorationInit} sets the same threshold but only during the solver initialization (no restoration is triggered by default during initialization) ;
 \item \textit{multipleStrategiesForAlgebraicRestoration} (boolean, false by default) allows the algebraic equations restoration to retry with an alternative Newton-Raphson strategy (line search) if the default strategy fails to converge ;
@@ -1274,6 +1280,13 @@ Two optional parameters enable to activate a time-scaled recomputation of \ac{ID
 These two parameters are used in conjunction with \textit{activateAlternativeStrategiesOnDivergence}: when the recovery strategy divides the minimum time step by 100, it also divides \textit{timeScaledURoundPrecision} by the same factor.
 
 After a mode change, the algebraic restoration is solved with the derivatives of the previous point, then the derivatives are recomputed. When algebraic equations also contain dummy derivatives, this single pass may leave them unsatisfied. The optional boolean parameter \textit{activateCoupledAlgebraicRestorations} (false by default) repeats the algebraic and derivative restorations until the residual of the algebraic equations is below \textit{fnormtolAlg}, within the limit of 20 passes, the first one included. A warning is displayed if the residual is still above \textit{fnormtolAlg} after the last pass. These passes form a block Gauss-Seidel iteration between the two restorations, which may diverge depending on the model.
+
+After an algebraic equations restoration, \ac{IDA} is reinitialized from the restored point. The optional string parameter \textit{AlgebraicRestorationReinitMode} sets when this reinitialization is done:
+\begin{itemize}
+\item \textit{ALWAYS} (default): after each mode change, even when it is not severe enough to trigger an algebraic equations restoration (see \textit{minimumModeChangeTypeForAlgebraicRestoration});
+\item \textit{ONLY\_ON\_ALGEBRAIC\_RESTORATION}: only when an algebraic equations restoration was done.
+\end{itemize}
+Any other value is ignored with a warning.
 
 Finally, two parameters enable to stop the calculation if the time-step remains locked below a threshold - minimalAcceptableStep = 10e-6 by default - during more than
 maximumNumberSlowStepIncrease (= 10 by default).
