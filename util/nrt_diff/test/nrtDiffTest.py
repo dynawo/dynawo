@@ -421,6 +421,57 @@ class TestnrtDiffDirectoryDiff(DTWOnlyTestCase):
         if "output/Job2/curves.csv: 6 absolute errors coming from more than 5 curves" not in return_message_str[0]:
             self.assertTrue(False)
 
+    ##
+    # Several jobs files in the same directory: each case is only compared with the reference data of its own jobs file
+    def test_reference_diff_several_jobs_files_in_same_directory(self):
+        class FakeTestCase:
+            def __init__(self, name, jobs_file, ok):
+                self.name_ = name
+                self.jobs_file_ = jobs_file
+                self.ok_ = ok
+                self.diff_ = None
+                self.diff_messages_ = None
+                self.diff_files_ = []
+
+        dir_path = os.path.dirname(os.path.realpath(__file__))
+        tmp_dir = tempfile.mkdtemp()
+        try:
+            shutil.copytree(os.path.join(dir_path, "output"), os.path.join(tmp_dir, "output"))
+            shutil.copytree(os.path.join(dir_path, "reference"), os.path.join(tmp_dir, "reference"))
+            jobs_files = {}
+            for job in ["Job1", "Job2"]:
+                jobs_files[job] = os.path.join(tmp_dir, job + ".jobs")
+                with open(jobs_files[job], "w") as jobs_file:
+                    jobs_file.write('<?xml version="1.0"?>\n'
+                        '<dyn:jobs xmlns:dyn="http://www.rte-france.com/dynawo">\n'
+                        '  <dyn:job name="' + job + '">\n'
+                        '    <dyn:outputs directory="output/' + job + '"/>\n'
+                        '  </dyn:job>\n'
+                        '</dyn:jobs>\n')
+
+            # the case with a difference comes first: its status must not be given to the other cases of the directory
+            case_different = FakeTestCase("Job2", jobs_files["Job2"], True)
+            case_identical = FakeTestCase("Job1", jobs_files["Job1"], True)
+            case_same_jobs_file = FakeTestCase("Job1 again", jobs_files["Job1"], True)
+            case_failed = FakeTestCase("Job1 failed", jobs_files["Job1"], False)
+            test_cases = [case_different, case_identical, case_same_jobs_file, case_failed]
+            nrtDiff.CompareTestCasesWithReferences(test_cases, 2)
+
+            self.assertEqual(case_different.diff_, nrtDiff.DIFFERENT)
+            self.assertEqual([f["path"] for f in case_different.diff_files_], [os.path.join("output", "Job2", "curves.csv")])
+
+            self.assertIn(case_identical.diff_, nrtDiff.diff_ok_statuses(True))
+            self.assertEqual(case_identical.diff_messages_, [])
+            self.assertEqual([f["path"] for f in case_identical.diff_files_], [os.path.join("output", "Job1", "curves.csv")])
+
+            self.assertEqual(case_same_jobs_file.diff_, case_identical.diff_)
+            self.assertEqual(case_same_jobs_file.diff_files_, case_identical.diff_files_)
+
+            self.assertEqual(case_failed.diff_, nrtDiff.UNABLE_TO_CHECK)
+            self.assertIsNone(case_failed.diff_messages_)
+        finally:
+            shutil.rmtree(tmp_dir)
+
 
 # the main function
 if __name__ == "__main__":

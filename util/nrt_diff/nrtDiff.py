@@ -769,6 +769,51 @@ def DirectoryDiffReferenceDataJobMultiThread (case, index, nbCases, semaphore, p
 #        sys.stdout.write(case.name_ + " Finished in " + str(end_time-start_time) +"s\n")
 
 ##
+# Compare the outputs of the test cases with their reference data and set diff_, diff_messages_ and diff_files_ on each case
+# The comparison is done once per jobs file (several jobs files can share the same directory)
+# A case whose simulation failed is not compared and its diff status is UNABLE_TO_CHECK
+# @param test_cases : the test cases (with attributes jobs_file_, ok_, name_, diff_, diff_messages_ and diff_files_)
+# @param nb_threads : the maximum number of comparisons run in parallel
+def CompareTestCasesWithReferences (test_cases, nb_threads):
+    threads_list = []
+    jobs_file_list = []
+    semaphore = threading.Semaphore (nb_threads)
+    pool = ActivePool()
+    index = 1
+    for case in test_cases:
+        if (not case.ok_):
+            case.diff_ = UNABLE_TO_CHECK
+        else:
+            jobs_file = os.path.realpath (case.jobs_file_)
+            if jobs_file in jobs_file_list: continue
+            jobs_file_list.append(jobs_file)
+            thread = threading.Thread (target = DirectoryDiffReferenceDataJobMultiThread, name = jobs_file, args = (case, index, len(test_cases)+1, semaphore, pool))
+            thread.daemon = True
+            threads_list.append(thread)
+            thread.start()
+            index+=1
+    #Keep the main thread alive while threads are running and catch interruptions
+    try:
+        while True in [t.is_alive() for t in threads_list]:
+            time.sleep(0.1)
+    except KeyboardInterrupt:
+        os._exit(1)
+
+    for thread in threads_list:
+        thread.join()
+    results_per_jobs_file = {}
+    for case in test_cases:
+        jobs_file = os.path.realpath (case.jobs_file_)
+        if jobs_file in jobs_file_list and case.diff_messages_ != None :
+            results_per_jobs_file[jobs_file]=[case.diff_, case.diff_messages_, case.diff_files_]
+    for case in test_cases:
+        jobs_file = os.path.realpath (case.jobs_file_)
+        if case.ok_ and case.diff_messages_ == None and jobs_file in results_per_jobs_file:
+            case.diff_ = results_per_jobs_file[jobs_file][0]
+            case.diff_messages_ = results_per_jobs_file[jobs_file][1]
+            case.diff_files_ = results_per_jobs_file[jobs_file][2]
+
+##
 # Check whether a given directory should be included in the diff
 # @param directory : the directory to check ; only the last two (low-level) directory names should be given
 def DirectoryIsIncluded (directory):
