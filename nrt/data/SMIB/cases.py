@@ -281,6 +281,18 @@ job_file = os.path.join(os.path.dirname(__file__), "Standard", "TestCaseGovCt2St
 test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
 
 ###################################################################
+#             SMIB with GovHydro4 and Dc1c                       #
+###################################################################
+
+case_name = "SMIB - TestCase - GovHydro4 - Dc1c"
+case_description = "Double step on PRefPu"
+job_file = os.path.join(os.path.dirname(__file__), "Standard", "TestCaseGovHydro4Dc1c", "TestCaseGovHydro4Dc1c.jobs")
+
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+
+#################################
+
+###################################################################
 #             SMIB with GovHydro4 and St4b                       #
 ###################################################################
 

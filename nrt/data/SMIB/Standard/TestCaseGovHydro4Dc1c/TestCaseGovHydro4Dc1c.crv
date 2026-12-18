@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite
+    of simulation tools for power systems.
+-->
+<curvesInput xmlns="http://www.rte-france.com/dynawo">
+  <curve model="SynchronousGenerator" variable="generator_cePu"/>
+  <curve model="SynchronousGenerator" variable="generator_PePu"/>
+  <curve model="SynchronousGenerator" variable="generator_cmPu"/>
+  <curve model="SynchronousGenerator" variable="generator_PmPu"/>
+  <curve model="SynchronousGenerator" variable="generator_ufPu"/>
+  <curve model="SynchronousGenerator" variable="generator_efdPu"/>
+  <curve model="SynchronousGenerator" variable="generator_omegaPu"/>
+  <curve model="SynchronousGenerator" variable="generator_theta"/>
+  <curve model="SynchronousGenerator" variable="generator_Theta0"/>
+  <curve model="SynchronousGenerator" variable="generator_PGenPu"/>
+  <curve model="SynchronousGenerator" variable="generator_QGenPu"/>
+  <curve model="SynchronousGenerator" variable="generator_PGen"/>
+  <curve model="SynchronousGenerator" variable="generator_QGen"/>
+  <curve model="SynchronousGenerator" variable="generator_UPu"/>
+  <curve model="SynchronousGenerator" variable="generator_IStatorPu"/>
+  <curve model="SynchronousGenerator" variable="generator_IRotorPu"/>
+  <curve model="SynchronousGenerator" variable="generator_UStatorPu"/>
+  <curve model="SynchronousGenerator" variable="generator_QStatorPu"/>
+  <curve model="SynchronousGenerator" variable="generator_thetaInternal"/>
+  <curve model="SynchronousGenerator" variable="governor_PRefPu"/>
+  <curve model="SynchronousGenerator" variable="governor_PmPu"/>
+  <curve model="PRefPu" variable="doubleStep_step"/>
+</curvesInput>
