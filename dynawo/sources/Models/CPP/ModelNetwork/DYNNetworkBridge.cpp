@@ -20,6 +20,8 @@
 
 namespace DYN {
 
+NetworkBridge::~NetworkBridge() {}
+
 void
 NetworkBridge::setDynPart(const boost::shared_ptr<SubModel> & dynModel) {
   dynModel_ = dynModel;
