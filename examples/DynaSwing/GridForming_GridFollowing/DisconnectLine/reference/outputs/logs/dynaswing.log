@@ -1,6 +1,6 @@
 INFO |  ============================================================ 
-INFO | DYNAWO VERSION  :     1.8.0
-INFO | DYNAWO REVISION :    master-3eede8816a7
+INFO | DYNAWO VERSION  :     2.0.0
+INFO | DYNAWO REVISION :    master-69254d7350a
 INFO |  ============================================================ 
 INFO | 
 INFO | -----------------------------------------------------------------------
@@ -12,10 +12,10 @@ INFO |
 INFO | -----------------------------------------------------------------------
 INFO | starting local initialization
 INFO | -----------------------------------------------------------------------
-INFO | ... loading "hvrt" from "examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
-INFO | ... loading "lvrt" from "examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
-INFO | ... loading "hvrt" from "examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
-INFO | ... loading "lvrt" from "examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
+INFO | ... loading "hvrt" from "/home/elfeghalijoy/Projects/dynawo/dynawo/examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
+INFO | ... loading "lvrt" from "/home/elfeghalijoy/Projects/dynawo/dynawo/examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
+INFO | ... loading "hvrt" from "/home/elfeghalijoy/Projects/dynawo/dynawo/examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
+INFO | ... loading "lvrt" from "/home/elfeghalijoy/Projects/dynawo/dynawo/examples/DynaSwing/GridForming_GridFollowing/DisconnectLine/LHVRT.txt"
 INFO | end of local initialization
 INFO | -----------------------------------------------------------------------
 INFO | 
@@ -37,9 +37,9 @@ INFO | -----------------------------------------------------------------------
 INFO | starting simulation with solver SimplifiedSolver
 INFO | -----------------------------------------------------------------------
 INFO | -----------------------------------------------------------------------
-INFO | number of continuous variables : 711
-INFO | number of discrete variables : 338
-INFO | number of root functions : 259
+INFO | number of continuous variables : 707
+INFO | number of discrete variables : 348
+INFO | number of root functions : 251
 INFO | -----------------------------------------------------------------------
 INFO |         time ¦ iter num   Nonlinear iter   jac eval      time step (h)
 INFO | -----------------------------------------------------------------------
@@ -384,31 +384,26 @@ INFO | state of Switch BBBBBP7_Disj AAAAAL72BBBBB change from 2 to 1
 INFO | switch Off bus : calculatedBus_BBBBBP7_2
 INFO | Algebraic mode (with J recalculation) change at t = 1.002
 INFO |        1.002 ¦      334              270          1              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1.002
 INFO | Algebraic mode change at t = 1.002
 INFO |        1.002 ¦      334              276          5              0.003 
 INFO | Algebraic mode change at t = 1.005
 INFO |        1.005 ¦      335              278          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1.005
 INFO |        1.005 ¦      335              280          6              0.003 
 INFO |        1.008 ¦      336              282          6              0.003 
 INFO | Algebraic mode change at t = 1.011
 INFO |        1.011 ¦      337              285          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1.011
 INFO |        1.011 ¦      337              286          6              0.003 
 INFO | Algebraic mode change at t = 1.014
 INFO |        1.014 ¦      338              288          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.014 ¦      338              288          6              0.003 
 INFO |        1.017 ¦      339              291          6              0.003 
 INFO |        1.020 ¦      340              292          6              0.003 
 INFO |        1.023 ¦      341              293          6              0.003 
 INFO | Algebraic mode change at t = 1.026
 INFO |        1.026 ¦      342              294          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.026 ¦      342              295          6              0.003 
 INFO |        1.029 ¦      343              296          6              0.003 
 INFO |        1.032 ¦      344              299          6              0.003 
@@ -417,12 +412,10 @@ INFO |        1.038 ¦      346              303          6              0.003
 INFO |        1.041 ¦      347              304          6              0.003 
 INFO | Algebraic mode change at t = 1.044
 INFO |        1.044 ¦      348              305          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1.044
 INFO |        1.044 ¦      348              307          6              0.003 
 INFO | Algebraic mode change at t = 1.047
 INFO |        1.047 ¦      349              308          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.047 ¦      349              309          6              0.003 
 INFO |        1.050 ¦      350              310          6              0.003 
 INFO |        1.053 ¦      351              311          6              0.003 
@@ -430,12 +423,10 @@ INFO |        1.056 ¦      352              312          6              0.003
 INFO |        1.059 ¦      353              313          6              0.003 
 INFO | Algebraic mode change at t = 1.062
 INFO |        1.062 ¦      354              314          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO | Algebraic mode change at t = 1.062
 INFO |        1.062 ¦      354              316          6              0.003 
 INFO | Algebraic mode change at t = 1.065
 INFO |        1.065 ¦      355              317          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.065 ¦      355              319          6              0.003 
 INFO |        1.068 ¦      356              320          6              0.003 
 INFO |        1.071 ¦      357              321          6              0.003 
@@ -536,12 +527,10 @@ INFO |        1.353 ¦      451              415          6              0.003
 INFO |        1.356 ¦      452              416          6              0.003 
 INFO | Algebraic mode change at t = 1.359
 INFO |        1.359 ¦      453              417          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.359 ¦      453              417          6              0.003 
 INFO |        1.362 ¦      454              418          6              0.003 
 INFO | Algebraic mode change at t = 1.365
 INFO |        1.365 ¦      455              419          6              0.003 
-INFO | calculation of the new starting point of the simulation.
 INFO |        1.365 ¦      455              419          6              0.003 
 INFO |        1.368 ¦      456              420          6              0.003 
 INFO |        1.371 ¦      457              421          6              0.003 
@@ -3436,8 +3425,8 @@ INFO | number of internal root functions evaluations              = 3349
 INFO | number of discrete variables evaluations                   = 30
 INFO | number of mode evaluations                                 = 27
 INFO | number of differential mode                                = 0
-INFO | number of algebraic mode                                   = 0
-INFO | number of algebraic J update mode                          = 0
+INFO | number of algebraic mode                                   = 18
+INFO | number of algebraic J update mode                          = 1
 INFO | number of algebraic restoration residual evaluations       = 34
 INFO | number of algebraic restoration Jacobian evaluations       = 4
 INFO | number of algebraic prim restoration residual evaluations  = 0
