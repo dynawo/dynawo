@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dyn:parametersSet xmlns:dyn="http://www.rte-france.com/dynawo">
+  <dyn:set id="Solver">
+    <dyn:par type="BOOL" name="enableSilentZ" value="true" />
+    <dyn:par type="DOUBLE" name="fnormtol" value="1e-4" />
+    <dyn:par type="DOUBLE" name="fnormtolAlg" value="1e-4" />
+    <dyn:par type="DOUBLE" name="fnormtolAlgInit" value="1e-4" />
+    <dyn:par type="DOUBLE" name="fnormtolAlgJ" value="1e-4" />
+    <dyn:par type="DOUBLE" name="hMax" value="0.001" />
+    <dyn:par type="DOUBLE" name="hMin" value="1.0E-6" />
+    <dyn:par type="DOUBLE" name="initialaddtol" value="1" />
+    <dyn:par type="DOUBLE" name="initialaddtolAlg" value="1" />
+    <dyn:par type="DOUBLE" name="initialaddtolAlgInit" value="1" />
+    <dyn:par type="DOUBLE" name="initialaddtolAlgJ" value="1" />
+    <dyn:par type="DOUBLE" name="kReduceStep" value="0.5" />
+    <dyn:par type="INT" name="maxNewtonTry" value="10" />
+    <dyn:par type="INT" name="maximumNumberSlowStepIncrease" value="40" />
+    <dyn:par type="DOUBLE" name="minimalAcceptableStep" value="1.0E-5" />
+    <dyn:par type="STRING" name="minimumModeChangeTypeForAlgebraicRestoration" value="ALGEBRAIC" />
+    <dyn:par type="INT" name="msbset" value="0" />
+    <dyn:par type="INT" name="msbsetAlg" value="5" />
+    <dyn:par type="INT" name="msbsetAlgInit" value="1" />
+    <dyn:par type="INT" name="msbsetAlgJ" value="1" />
+    <dyn:par type="INT" name="mxiter" value="15" />
+    <dyn:par type="INT" name="mxiterAlg" value="30" />
+    <dyn:par type="INT" name="mxiterAlgInit" value="50" />
+    <dyn:par type="INT" name="mxiterAlgJ" value="50" />
+    <dyn:par type="DOUBLE" name="mxnewtstep" value="100000" />
+    <dyn:par type="DOUBLE" name="mxnewtstepAlg" value="100000" />
+    <dyn:par type="DOUBLE" name="mxnewtstepAlgInit" value="100000" />
+    <dyn:par type="DOUBLE" name="mxnewtstepAlgJ" value="100000" />
+    <dyn:par type="BOOL" name="optimizeAlgebraicResidualsEvaluations" value="true" />
+    <dyn:par type="BOOL" name="optimizeReinitAlgebraicResidualsEvaluations" value="true" />
+    <dyn:par type="INT" name="printfl" value="0" />
+    <dyn:par type="INT" name="printflAlg" value="0" />
+    <dyn:par type="INT" name="printflAlgInit" value="0" />
+    <dyn:par type="INT" name="printflAlgJ" value="0" />
+    <dyn:par type="DOUBLE" name="scsteptol" value="1e-4" />
+    <dyn:par type="DOUBLE" name="scsteptolAlg" value="1e-4" />
+    <dyn:par type="DOUBLE" name="scsteptolAlgInit" value="1e-4" />
+    <dyn:par type="DOUBLE" name="scsteptolAlgJ" value="1e-4" />
+    <dyn:par type="BOOL" name="skipNRIfInitialGuessOK" value="true" />
+  </dyn:set>
+</dyn:parametersSet>

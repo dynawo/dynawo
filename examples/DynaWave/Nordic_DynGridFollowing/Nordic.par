@@ -1,0 +1,1071 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dyn:parametersSet xmlns:dyn="http://www.rte-france.com/dynawo">
+  <dyn:set id="Nordicg01">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="760" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="760" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="800" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="800" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="760" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg02">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="570" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="570" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="600" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="600" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="570" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg03">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="665" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="665" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="700" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="700" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="665" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg04">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="570" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="570" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="600" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="600" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="570" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="150" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg05">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="237.5" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="237.5" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="250" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="250" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="237.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg06_GFL">
+    <dyn:reference type="DOUBLE" name="GFL_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="GFL_SNom" value="400" />
+    <dyn:par type="DOUBLE" name="GFL_tVSC" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_RFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_CFilterPu" value="1e-9" />
+    <dyn:par type="DOUBLE" name="GFL_omegaNom" value="314.159265359" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_KFilter" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_tFilter" value="0.0033" />
+    <dyn:par type="DOUBLE" name="GFL_Kpc" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_Kic" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpqCurrent" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_KiqCurrent" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpdOuter" value="0.0333" />
+    <dyn:par type="DOUBLE" name="GFL_KidOuter" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_KpqOuter" value="0.1667" />
+    <dyn:par type="DOUBLE" name="GFL_KiqOuter" value="50" />
+    <dyn:par type="DOUBLE" name="GFL_KppPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KipPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpqPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KiqPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpPLL" value="0.31831" />
+    <dyn:par type="DOUBLE" name="GFL_KiPLL" value="7.95775" />
+    <dyn:par type="DOUBLE" name="GFL_IMaxPu" value="1" />
+    <dyn:par type="BOOL" name="GFL_PQFlag" value="false" />
+    <dyn:par type="BOOL" name="GFL_PControlFlag" value="false"/>
+    <dyn:par type="BOOL" name="GFL_QControlFlag" value="false"/>
+    <dyn:par type="DOUBLE" name="GFL_UBoostHighPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="GFL_UBoostLowPu" value="0.9" />
+    <dyn:par type="DOUBLE" name="GFL_Kqv" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMaxPu" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMinPu" value="-2" />
+    <dyn:par type="DOUBLE" name="GFL_LambdaPu" value="0.333333" />
+    <dyn:par type="DOUBLE" name="GFL_KDroop" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_QMaxPu" value="0.35" />
+    <dyn:par type="DOUBLE" name="GFL_QMinPu" value="-0.35" />
+    <dyn:par type="DOUBLE" name="GFL_PMaxPu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_PMinPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_FEMaxPu" value="999" />
+    <dyn:par type="DOUBLE" name="GFL_FEMinPu" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd1Pu" value="0.004" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd2Pu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_DbdPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMaxPu" value="1.5" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMinPu" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxd" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxq" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DidMax" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_DidMin" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_tSid" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_tPlant" value="0.01" />
+    <dyn:par type="DOUBLE" name="GFL_Kfd" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_Kfq" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_tBoost" value="1e-3" />
+  </dyn:set>
+  <dyn:set id="Nordicg07_GFL">
+    <dyn:reference type="DOUBLE" name="GFL_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="GFL_SNom" value="200" />
+    <dyn:par type="DOUBLE" name="GFL_tVSC" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_RFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_CFilterPu" value="1e-9" />
+    <dyn:par type="DOUBLE" name="GFL_omegaNom" value="314.159265359" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_KFilter" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_tFilter" value="0.0033" />
+    <dyn:par type="DOUBLE" name="GFL_Kpc" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_Kic" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpqCurrent" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_KiqCurrent" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpdOuter" value="0.0333" />
+    <dyn:par type="DOUBLE" name="GFL_KidOuter" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_KpqOuter" value="0.1667" />
+    <dyn:par type="DOUBLE" name="GFL_KiqOuter" value="50" />
+    <dyn:par type="DOUBLE" name="GFL_KppPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KipPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpqPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KiqPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpPLL" value="0.31831" />
+    <dyn:par type="DOUBLE" name="GFL_KiPLL" value="7.95775" />
+    <dyn:par type="DOUBLE" name="GFL_IMaxPu" value="1" />
+    <dyn:par type="BOOL" name="GFL_PQFlag" value="false" />
+    <dyn:par type="BOOL" name="GFL_PControlFlag" value="false"/>
+    <dyn:par type="BOOL" name="GFL_QControlFlag" value="false"/>
+    <dyn:par type="DOUBLE" name="GFL_UBoostHighPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="GFL_UBoostLowPu" value="0.9" />
+    <dyn:par type="DOUBLE" name="GFL_Kqv" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMaxPu" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMinPu" value="-2" />
+    <dyn:par type="DOUBLE" name="GFL_LambdaPu" value="0.333333" />
+    <dyn:par type="DOUBLE" name="GFL_KDroop" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_QMaxPu" value="0.35" />
+    <dyn:par type="DOUBLE" name="GFL_QMinPu" value="-0.35" />
+    <dyn:par type="DOUBLE" name="GFL_PMaxPu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_PMinPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_FEMaxPu" value="999" />
+    <dyn:par type="DOUBLE" name="GFL_FEMinPu" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd1Pu" value="0.004" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd2Pu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_DbdPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMaxPu" value="1.5" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMinPu" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxd" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxq" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DidMax" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_DidMin" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_tSid" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_tPlant" value="0.01" />
+    <dyn:par type="DOUBLE" name="GFL_Kfd" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_Kfq" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_tBoost" value="1e-3" />
+  </dyn:set>
+  <dyn:set id="Nordicg11_GFL">
+    <dyn:reference type="DOUBLE" name="GFL_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="GFL_SNom" value="300" />
+    <dyn:par type="DOUBLE" name="GFL_tVSC" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_RFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_CFilterPu" value="1e-9" />
+    <dyn:par type="DOUBLE" name="GFL_omegaNom" value="314.159265359" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_KFilter" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_tFilter" value="0.0033" />
+    <dyn:par type="DOUBLE" name="GFL_Kpc" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_Kic" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpqCurrent" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_KiqCurrent" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpdOuter" value="0.0333" />
+    <dyn:par type="DOUBLE" name="GFL_KidOuter" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_KpqOuter" value="0.1667" />
+    <dyn:par type="DOUBLE" name="GFL_KiqOuter" value="50" />
+    <dyn:par type="DOUBLE" name="GFL_KppPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KipPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpqPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KiqPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpPLL" value="0.31831" />
+    <dyn:par type="DOUBLE" name="GFL_KiPLL" value="7.95775" />
+    <dyn:par type="DOUBLE" name="GFL_IMaxPu" value="1" />
+    <dyn:par type="BOOL" name="GFL_PQFlag" value="false" />
+    <dyn:par type="BOOL" name="GFL_PControlFlag" value="false"/>
+    <dyn:par type="BOOL" name="GFL_QControlFlag" value="false"/>
+    <dyn:par type="DOUBLE" name="GFL_UBoostHighPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="GFL_UBoostLowPu" value="0.9" />
+    <dyn:par type="DOUBLE" name="GFL_Kqv" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMaxPu" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMinPu" value="-2" />
+    <dyn:par type="DOUBLE" name="GFL_LambdaPu" value="0.333333" />
+    <dyn:par type="DOUBLE" name="GFL_KDroop" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_QMaxPu" value="0.35" />
+    <dyn:par type="DOUBLE" name="GFL_QMinPu" value="-0.35" />
+    <dyn:par type="DOUBLE" name="GFL_PMaxPu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_PMinPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_FEMaxPu" value="999" />
+    <dyn:par type="DOUBLE" name="GFL_FEMinPu" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd1Pu" value="0.004" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd2Pu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_DbdPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMaxPu" value="1.5" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMinPu" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxd" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxq" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DidMax" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_DidMin" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_tSid" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_tPlant" value="0.01" />
+    <dyn:par type="DOUBLE" name="GFL_Kfd" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_Kfq" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_tBoost" value="1e-3" />
+  </dyn:set>
+  <dyn:set id="Nordicg12_GFL">
+    <dyn:reference type="DOUBLE" name="GFL_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="GFL_SNom" value="350" />
+    <dyn:par type="DOUBLE" name="GFL_tVSC" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_RFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_CFilterPu" value="1e-9" />
+    <dyn:par type="DOUBLE" name="GFL_omegaNom" value="314.159265359" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_KFilter" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_tFilter" value="0.0033" />
+    <dyn:par type="DOUBLE" name="GFL_Kpc" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_Kic" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpqCurrent" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_KiqCurrent" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpdOuter" value="0.0333" />
+    <dyn:par type="DOUBLE" name="GFL_KidOuter" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_KpqOuter" value="0.1667" />
+    <dyn:par type="DOUBLE" name="GFL_KiqOuter" value="50" />
+    <dyn:par type="DOUBLE" name="GFL_KppPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KipPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpqPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KiqPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpPLL" value="0.31831" />
+    <dyn:par type="DOUBLE" name="GFL_KiPLL" value="7.95775" />
+    <dyn:par type="DOUBLE" name="GFL_IMaxPu" value="1" />
+    <dyn:par type="BOOL" name="GFL_PQFlag" value="false" />
+    <dyn:par type="BOOL" name="GFL_PControlFlag" value="false"/>
+    <dyn:par type="BOOL" name="GFL_QControlFlag" value="false"/>
+    <dyn:par type="DOUBLE" name="GFL_UBoostHighPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="GFL_UBoostLowPu" value="0.9" />
+    <dyn:par type="DOUBLE" name="GFL_Kqv" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMaxPu" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMinPu" value="-2" />
+    <dyn:par type="DOUBLE" name="GFL_LambdaPu" value="0.333333" />
+    <dyn:par type="DOUBLE" name="GFL_KDroop" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_QMaxPu" value="0.35" />
+    <dyn:par type="DOUBLE" name="GFL_QMinPu" value="-0.35" />
+    <dyn:par type="DOUBLE" name="GFL_PMaxPu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_PMinPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_FEMaxPu" value="999" />
+    <dyn:par type="DOUBLE" name="GFL_FEMinPu" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd1Pu" value="0.004" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd2Pu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_DbdPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMaxPu" value="1.5" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMinPu" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxd" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxq" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DidMax" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_DidMin" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_tSid" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_tPlant" value="0.01" />
+    <dyn:par type="DOUBLE" name="GFL_Kfd" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_Kfq" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_tBoost" value="1e-3" />
+  </dyn:set>
+  <dyn:set id="Nordicg14_GFL">
+    <dyn:reference type="DOUBLE" name="GFL_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:reference type="DOUBLE" name="GFL_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="GFL_SNom" value="700" />
+    <dyn:par type="DOUBLE" name="GFL_tVSC" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_RFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LFilterPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_CFilterPu" value="1e-9" />
+    <dyn:par type="DOUBLE" name="GFL_omegaNom" value="314.159265359" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerHVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_RTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_LTransformerLVPu" value="1e-5" />
+    <dyn:par type="DOUBLE" name="GFL_KFilter" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_tFilter" value="0.0033" />
+    <dyn:par type="DOUBLE" name="GFL_Kpc" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_Kic" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpqCurrent" value="0.5730" />
+    <dyn:par type="DOUBLE" name="GFL_KiqCurrent" value="6" />
+    <dyn:par type="DOUBLE" name="GFL_KpdOuter" value="0.0333" />
+    <dyn:par type="DOUBLE" name="GFL_KidOuter" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_KpqOuter" value="0.1667" />
+    <dyn:par type="DOUBLE" name="GFL_KiqOuter" value="50" />
+    <dyn:par type="DOUBLE" name="GFL_KppPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KipPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpqPlant" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_KiqPlant" value="2.36" />
+    <dyn:par type="DOUBLE" name="GFL_KpPLL" value="0.31831" />
+    <dyn:par type="DOUBLE" name="GFL_KiPLL" value="7.95775" />
+    <dyn:par type="DOUBLE" name="GFL_IMaxPu" value="1" />
+    <dyn:par type="BOOL" name="GFL_PQFlag" value="false" />
+    <dyn:par type="BOOL" name="GFL_PControlFlag" value="false"/>
+    <dyn:par type="BOOL" name="GFL_QControlFlag" value="false"/>
+    <dyn:par type="DOUBLE" name="GFL_UBoostHighPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="GFL_UBoostLowPu" value="0.9" />
+    <dyn:par type="DOUBLE" name="GFL_Kqv" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMaxPu" value="2" />
+    <dyn:par type="DOUBLE" name="GFL_IqBoostMinPu" value="-2" />
+    <dyn:par type="DOUBLE" name="GFL_LambdaPu" value="0.333333" />
+    <dyn:par type="DOUBLE" name="GFL_KDroop" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_QMaxPu" value="0.35" />
+    <dyn:par type="DOUBLE" name="GFL_QMinPu" value="-0.35" />
+    <dyn:par type="DOUBLE" name="GFL_PMaxPu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_PMinPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_FEMaxPu" value="999" />
+    <dyn:par type="DOUBLE" name="GFL_FEMinPu" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd1Pu" value="0.004" />
+    <dyn:par type="DOUBLE" name="GFL_FDbd2Pu" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_DbdPu" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMaxPu" value="1.5" />
+    <dyn:par type="DOUBLE" name="GFL_OmegaMinPu" value="0.5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxd" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DyMaxq" value="5" />
+    <dyn:par type="DOUBLE" name="GFL_DidMax" value="10" />
+    <dyn:par type="DOUBLE" name="GFL_DidMin" value="-999" />
+    <dyn:par type="DOUBLE" name="GFL_tSid" value="1e-4" />
+    <dyn:par type="DOUBLE" name="GFL_tPlant" value="0.01" />
+    <dyn:par type="DOUBLE" name="GFL_Kfd" value="1" />
+    <dyn:par type="DOUBLE" name="GFL_Kfq" value="0" />
+    <dyn:par type="DOUBLE" name="GFL_tBoost" value="1e-3" />
+  </dyn:set>
+  <dyn:set id="Nordicg08">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="807.5" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="807.5" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="850" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="850" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="807.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg09">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="950" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="950" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="1000" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="1000" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="950" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg10">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="760" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="760" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="800" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="800" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="760" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.2" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg13">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="2" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="285" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="285" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="300" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="300" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="7" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.55" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.3" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="2.9579" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="50" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-17" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg15">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="6" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="1080" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="1080" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.0015" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="1200" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="1200" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="7" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tpq0" value="1.5" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="2.2" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.3" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XpqPu" value="0.4" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="2" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="3.0618" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="120" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.012" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="12.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.22" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-18" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg16">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="6" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="630" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="630" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.0015" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="700" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="700" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="7" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tpq0" value="1.5" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="2.2" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.3" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XpqPu" value="0.4" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="2" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="3.0618" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="75" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="120" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.012" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="12.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.22" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-18" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg17">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="6" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="540" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="540" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.0015" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="600" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="600" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="7" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tpq0" value="1.5" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="2.2" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.3" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XpqPu" value="0.4" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="2" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="3.0618" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="150" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="120" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.012" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="12.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.22" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-18" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg18">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="6" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="1080" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="1080" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.0015" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="1200" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="1200" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="7" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tpq0" value="1.5" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="2.2" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.3" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XpqPu" value="0.4" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="2" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="3.0618" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="150" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="120" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="15" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.012" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="12.5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="0.22" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="5" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-18" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg19">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="475" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="475" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="500" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="500" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.04" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="475" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+  <dyn:set id="Nordicg20">
+    <dyn:par type="DOUBLE" name="generator_DPu" value="0" />
+    <dyn:par type="INT" name="generator_ExcitationPu" value="1" />
+    <dyn:par type="DOUBLE" name="generator_H" value="3" />
+    <dyn:par type="DOUBLE" name="generator_MdPuEfd" value="1" />
+    <dyn:reference type="DOUBLE" name="generator_P0Pu" origData="IIDM" origName="p_pu" />
+    <dyn:par type="DOUBLE" name="generator_PNomAlt" value="4275" />
+    <dyn:par type="DOUBLE" name="generator_PNomTurb" value="4275" />
+    <dyn:reference type="DOUBLE" name="generator_Q0Pu" origData="IIDM" origName="q_pu" />
+    <dyn:par type="DOUBLE" name="generator_RTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_RaPu" value="0.002" />
+    <dyn:par type="DOUBLE" name="generator_SNom" value="4500" />
+    <dyn:par type="DOUBLE" name="generator_SnTfo" value="4500" />
+    <dyn:par type="DOUBLE" name="generator_Tpd0" value="5" />
+    <dyn:par type="DOUBLE" name="generator_Tppd0" value="0.05" />
+    <dyn:par type="DOUBLE" name="generator_Tppq0" value="0.1" />
+    <dyn:reference type="DOUBLE" name="generator_U0Pu" origData="IIDM" origName="v_pu" />
+    <dyn:par type="DOUBLE" name="generator_UBaseHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UBaseLV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNom" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomHV" value="15" />
+    <dyn:par type="DOUBLE" name="generator_UNomLV" value="15" />
+    <dyn:reference type="DOUBLE" name="generator_UPhase0" origData="IIDM" origName="angle_pu" />
+    <dyn:par type="DOUBLE" name="generator_XTfPu" value="0" />
+    <dyn:par type="DOUBLE" name="generator_XdPu" value="1.1" />
+    <dyn:par type="DOUBLE" name="generator_XlPu" value="0.15" />
+    <dyn:par type="DOUBLE" name="generator_XpdPu" value="0.25" />
+    <dyn:par type="DOUBLE" name="generator_XppdPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XppqPu" value="0.2" />
+    <dyn:par type="DOUBLE" name="generator_XqPu" value="0.7" />
+    <dyn:par type="DOUBLE" name="generator_md" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_mq" value="0.1" />
+    <dyn:par type="DOUBLE" name="generator_nd" value="6.0257" />
+    <dyn:par type="DOUBLE" name="generator_nq" value="6.0257" />
+    <dyn:par type="DOUBLE" name="governor_KSigma" value="0.08" />
+    <dyn:par type="DOUBLE" name="governor_Ki" value="0.4" />
+    <dyn:par type="DOUBLE" name="governor_Kp" value="2" />
+    <dyn:par type="DOUBLE" name="governor_PNom" value="4275" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_EfdMaxPu" value="4" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_IrLimPu" value="1.8991" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KPss" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_KTgr" value="70" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_OelMode" value="0" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tDerOmega" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagPss" value="0.01" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLagTgr" value="20" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadPss" value="1" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tLeadTgr" value="10" />
+    <dyn:par type="DOUBLE" name="voltageRegulator_tOelMin" value="-11" />
+    <dyn:par type="BOOL" name="generator_UseApproximation" value="true" />
+  </dyn:set>
+</dyn:parametersSet>

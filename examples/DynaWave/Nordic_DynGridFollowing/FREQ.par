@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dyn:parametersSet xmlns:dyn="http://www.rte-france.com/dynawo">
+  <dyn:set id="FREQ_SYNC_PAR">
+    <dyn:par type="DOUBLE" name="weight_gen_0" value="2400.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_1" value="1800.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_2" value="2100.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_3" value="1800.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_4" value="750.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_5" value="2550.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_6" value="3000.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_7" value="2400.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_8" value="600.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_9" value="7200.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_10" value="4200.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_11" value="3600.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_12" value="7200.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_13" value="1500.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_14" value="13500.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_15" value="0.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_16" value="0.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_17" value="0.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_18" value="0.0" />
+    <dyn:par type="DOUBLE" name="weight_gen_19" value="0.0" />
+    <dyn:par type="INT" name="nbGen" value="20" />
+  </dyn:set>
+</dyn:parametersSet>
