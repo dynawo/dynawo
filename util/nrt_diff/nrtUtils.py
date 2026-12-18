@@ -23,6 +23,9 @@ CURVES_TYPE_XML = 1
 CURVES_TYPE_CSV = 2
 CURVES_TYPE_HDF5 = 3
 
+ERROR_TOO_LONG = -150 # return code of a case killed after its timeout
+DRIVER_STOP_GRACE = 60 # seconds left to a driven simulation to exit once its driver succeeded
+
 
 class Alarm(Exception):
     pass
@@ -62,8 +65,12 @@ class Job:
         self.par_files_ =[]
 
 class TestCase:
-    def __init__(self, case, case_name, case_description, jobs_file, estimated_computation_time, return_code_type, expected_return_codes):
+    ##
+    # @param driver : optional script run alongside an interactive simulation, with the jobs file as argument;
+    # the case fails if the driver exits with a non-zero code
+    def __init__(self, case, case_name, case_description, jobs_file, estimated_computation_time, return_code_type, expected_return_codes, driver=None):
         self.case_ = case
+        self.driver_ = driver
         self.jobs_file_ = jobs_file
         self.estimated_computation_time_ = estimated_computation_time # rough computation time estimate (in s) in order to sort test cases
         self.time_ = 0
@@ -265,18 +272,15 @@ class TestCase:
         self.command_= commandStr
         print (self.name_)
 
-        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-        dynastream_job = os.path.join(root, "examples", "DynaStream", "Nordic", "Nordic_external_clock_nrt.jobs")
-        if os.path.realpath(self.jobs_file_) == os.path.realpath(dynastream_job):
-            code, output, errors = self.launch_dynastream(command, root, timeout)
+        if self.driver_:
+            code, output, errors = self.launch_driven(command, timeout)
         else:
             code, output, errors = self.launch_command(commandStr, timeout)
 
-        errorTooLong = -150
         self.code_ = code
         self.outputs_ = output
         self.errors_ = errors
-        if code == errorTooLong:
+        if code == ERROR_TOO_LONG:
             self.tooLong_ = True
             self.ok_ = False
         else:
@@ -305,22 +309,29 @@ class TestCase:
                 job.hasCurves_ = False
                 pass
 
-    def launch_dynastream(self, command, root, timeout):
-        driver = os.path.join(root, "nrt", "data", "DynaStream", "driver.py")
-        limit = min(timeout * 60, 75) if timeout > 0 else 75
-        deadline = time.monotonic() + limit
+    ##
+    # Run the simulation and its driver side by side
+    # @param command : the simulation command
+    # @param timeout : the run timeout, in minutes (0 for none)
+    # @return the driver return code if it failed, otherwise the simulation return code
+    def launch_driven(self, command, timeout):
+        deadline = time.monotonic() + timeout * 60 if timeout > 0 else None
+
+        def remaining(limit=None):
+            values = [value for value in (limit, deadline and deadline - time.monotonic()) if value is not None]
+            return max(0.01, min(values)) if values else None
+
         with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
             sim = subprocess.Popen(command, stdout=output, stderr=errors, start_new_session=True)
-            code = 1
             try:
-                result = subprocess.run([sys.executable, driver], stdout=output, stderr=errors,
-                                        timeout=max(0.01, deadline - time.monotonic()))
+                result = subprocess.run([sys.executable, self.driver_, self.jobs_file_], stdout=output, stderr=errors,
+                                        timeout=remaining())
                 if result.returncode == 0:
-                    code = sim.wait(timeout=max(0.01, deadline - time.monotonic()))
+                    code = sim.wait(timeout=remaining(DRIVER_STOP_GRACE))
                 else:
                     code = result.returncode
             except subprocess.TimeoutExpired:
-                code = -150
+                code = ERROR_TOO_LONG
             finally:
                 if sim.poll() is None:
                     os.killpg(sim.pid, signal.SIGKILL)
@@ -338,7 +349,6 @@ class TestCase:
         code = 0
         output = ''
         errors = ''
-        errorTooLong = -150
         p = subprocess.Popen(commandStr, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
         try:
             output, errors = p.communicate()
@@ -346,7 +356,7 @@ class TestCase:
             code = p.wait()
         except Alarm:
             kill_subprocess(p.pid)
-            code = errorTooLong
+            code = ERROR_TOO_LONG
 
         return code, output, errors
 

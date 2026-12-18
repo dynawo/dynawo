@@ -1,96 +1,93 @@
 # Copyright (c) 2026, RTE (http://www.rte-france.com)
+# See AUTHORS.txt
+# All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, you can obtain one at http://mozilla.org/MPL/2.0/.
 # SPDX-License-Identifier: MPL-2.0
-"""Drive the Nordic NRT. The simulation is started and owned by the NRT runner."""
-import json
+#
+# This file is part of Dynawo, an hybrid C++/Modelica open source suite of simulation tools
+# for power systems.
+"""Drive the DynaStream Nordic external clock NRT case.
+
+The simulation is started and owned by the NRT runner (nrtUtils.TestCase.launch_driven),
+which calls: driver.py <jobs file>. Scenario:
+  1. +10% on PRefPu/QRefPu of loads 61_1, 62_1, 63_1 in one action message,
+     check the references and the increase of the loads active power,
+  2. opening of both L4032-4042 breakers in one action message,
+     check both breaker states and the line active power,
+  3. stop request, which must be sent before the simulation stop time.
+"""
 import math
+import os
 import sys
-import time
+import xml.etree.ElementTree as ET
 
-import zmq
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "examples", "DynaStream", "rt-testing-tools", "rt-testing-tools"))
+from dynastream_client import DynaStreamClient, set_points  # noqa: E402
 
-CONTROL = "tcp://127.0.0.1:15555"
-OUTPUT = "tcp://127.0.0.1:15556"
-CURVE = "NETWORK_12_1_DeltaPc"
-VALUE = 0.1
-STOP_TIME = 5
+LOADS = ("61_1", "62_1", "63_1")
+LOAD_STEP = 1.1
+BREAKERS = ("L4032-4042_breaker1", "L4032-4042_breaker2")
+LINE_P = "NETWORK_L4032-4042_P1_100x"  # curve exported with factor 100 (MW)
+OPEN = 1
+MAX_STEPS = 3  # steps allowed for an action effect to be observed
+REL_TOL = 1e-5  # streamed values are printed with 6 significant digits
+TIMEOUT = 60  # seconds per reply or curve, including the simulation initialization
+NS = {"dyn": "http://www.rte-france.com/dynawo"}
 
 
-def run(control=CONTROL, output=OUTPUT, timeout=60):
-    deadline = time.monotonic() + timeout
-    context = zmq.Context()
-    req = context.socket(zmq.REQ)
-    sub = context.socket(zmq.SUB)
-    req.setsockopt(zmq.LINGER, 0)
-    sub.setsockopt(zmq.LINGER, 0)
-    sub.setsockopt_string(zmq.SUBSCRIBE, "curves")
-    req.connect(control)
-    sub.connect(output)
+def read_jobs(jobs_file):
+    """Return (control endpoint, output endpoint, stop time) of the first job."""
+    job = ET.parse(jobs_file).getroot().find("dyn:job", NS)
+    endpoints = {}
+    for channel in job.iterfind("dyn:interactiveSettings/dyn:channels/dyn:channel", NS):
+        endpoints[channel.get("kind")] = channel.get("endpoint").replace("*", "127.0.0.1")
+    return endpoints["INPUT"], endpoints["OUTPUT"], float(job.find("dyn:simulation", NS).get("stopTime"))
 
-    def wait(socket):
-        remaining = max(0, int((deadline - time.monotonic()) * 1000))
-        if not remaining or not socket.poll(remaining, zmq.POLLIN):
-            raise TimeoutError("timed out waiting for DynaStream")
 
-    def send(parts, expected):
-        print("sending", parts, flush=True)
-        req.send_multipart([part.encode() for part in parts])
-        wait(req)
-        reply = req.recv_string()
-        if reply != expected:
-            raise RuntimeError("unexpected control reply: " + reply)
+def step_until(client, condition, description):
+    for _ in range(MAX_STEPS):
+        sample = client.step()
+        if condition(sample["values"]):
+            return sample
+    raise RuntimeError("%s not observed after %d steps (t=%g)" % (description, MAX_STEPS, sample["time"]))
 
-    def read_curve():
-        topic, payload = sub.recv_multipart()
-        if topic != b"curves":
-            raise RuntimeError("unexpected output topic")
-        data = json.loads(payload)["curves"]
-        print("curve time", data["time"], flush=True)
-        return data["time"], data["values"][CURVE]
 
-    def curve():
-        wait(sub)
-        return read_curve()
+def run(control, output, stop_time, timeout=TIMEOUT):
+    with DynaStreamClient(control, output, timeout) as client:
+        baseline = client.first_sample()["values"]
 
+        references = {}
+        for load in LOADS:
+            for reference in ("PRefPu", "QRefPu"):
+                references["NETWORK_%s_%s" % (load, reference)] = round(LOAD_STEP * baseline["NETWORK_%s_%s" % (load, reference)], 6)
+        client.action(*set_points([name + "_value" for name in references], list(references.values())))
+        step_until(client, lambda values: all(math.isclose(values[name], value, rel_tol=REL_TOL) for name, value in references.items())
+                   and all(values["NETWORK_%s_P" % load] > baseline["NETWORK_%s_P" % load] for load in LOADS),
+                   "load step")
+
+        client.action(*set_points(["NETWORK_%s_state_value" % breaker for breaker in BREAKERS], [OPEN] * len(BREAKERS)))
+        sample = step_until(client, lambda values: all(values["NETWORK_%s_state" % breaker] == OPEN for breaker in BREAKERS)
+                            and abs(values[LINE_P]) < 1., "breakers opening")
+
+        if sample["time"] >= stop_time:
+            raise RuntimeError("actions observed too late to test the stop request (t=%g)" % sample["time"])
+        client.stop()
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("usage: driver.py <jobs file>", file=sys.stderr)
+        return 2
     try:
-        # PUB/SUB has no readiness handshake. If the initial publication was
-        # missed while the subscription was connecting, trigger one period and
-        # consume its publication before proceeding.
-        startup_wait = min(1000, max(0, int((deadline - time.monotonic()) * 1000)))
-        if startup_wait and sub.poll(startup_wait, zmq.POLLIN):
-            t, baseline = read_curve()
-        else:
-            send(["step"], "step trigger received")
-            t, baseline = curve()
-        if t > 3:
-            raise RuntimeError("baseline arrived too late: %s" % t)
-        if not math.isfinite(baseline) or math.isclose(baseline, VALUE, abs_tol=1e-5):
-            raise RuntimeError("unexpected baseline curve value: %s" % baseline)
-        send(["action", "12_1_deltaPc,input_value,0.1"], "action received")
-        # Wait for each trigger's publication before sending another one.
-        send(["step"], "step trigger received")
-        while True:
-            next_t, value = curve()
-            if next_t > t:
-                break
-        while next_t < STOP_TIME and not math.isclose(value, VALUE, rel_tol=1e-4, abs_tol=1e-5):
-            send(["step"], "step trigger received")
-            previous = next_t
-            while next_t <= previous:
-                next_t, value = curve()
-        if not math.isclose(value, VALUE, rel_tol=1e-4, abs_tol=1e-5):
-            raise RuntimeError("action had no expected effect: %s at %s" % (value, next_t))
-        if next_t >= STOP_TIME:
-            raise RuntimeError("action effect arrived too late to test stop signal: %s" % next_t)
-        send(["stop"], "stop received")
-    finally:
-        req.close()
-        sub.close()
-        context.term()
+        run(*read_jobs(sys.argv[1]))
+    except Exception as exc:
+        print("DynaStream driver failed: %s" % exc, file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    try:
-        run()
-    except Exception as exc:
-        print("DynaStream driver failed: %s" % exc, file=sys.stderr)
-        sys.exit(1)
+    sys.exit(main())

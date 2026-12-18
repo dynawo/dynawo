@@ -111,26 +111,17 @@ class DynaStreamClient:
     def step(self):
         """External clock: advance one coupling step and return its curves sample."""
         self.request("step")
-        sample = self.receive_curves()
-        # A late initial publication may have shifted the samples by one step: keep the newest queued one.
-        while self.output.poll(0, zmq.POLLIN):
-            try:
-                sample = self.receive_curves(timeout=0)
-            except TimeoutError:
-                break
-        return sample
+        return self.receive_curves()
 
-    def first_sample(self, startup_wait=1.0):
-        """Return the first available sample.
+    def first_sample(self, start_time=0.):
+        """External clock: advance one step and return its sample, the first one after `start_time`.
 
-        The initial publication may be missed while the subscription connects;
-        in that case trigger one step (external clock) and use its sample.
+        The sample published at the start time is skipped: it is lost when the
+        subscription is not connected yet, so relying on it would make the
+        number of simulated steps depend on timing.
         """
-        try:
-            return self.receive_curves(timeout=startup_wait)
-        except TimeoutError:
-            return self.step()
-
+        self.request("step")
+        return self.receive_curves(after=start_time)
 
 def set_points(model_ids, values):
     """Build action strings setting the updatable `model_ids` to `values`."""

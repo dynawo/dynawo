@@ -676,7 +676,10 @@ def main():
                 import cases
                 sys.path.remove(case_path) # Remove from path because all files share the same name
 
-                for case_name, case_description, job_file, estimated_computation_time, return_code_type, expected_return_codes in cases.test_cases:
+                for test_case in cases.test_cases:
+                    # optional 7th field: driver script of an interactive case (see nrtUtils.TestCase)
+                    case_name, case_description, job_file, estimated_computation_time, return_code_type, expected_return_codes = test_case[:6]
+                    driver = test_case[6] if len(test_case) > 6 else None
 
                     relative_job_dir = os.path.relpath (os.path.dirname (job_file), data_dir)
                     keep_job = True
@@ -700,7 +703,7 @@ def main():
                     if keep_job :
                         case = "case_" + str(numCase)
                         numCase += 1
-                        current_test = nrtUtils.TestCase(case, case_name, case_description, job_file, estimated_computation_time, return_code_type, expected_return_codes)
+                        current_test = nrtUtils.TestCase(case, case_name, case_description, job_file, estimated_computation_time, return_code_type, expected_return_codes, driver)
                         NRT.addTestCase(current_test)
 
                 del sys.modules['cases'] # Delete load module in order to load another module with the same name

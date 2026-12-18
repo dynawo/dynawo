@@ -1130,6 +1130,12 @@ build_tests() {
   if [ ${RETURN_CODE} -ne 0 ]; then
     return ${RETURN_CODE}
   fi
+  echo "Running DynaStream NRT driver tests"
+  ${DYNAWO_PYTHON_COMMAND} $DYNAWO_NRT_DIR/data/DynaStream/test_driver.py
+  RETURN_CODE=$?
+  if [ ${RETURN_CODE} -ne 0 ]; then
+    return ${RETURN_CODE}
+  fi
   echo "Running defineTestReferenceTests.py"
   ${DYNAWO_PYTHON_COMMAND} $DYNAWO_NRT_DIFF_DIR/test/defineTestReferenceTests.py
   RETURN_CODE=$?

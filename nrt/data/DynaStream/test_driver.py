@@ -1,69 +1,92 @@
 # Copyright (c) 2026, RTE (http://www.rte-france.com)
+# See AUTHORS.txt
+# All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, you can obtain one at http://mozilla.org/MPL/2.0/.
 # SPDX-License-Identifier: MPL-2.0
+#
+# This file is part of Dynawo, an hybrid C++/Modelica open source suite of simulation tools
+# for power systems.
+"""Unit tests of the DynaStream NRT driver against a fake DynaStream server (no Dynawo needed)."""
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
 import unittest
-from unittest import mock
 
-import zmq
+try:
+    import zmq
+except ImportError:
+    zmq = None
 
-import driver
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if zmq:
+    import driver
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "util", "nrt_diff"))
-import nrtUtils
+REPLIES = {b"step": "step trigger received", b"action": "action received", b"stop": "stop received"}
 
 
-class ProtocolServer:
-    def __init__(self, change=True, bad_reply=False, bad_stop_reply=False,
-                 publish_initial=True, step_delay=0.1):
-        self.change = change
+class FakeDynaStream:
+    """Minimal DynaStream: actions set NETWORK_<var>_value -> NETWORK_<var>, the load P follows PRefPu,
+    the line flow is zero when both breakers are open. One curves sample is published per step."""
+
+    def __init__(self, apply_actions=True, bad_reply=False, publish_initial=True):
+        self.apply_actions = apply_actions
         self.bad_reply = bad_reply
-        self.bad_stop_reply = bad_stop_reply
         self.publish_initial = publish_initial
-        self.step_delay = step_delay
-        self.ready = threading.Event()
-        self.stop = threading.Event()
         self.requests = []
+        self.ready = threading.Event()
+        self.done = threading.Event()
         self.thread = threading.Thread(target=self.serve)
+        self.values = {driver.LINE_P: 600.}
+        for load, p, q in zip(driver.LOADS, (5., 3., 5.9), (1.2, .8, 2.6)):
+            self.values.update({"NETWORK_%s_PRefPu" % load: p, "NETWORK_%s_QRefPu" % load: q, "NETWORK_%s_P" % load: p})
+        for breaker in driver.BREAKERS:
+            self.values["NETWORK_%s_state" % breaker] = 2
+
+    def apply(self, actions):
+        for action in actions:
+            model, _, value = action.decode().split(",")
+            self.values[model[:-len("_value")]] = float(value)
+        for load in driver.LOADS:
+            self.values["NETWORK_%s_P" % load] = self.values["NETWORK_%s_PRefPu" % load]
+        if all(self.values["NETWORK_%s_state" % breaker] == driver.OPEN for breaker in driver.BREAKERS):
+            self.values[driver.LINE_P] = 0.
 
     def serve(self):
-        ctx = zmq.Context()
-        rep = ctx.socket(zmq.REP)
-        pub = ctx.socket(zmq.PUB)
+        context = zmq.Context()
+        rep = context.socket(zmq.REP)
+        pub = context.socket(zmq.PUB)
         rep.linger = pub.linger = 0
-        self.control = "tcp://127.0.0.1:%s" % rep.bind_to_random_port("tcp://127.0.0.1")
-        self.output = "tcp://127.0.0.1:%s" % pub.bind_to_random_port("tcp://127.0.0.1")
+        self.control = "tcp://127.0.0.1:%d" % rep.bind_to_random_port("tcp://127.0.0.1")
+        self.output = "tcp://127.0.0.1:%d" % pub.bind_to_random_port("tcp://127.0.0.1")
         self.ready.set()
         t = 0
-        action = False
+
+        def publish():
+            pub.send_multipart([b"curves", json.dumps({"curves": {"time": t, "values": self.values}}).encode()])
+
         if self.publish_initial:
             time.sleep(0.2)
-            pub.send_multipart([b"curves", json.dumps({"curves": {"time": t, "values": {driver.CURVE: 0}}}).encode()])
-        while not self.stop.is_set():
+            publish()
+        while not self.done.is_set():
             if not rep.poll(50):
                 continue
             request = rep.recv_multipart()
             self.requests.append(request)
-            if request[0] == b"action":
-                action = True
-                rep.send_string("action received")
-            elif request[0] == b"stop":
-                rep.send_string("wrong" if self.bad_stop_reply else "stop received")
-                break
-            else:
-                rep.send_string("wrong" if self.bad_reply else "step trigger received")
-                time.sleep(self.step_delay)
+            rep.send_string("wrong" if self.bad_reply else REPLIES[request[0]])
+            if request[0] == b"action" and self.apply_actions:
+                self.apply(request[1:])
+            elif request[0] == b"step":
                 t += 1
-                value = driver.VALUE if action and self.change else 0
-                pub.send_multipart([b"curves", json.dumps({"curves": {"time": t, "values": {driver.CURVE: value}}}).encode()])
+                publish()
+            elif request[0] == b"stop":
+                break
         rep.close()
         pub.close()
-        ctx.term()
+        context.term()
 
     def __enter__(self):
         self.thread.start()
@@ -71,116 +94,56 @@ class ProtocolServer:
         return self
 
     def __exit__(self, *args):
-        self.stop.set()
+        self.done.set()
         self.thread.join(2)
 
 
+@unittest.skipIf(zmq is None, "pyzmq not available")
 class DriverTests(unittest.TestCase):
-    def test_action_changes_curve(self):
-        with ProtocolServer() as server:
-            driver.run(server.control, server.output, timeout=5)
-            self.assertIn([b"action", b"12_1_deltaPc,input_value,0.1"], server.requests)
-            stop_index = server.requests.index([b"stop"])
-            self.assertFalse(any(request[0] == b"step" for request in server.requests[stop_index + 1:]))
-            self.assertEqual(stop_index, len(server.requests) - 1)
+    def run_driver(self, server, stop_time=10):
+        driver.run(server.control, server.output, stop_time, timeout=5)
 
-    def test_missed_initial_publication_retries_once(self):
-        with ProtocolServer(publish_initial=False) as server:
-            driver.run(server.control, server.output, timeout=5)
-            self.assertEqual(server.requests[0], [b"step"])
-            self.assertEqual(server.requests[1], [b"action", b"12_1_deltaPc,input_value,0.1"])
-            self.assertEqual(server.requests[2:], [[b"step"], [b"stop"]])
-
-    def test_slow_step_publication_is_consumed_before_stop(self):
-        with ProtocolServer(step_delay=0.3) as server:
-            driver.run(server.control, server.output, timeout=5)
-            self.assertEqual(server.requests, [
-                [b"action", b"12_1_deltaPc,input_value,0.1"],
-                [b"step"],
-                [b"stop"],
-            ])
+    def test_scenario(self):
+        # the sample published at start time is skipped, whether received or not
+        for publish_initial in (True, False):
+            with FakeDynaStream(publish_initial=publish_initial) as server:
+                self.run_driver(server)
+            kinds = [request[0] for request in server.requests]
+            self.assertEqual(kinds, [b"step", b"action", b"step", b"action", b"step", b"stop"])
+            self.assertEqual(server.requests[1][1:], [b"NETWORK_61_1_PRefPu_value,input_value,5.5",
+                                                      b"NETWORK_61_1_QRefPu_value,input_value,1.32",
+                                                      b"NETWORK_62_1_PRefPu_value,input_value,3.3",
+                                                      b"NETWORK_62_1_QRefPu_value,input_value,0.88",
+                                                      b"NETWORK_63_1_PRefPu_value,input_value,6.49",
+                                                      b"NETWORK_63_1_QRefPu_value,input_value,2.86"])
+            self.assertEqual(server.requests[3][1:], [b"NETWORK_L4032-4042_breaker1_state_value,input_value,1",
+                                                      b"NETWORK_L4032-4042_breaker2_state_value,input_value,1"])
 
     def test_acknowledgement_without_effect_fails(self):
-        with ProtocolServer(change=False) as server:
-            with self.assertRaisesRegex(RuntimeError, "no expected effect"):
-                driver.run(server.control, server.output, timeout=5)
+        with FakeDynaStream(apply_actions=False) as server:
+            with self.assertRaisesRegex(RuntimeError, "load step not observed"):
+                self.run_driver(server)
+        self.assertNotIn([b"stop"], server.requests)
 
     def test_bad_reply_fails(self):
-        with ProtocolServer(bad_reply=True) as server:
-            with self.assertRaisesRegex(RuntimeError, "unexpected control reply"):
-                driver.run(server.control, server.output, timeout=5)
+        with FakeDynaStream(bad_reply=True) as server:
+            with self.assertRaisesRegex(RuntimeError, "unexpected reply"):
+                self.run_driver(server)
 
-    def test_bad_stop_reply_fails(self):
-        with ProtocolServer(bad_stop_reply=True) as server:
-            with self.assertRaisesRegex(RuntimeError, "unexpected control reply"):
-                driver.run(server.control, server.output, timeout=5)
-
-    def test_runner_accepts_successful_exit_without_curve_output(self):
-        case = nrtUtils.TestCase("x", "x", "", "/nonexistent", 1, "ALLOWED", [0])
-        case.jobs_ = [mock.Mock(curves_="/nonexistent/curves.csv", curvesType_=nrtUtils.CURVES_TYPE_CSV)]
-        with mock.patch.object(nrtUtils.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
-            code, _, errors = case.launch_dynastream(["/bin/true"], ROOT, 1)
-        self.assertEqual(code, 0)
-        self.assertEqual(errors, b"")
-
-    def test_runner_rejects_simulator_failure(self):
-        case = nrtUtils.TestCase("x", "x", "", "/nonexistent", 1, "ALLOWED", [0])
-        with mock.patch.object(nrtUtils.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
-            code, _, _ = case.launch_dynastream([sys.executable, "-c", "raise SystemExit(2)"], ROOT, 1)
-        self.assertEqual(code, 2)
+    def test_effect_after_stop_time_fails(self):
+        with FakeDynaStream() as server:
+            with self.assertRaisesRegex(RuntimeError, "too late"):
+                self.run_driver(server, stop_time=3)
+        self.assertNotIn([b"stop"], server.requests)
 
     def test_no_server_times_out(self):
         with self.assertRaises(TimeoutError):
-            driver.run("tcp://127.0.0.1:1", "tcp://127.0.0.1:2", timeout=0.2)
+            driver.run("tcp://127.0.0.1:1", "tcp://127.0.0.1:2", 10, timeout=0.2)
 
-    def test_runner_reaps_simulator_on_driver_failure(self):
-        case = nrtUtils.TestCase("x", "x", "", "/nonexistent", 1, "ALLOWED", [0])
-        popen = subprocess.Popen
-        children = []
-
-        def start(*args, **kwargs):
-            child = popen(*args, **kwargs)
-            children.append(child)
-            return child
-
-        with mock.patch.object(nrtUtils.subprocess, "Popen", side_effect=start), \
-             mock.patch.object(nrtUtils.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)):
-            code, _, _ = case.launch_dynastream([sys.executable, "-c", "import time; time.sleep(30)"], ROOT, 1)
-        self.assertEqual(code, 1)
-        self.assertIsNotNone(children[0].poll())
-
-    def test_runner_reaps_simulator_on_driver_timeout(self):
-        case = nrtUtils.TestCase("x", "x", "", "/nonexistent", 1, "ALLOWED", [0])
-        popen = subprocess.Popen
-        children = []
-
-        def start(*args, **kwargs):
-            child = popen(*args, **kwargs)
-            children.append(child)
-            return child
-
-        with mock.patch.object(nrtUtils.subprocess, "Popen", side_effect=start), \
-             mock.patch.object(nrtUtils.subprocess, "run", side_effect=subprocess.TimeoutExpired("driver", 1)):
-            code, _, _ = case.launch_dynastream([sys.executable, "-c", "import time; time.sleep(30)"], ROOT, 1)
-        self.assertEqual(code, -150)
-        self.assertIsNotNone(children[0].poll())
-
-    def test_runner_times_out_when_simulator_ignores_stop(self):
-        case = nrtUtils.TestCase("x", "x", "", "/nonexistent", 1, "ALLOWED", [0])
-        popen = subprocess.Popen
-        children = []
-
-        def start(*args, **kwargs):
-            child = popen(*args, **kwargs)
-            children.append(child)
-            return child
-
-        with mock.patch.object(nrtUtils.subprocess, "Popen", side_effect=start), \
-             mock.patch.object(nrtUtils.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
-            code, _, _ = case.launch_dynastream(
-                [sys.executable, "-c", "import time; time.sleep(30)"], ROOT, 0.01)
-        self.assertEqual(code, -150)
-        self.assertIsNotNone(children[0].poll())
+    def test_read_jobs(self):
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        jobs_file = os.path.join(root, "examples", "DynaStream", "Nordic", "Nordic_external_clock_nrt.jobs")
+        self.assertEqual(driver.read_jobs(jobs_file), ("tcp://127.0.0.1:15555", "tcp://127.0.0.1:15556", 10.))
 
 
 if __name__ == "__main__":

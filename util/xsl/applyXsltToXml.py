@@ -207,8 +207,10 @@ def main():
                     import cases
                     sys.path.remove(case_path)  # Remove from path because all files share the same name
 
-                    for case_name, case_description, job_file, estimated_computation_time, return_code_type, \
-                            expected_return_codes in cases.test_cases:
+                    for test_case in cases.test_cases:
+                        # an optional 7th field (driver script) is not needed here
+                        case_name, case_description, job_file, estimated_computation_time, return_code_type, \
+                            expected_return_codes = test_case[:6]
 
                         # check if job must be kept
                         if is_dir_filtered(os.path.relpath(os.path.dirname(job_file), data_directory),

@@ -18,15 +18,19 @@ standardReturnCode = [0]
 standardReturnCodeType = "ALLOWED"
 forbiddenReturnCodeType = "FORBIDDEN"
 
+examples_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "examples", "DynaStream", "Nordic")
+driver = os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver.py")
+
 #########################################
 #          Nordic Dynastream            #
 #########################################
-case_name = "DynaStream - Nordic external clock action"
-case_description = "Drive an action, verify the resulting curve, and confirm the stop signal is honored"
-job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaStream", "Nordic", "Nordic_external_clock_nrt.jobs")
-test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))
+case_name = "DynaStream - Nordic external clock actions"
+case_description = "Drive a load step and the opening of a line breakers through updatables, verify their effect on the streamed curves and the stop request"
+job_file = os.path.join(examples_dir, "Nordic_external_clock_nrt.jobs")
+# 7th field: driver script run alongside the interactive simulation
+test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode, driver))
 
 case_name = "DynaStream - Nordic internal clock"
-case_description = "Interactive Nordic simulation with an accelerated internal clock"
-job_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "examples", "DynaStream", "Nordic", "Nordic_internal_clock_nrt.jobs")
+case_description = "Interactive Nordic node-breaker simulation with an accelerated internal clock"
+job_file = os.path.join(examples_dir, "Nordic_internal_clock_nrt.jobs")
 test_cases.append((case_name, case_description, job_file, 1, standardReturnCodeType, standardReturnCode))

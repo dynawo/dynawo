@@ -64,7 +64,7 @@ def main():
                 import cases
                 sys.path.remove(case_path)  # remove from path because all files share the same name
 
-                for case_name, _, job_file, _, _, _ in cases.test_cases:
+                for case_name, _, job_file, _, _, _, *_ in cases.test_cases:
                     cmd_to_execute = [python_cmd, update_xml_script,
                                         "--job", job_file,
                                         "--origin", dynawo_origin_str,
