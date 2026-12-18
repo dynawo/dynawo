@@ -9,6 +9,7 @@
 \documentclass[a4paper, 12pt]{report}
 \input{../../../nrt/documentation/latex_setup.tex}
 \begin{document}
+\sloppy
 \title{DynaStream use examples}
 \date\today
 \maketitle
@@ -16,33 +17,87 @@
 
 \chapter{Nordic test system}
 \section{Test case description}
-This example uses the Nordic network and its dynamic models to demonstrate an interactive simulation. The SIM solver runs from 0 to 3000 seconds with a coupling time step of one second. The scheduled line disconnection in \texttt{Events.par} is set to 10000000 seconds, outside this simulation; the example is intended for interactive changes instead.
+This example uses the node-breaker version of the Nordic network and its dynamic models to demonstrate an interactive simulation. The SIM solver runs from 0 to 3000 seconds with a coupling time step of one second. No event is scheduled: every change of the system is sent during the simulation through the input channel.
 
 \section{Models and inputs}
-\texttt{Nordic.xiidm}, \texttt{Nordic.dyd} and their parameter files describe the network and dynamic models. \texttt{Events.dyd} adds updatable models for the status of line L4032-4042, load changes at 12\_1, and active and reactive power references at 11\_1. It also connects a set point to the active and reactive load changes at 61\_1, 62\_1 and 63\_1. \texttt{Nordic.crv} selects the curves to export.
+\begin{itemize}
+  \item \texttt{Nordic.xiidm} describes the network in node-breaker topology: the equipments are connected to the busbars through disconnectors and breakers, and the breakers can be operated during the simulation.
+  \item \texttt{Nordic.dyd}, \texttt{Nordic.par} and \texttt{Network.par} describe the dynamic models and their parameters. In \texttt{Network.par}, \texttt{load\_isSettable} makes the active and reactive power references of the loads discrete variables that can be modified during the simulation.
+  \item \texttt{RTConnectors.dyd} connects an updatable model to the network variables that can be modified during the simulation. Each updatable model is named \texttt{NETWORK\_<variable>\_value} and drives the network variable \texttt{<variable>}:
+  \begin{itemize}
+    \item \texttt{DYNModelUpdatableInteger} on the \texttt{\_state} of every line, transformer and breaker, for instance\\\texttt{NETWORK\_L4032-4042\_breaker1\_state\_value};
+    \item \texttt{DYNModelUpdatableBoolean} on the \texttt{\_TAP\_CHANGER\_locked} of the transformers, to lock or unlock their tap changer;
+    \item \texttt{DYNModelUpdatableDiscrete} on the \texttt{\_PRefPu} and \texttt{\_QRefPu} of the loads, for instance \texttt{NETWORK\_61\_1\_PRefPu\_value}.
+  \end{itemize}
+  \item \texttt{Nordic.crv} selects the streamed curves: the states and flows of line L4032-4042 and of its breakers, the voltages of the busbars 4032\_401 and 4042\_401, the power and references of loads 61\_1, 62\_1 and 63\_1, a few generator variables and the reference frequency.
+\end{itemize}
 
 \section{Running the simulation}
-Use a Dynawo build with ZeroMQ support. From the Dynawo installation, run one of the following commands, replacing the example path as needed:
+Use a Dynawo build with ZeroMQ support. From \texttt{examples/DynaStream/Nordic}, run one of the following commands, where \texttt{<install>} is the Dynawo installation directory:
+{\small
 \begin{verbatim}
-./dynawo.sh jobs /path/to/examples/DynaStream/Nordic/Nordic_internal_clock.jobs --interactive
-./dynawo.sh jobs /path/to/examples/DynaStream/Nordic/Nordic_external_clock.jobs --interactive
+<install>/dynawo.sh jobs Nordic_internal_clock.jobs --interactive
+<install>/dynawo.sh jobs Nordic_external_clock.jobs --interactive
 \end{verbatim}
-The internal clock advances at real-time speed by default. The external clock waits for a \texttt{step} control for each coupling step; without a client it does not progress. Both jobs bind the control channel on TCP port 5555 and the output channel on port 5556, so do not run them simultaneously without changing the endpoints.
+}
+The internal clock advances at real-time speed by default; the \texttt{speedUp} attribute of the clock accelerates it. The external clock waits for a \texttt{step} request for each coupling step; without a client it does not progress. Both jobs bind the control channel on TCP port 5555 and the output channel on port 5556, so do not run them simultaneously without changing the endpoints.
 
-\section{Interaction and results}
-Install the Python dependencies from \texttt{rt-testing-tools/requirements.txt}. Start the subscriber in another terminal:
+In interactive mode, the curves are only streamed: the curves file of the outputs directory stays empty. The timeline, constraints and logs are written under \texttt{Nordic/outputs}.
+
+\section{Actions}
+\subsection{Format}
+The control channel is a ZeroMQ request/reply socket. Each request is a multipart message whose first frame is its type: \texttt{step}, \texttt{action}, \texttt{dump} or \texttt{stop}. Each request receives an acknowledgement, for instance \texttt{action received}.
+
+The next frames of an \texttt{action} request are action strings:
+{\small
+\begin{verbatim}
+<updatable model id>,input_value,<value>
+\end{verbatim}
+}
+All the action strings of one message are applied at the same coupling step. The new value is visible in the curves published at the end of the next coupling step. The \texttt{\_state} variables take the values 1 (open) and 2 (closed). The load references are in per unit on a 100~MVA base.
+
+\subsection{Examples}
+The following examples use the \texttt{DynaStreamClient} helper of \texttt{dynastream\_client.py}, from a Python session in \texttt{rt-testing-tools/rt-testing-tools}, with the external clock job running:
+{\small
+\begin{verbatim}
+from dynastream_client import DynaStreamClient, set_points
+client = DynaStreamClient()      # control on 5555, output on 5556
+sample = client.first_sample()   # one step, then its curves
+# +10% on the P and Q references of three loads, in one message
+client.action(*set_points(
+    ["NETWORK_61_1_PRefPu_value", "NETWORK_61_1_QRefPu_value",
+     "NETWORK_62_1_PRefPu_value", "NETWORK_62_1_QRefPu_value",
+     "NETWORK_63_1_PRefPu_value", "NETWORK_63_1_QRefPu_value"],
+    [5.5, 1.3475, 3.3, 0.922, 6.49, 2.911]))
+sample = client.step()
+# opening of both breakers of line L4032-4042, in one message
+client.action(*set_points(
+    ["NETWORK_L4032-4042_breaker1_state_value",
+     "NETWORK_L4032-4042_breaker2_state_value"], [1, 1]))
+sample = client.step()
+print(sample["values"]["NETWORK_L4032-4042_P1_100x"])
+client.dump()    # the external clock job streams a dump
+client.stop()
+client.close()
+\end{verbatim}
+}
+In the streamed curves, a curve is named \texttt{<model>\_<variable>}, followed by \texttt{\_<factor>x} when the curve has a factor, for instance \texttt{NETWORK\_L4032-4042\_P1\_100x}.
+
+\subsection{Scenario script}
+\texttt{Nordic/scenario.py} plays these actions on the external clock job: it applies the load step, opens both breakers of line L4032-4042 and closes them again, checks each effect on the streamed curves and stops the simulation. Start the job first, then run:
+{\small
+\begin{verbatim}
+python Nordic/scenario.py --plot nordic_scenario.png
+\end{verbatim}
+}
+The \texttt{--plot} option requires matplotlib. The NRT case \texttt{DynaStream - Nordic external clock actions} runs the same load step and breaker opening on a ten seconds simulation.
+
+\section{Monitoring}
+Install the Python dependencies listed in \texttt{requirements.txt}, in \texttt{rt-testing-tools}. Start the subscriber in another terminal, from \texttt{examples/DynaStream}:
+{\small
 \begin{verbatim}
 python rt-testing-tools/rt-testing-tools/main_zmq_subscriber.py
 \end{verbatim}
-Run this command from \texttt{examples/DynaStream}. It subscribes to all topics by default; \texttt{--topic} filters topics and \texttt{--dump\_dir} selects an existing directory for received dumps. The jobs stream curves, timeline and constraints as JSON; the external-clock job also enables dump streaming. Normal output files, including curves, timeline, constraints and final state, are written under \texttt{Nordic/outputs}.
-
-The control helper can be used from a Python session in the tools directory:
-\begin{verbatim}
-from main_zmq_client import ControlSender
-sender = ControlSender()
-sender.send_step_trigger()  # repeat to advance the external clock
-sender.send_dump_trigger()  # external-clock job streams dumps
-sender.send_stop()
-\end{verbatim}
-The helper also exposes \texttt{send\_action} and \texttt{send\_load\_file}. Each request waits for an acknowledgement; start the simulation before sending requests. The supplied server is a separate control-channel test tool and cannot bind port 5555 while the simulation uses it.
+}
+It subscribes to all topics by default; \texttt{--topic} filters topics and \texttt{--dump\_dir} selects an existing directory for received dumps. The jobs stream curves, timeline and constraints as JSON; the external clock job also enables dump streaming. Only one client should send control requests at a time.
 \end{document}
