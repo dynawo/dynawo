@@ -14,6 +14,7 @@ within Dynawo.Electrical.Controls.WECC.Parameters.REPC;
 */
 
 record ParamsREPCd
+  extends Dynawo.Electrical.Controls.WECC.Parameters.REPC.ParamsREPC;
   extends Dynawo.Electrical.Controls.WECC.Parameters.REPC.ParamsREPCc;
 
   parameter Types.PerUnit[NbConv] Kw "Gain of reactive power control branch for each converter" annotation(

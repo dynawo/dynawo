@@ -35,7 +35,7 @@ model REPCd "WECC Plant Control type D"
     Placement(transformation(origin = {730, 60}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Math.Gain[NbConv] gain3(k = Kw) annotation(
     Placement(transformation(origin = {730, -60}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Blocks.Sources.Constant[NbConv] const2(k = PConvVect0) annotation(
+  Modelica.Blocks.Sources.Constant[NbConv] const6(k = PConvVect0) annotation(
     Placement(transformation(origin = {730, 20}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant[NbConv] const3(k = QConvVect0) annotation(
     Placement(transformation(origin = {730, -20}, extent = {{-10, -10}, {10, 10}})));
@@ -69,7 +69,7 @@ equation
       Line(points = {{741, 60}, {760, 60}, {760, 46}, {777, 46}}, color = {0, 0, 127}, thickness = 0.5));
     connect(gain3[k].y, add7[k].u2) annotation(
       Line(points = {{741, -60}, {760, -60}, {760, -46}, {777, -46}}, color = {0, 0, 127}, thickness = 0.5));
-    connect(const2[k].y, add8[k].u2) annotation(
+    connect(const6[k].y, add8[k].u2) annotation(
       Line(points = {{741, 20}, {760, 20}, {760, 34}, {777, 34}}, color = {0, 0, 127}, thickness = 0.5));
     connect(const3[k].y, add7[k].u1) annotation(
       Line(points = {{741, -20}, {760, -20}, {760, -34}, {777, -34}}, color = {0, 0, 127}, thickness = 0.5));
