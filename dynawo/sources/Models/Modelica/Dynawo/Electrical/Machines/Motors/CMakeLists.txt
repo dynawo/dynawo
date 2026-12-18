@@ -21,6 +21,7 @@ set(MODEL_FILES
   MotorFifthOrder_INIT.mo
   SimplifiedMotor.mo
   SimplifiedMotor_INIT.mo
+  SimplifiedMotorConnect_INIT.mo
   )
 
 #
