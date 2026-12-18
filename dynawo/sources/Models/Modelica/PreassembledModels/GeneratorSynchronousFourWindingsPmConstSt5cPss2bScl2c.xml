@@ -25,7 +25,7 @@
     <dyn:initConnect id1="statorCurrentLimiter" var1="it0Pu" id2="generator" var2="iStator0Pu"/>
     <dyn:initConnect id1="statorCurrentLimiter" var1="PGen0Pu" id2="generator" var2="PGen0Pu"/>
     <dyn:initConnect id1="statorCurrentLimiter" var1="QGen0Pu" id2="generator" var2="QGen0Pu"/>
-    <dyn:initConnect id1="statorCurrentLimiter" var1="ut0Pu" id2="generator" var2="u0Pu"/>
+    <dyn:initConnect id1="statorCurrentLimiter" var1="ut0Pu" id2="generator" var2="uStator0Pu"/>
     <dyn:connect id1="voltageRegulator" var1="EfdPu" id2="generator" var2="efdPu"/>
     <dyn:connect id1="voltageRegulator" var1="IrPu" id2="generator" var2="IRotorPu"/>
     <dyn:connect id1="voltageRegulator" var1="UPssPu" id2="powerSystemStabilizer" var2="VPssPu"/>
