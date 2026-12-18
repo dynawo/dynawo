@@ -46,7 +46,7 @@ partial model BaseGeneratorSynchronous_INIT "Base initialization model for synch
   Types.PerUnit Kuf "Scaling factor for excitation pu voltage";
 
   Types.ComplexApparentPowerPu sStator0Pu "Start value of complex apparent power at stator side in pu (base SnRef)";
-  Types.ComplexVoltagePu uStator0Pu "Start value of complex voltage at stator side in pu (base UNom)";
+  Dynawo.Connectors.ComplexVoltagePuOutput uStator0Pu "Start value of complex voltage at stator side in pu (base UNom)";
   Dynawo.Connectors.ComplexCurrentPuOutput iStator0Pu "Start value of complex current at stator side in pu (base UNom, SnRef)";
 
   Types.ComplexApparentPowerPu s0Pu "Start value of complex apparent power at terminal side in pu (base SnRef)";
