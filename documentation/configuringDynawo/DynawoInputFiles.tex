@@ -364,9 +364,30 @@ time if a criterion is not respected.
 </job>
 \end{lstlisting}
 
+The ``simulation'' item has the following attributes:
+\begin{table}[H]
+\center
+\begin{tabular}{ l | c | p{6cm} | c }
+\toprule
+\textbf{{Name}} & \textbf{{Type}} & \textbf{{Description}} & \textbf{{Default}} \\
+\midrule
+\small{startTime} & \small{double} & \small{start time of the simulation (s)} & \small{mandatory} \\
+\small{stopTime} & \small{double} & \small{stop time of the simulation (s)} & \small{mandatory} \\
+\small{precision} & \small{double} & \small{global precision of the simulation} & \small{1e-6} \\
+\small{criteriaStep} & \small{int} & \small{number of time steps between two checks of the criteria} & \small{10} \\
+\small{timeout} & \small{double} & \small{maximum computation time (s, real time)} & \small{none} \\
+\bottomrule
+\end{tabular}
+\caption{simulation attributes}
+\end{table}
+
+The precision is used to compare real values (two values are equal when their difference is below a fifth of the precision), to drop the negligible terms of the Jacobian and to set the number of decimals of the outputs. It is also the default value of the \ac{IDA} parameter \textit{timeScaledURoundPrecision}. \\
+
+When the timeout is reached, the simulation stops with a warning in the logs and the outputs are written up to this point; the criteria are not checked again.
+
 \subsubsection{Specify what kind of models to use}
 
-Dynamic models used by \Dynawo are either precompiled models or Modelica models. The user should specify which kind of models he wants to use (he can use both). These items may have an additional ``directory'' attribute with the path to case-specific models.
+Dynamic models used by \Dynawo are either precompiled models or Modelica models. The user should specify which kind of models he wants to use (he can use both). These items may have ``directory'' sub-items with the path to case-specific models.
 
 \begin{lstlisting}[language=XML, morekeywords={precompiledModels, modelicaModels}]
 <job name="MyJOB">
@@ -374,10 +395,22 @@ Dynamic models used by \Dynawo are either precompiled models or Modelica models.
   <modeler compileDir="outputs/compilation">
       ...
       <precompiledModels useStandardModels="true"/>
-      <modelicaModels directory="MyDirectory" useStandardModels="true"/>
+      <modelicaModels useStandardModels="true">
+        <directory path="MyDirectory" recursive="false"/>
+      </modelicaModels>
   </modeler>
   ...
 </job>
+\end{lstlisting}
+
+With ``useStandardModels'' set to true, the models delivered with \Dynawo are used: they are searched in the directory given by the environment variable \texttt{DYNAWO\_DDB\_DIR}. Additional directories can be given with ``directory'' sub-items, each with a ``path'' and a ``recursive'' attribute (true to also search the sub-directories).
+Two precompiled models with the same library file name in these directories are an error. \\
+
+For Modelica models, the ``modelExtension'' attribute sets the extension of the Modelica files searched in the additional directories (``.mo'' by default). For precompiled models, the extension is always the one of the shared libraries of the system (``.so'' on Linux). \\
+
+The network is given in the ``network'' item of the modeler, with the network file (``iidmFile'' attribute) and, optionally, the parameters of the network model (``parFile'' and ``parId'' attributes):
+\begin{lstlisting}[language=XML, morekeywords={network}]
+<network iidmFile="MyNetwork.iidm" parFile="MyPar.par" parId="8"/>
 \end{lstlisting}
 
 \subsubsection{Start a simulation from the end of another one}
@@ -446,6 +479,12 @@ Three export modes are available for constraints: TXT, XML or JSON.
 \end{lstlisting}
 Four export modes are available for the timeline: TXT, XML, CSV or JSON.
 
+Two optional attributes change the exported events:
+\begin{itemize}
+  \item ``exportTime'' (boolean, true by default): set to false, the time of the events is not written;
+  \item ``maxPriority'' (integer, no limit by default): the events with a priority strictly greater than this value are not written (the events without priority are always written).
+\end{itemize}
+
 \item \textbf{Timetable}: The user can follows the advancement of \Dynawo during the simulation by adding the item ``timetable'' in the jobs file, and by specifying the number of iterations between two dumps in the file.
 
 \begin{lstlisting}[language=XML, morekeywords={timeline},numbers=none]
@@ -456,6 +495,12 @@ Four export modes are available for the timeline: TXT, XML, CSV or JSON.
 
 \begin{lstlisting}[language=XML, morekeywords={finalState},numbers=none]
 <finalState exportIIDMFile="true" exportDumpFile="true"/>
+\end{lstlisting}
+
+With the optional ``timestamp'' attribute (in seconds), the state is exported at this time of the simulation instead of the end, in files prefixed with the time (for example \path{50_outputState.dmp}). Several ``finalState'' items can be given to export the state at several times.
+
+\begin{lstlisting}[language=XML, morekeywords={finalState},numbers=none]
+<finalState exportIIDMFile="false" exportDumpFile="true" timestamp="50"/>
 \end{lstlisting}
 
 \item \textbf{Curves}: the user can plot curves at the end of the simulation. To do so, he should specify the name of the file containing the list of the variables to be plotted, the export mode and optionally a step on simulation iteration or on simulation time (in seconds).
@@ -547,7 +592,18 @@ For each ``appender'', a format could be configured to set how the log should be
 
 where ``lvlFilter'' is used to filter the trace exported by giving the minimum level exported. For example, if a level filter of ``WARN'' is set, only logs declared as ``WARN'' or ``ERROR'' will be exported. \\
 
-The available filters are: DEBUG, INFO, WARN, ERROR.
+The available filters are: DEBUG, INFO, WARN, ERROR. \\
+
+The format is set by three optional attributes of the ``appender'':
+\begin{itemize}
+  \item ``timeStampFormat'': format of the date and time, with the codes of the C function strftime (``\%Y-\%m-\%d \%H:\%M:\%S'' by default); an empty value removes the date and time. Setting the environment variable \texttt{DYNAWO\_LOGS\_NO\_TIMESTAMP} to YES removes them in all appenders;
+  \item ``showLevelTag'' (boolean, true by default): set to false, the level of the message is not written;
+  \item ``separator'': text written between the parts of the line (`` | '' by default).
+\end{itemize}
+
+\begin{lstlisting}[language=XML, morekeywords={appender},numbers=none]
+<appender tag="" file="dynawo.log" lvlFilter="INFO" timeStampFormat="%H:%M:%S" showLevelTag="false" separator=" - "/>
+\end{lstlisting}
 \end{itemize}
 
 \subsubsection{Specify the local initialization solver parameters}
@@ -769,7 +825,13 @@ In the dyd file, several ``unitDynamicModel'' can be assembled to build a macro 
 </modelicaModel>
 \end{lstlisting}
 
-We use this technique for example to assemble the physical model of a generator with the models of its regulations: the result is a macro model of a generator with its controllers.
+We use this technique for example to assemble the physical model of a generator with the models of its regulations: the result is a macro model of a generator with its controllers. \\
+
+Two optional attributes of the ``modelicaModel'' (and of the ``modelTemplate'') item set how the model is compiled:
+\begin{itemize}
+\item ``useAliasing'' (boolean, true by default): the variables that are equal to another variable (aliases) are removed from the system and computed from it; set to false, they stay variables of the system, and ``generateCalculatedVariables'' is also set to false;
+\item ``generateCalculatedVariables'' (boolean, true by default): the variables that can be computed from the others are turned into calculated variables, which are not unknowns of the system; set to false, they stay variables of the system.
+\end{itemize}
 
 \subsubsection{Use a template model}
 
@@ -879,7 +941,9 @@ And then we can use this macro connection as many times as needed with the keywo
 <macroConnect connector="M1S_OMEGAREF_CONNECTOR" id1="MODEL_OMEGA_REF" index1="2" id2="Generator2"/>
 \end{lstlisting}
 
-A macro connection can also contain an ``initConnect'' statement.
+A macro connection can also contain an ``initConnect'' statement. \\
+
+In the variable names of a macro connector, the macro @INDEX@ is replaced by the ``index1'' attribute of the ``macroConnect'' for the variables of the first model and by ``index2'' for the variables of the second model. In the same way, the macro @NAME@ is replaced by the ``name1'' or ``name2'' attribute. A ``macroConnect'' that does not give the index or the name used by its connector is an error.
 
 \subsubsection{Define sets of static references}
 
