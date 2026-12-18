@@ -12,40 +12,32 @@
     simulation tools for power systems.
 -->
 <curvesInput xmlns="http://www.rte-france.com/dynawo">
-    <curve model="NETWORK" variable="L4032-4044_state"/>
+    <curve model="NETWORK" variable="L4032-4042_breaker1_state"/>
+    <curve model="NETWORK" variable="L4032-4042_breaker2_state"/>
     <curve model="NETWORK" variable="L4032-4042_state"/>
     <curve model="NETWORK" variable="L4032-4042_P1" factor="100"/>
     <curve model="NETWORK" variable="L4032-4042_Q1" factor="100"/>
-    <curve model="NETWORK" variable="L4032-4042_iS1ToS2Side1"/>
     <curve model="NETWORK" variable="L4032-4042_P2" factor="100"/>
     <curve model="NETWORK" variable="L4032-4042_Q2" factor="100"/>
-    <curve model="NETWORK" variable="L4032-4042_iS2ToS1Side2"/>
+    <curve model="NETWORK" variable="4032_401_U"/>
+    <curve model="NETWORK" variable="4042_401_U"/>
     <curve model="NETWORK" variable="Tr4042-g14_P1" factor="100"/>
     <curve model="NETWORK" variable="Tr4042-g14_Q1" factor="100"/>
-    <curve model="NETWORK" variable="Tr4042-g14_iS1ToS2Side1"/>
-    <curve model="NETWORK" variable="Tr4042-g14_P2" factor="100"/>
-    <curve model="NETWORK" variable="Tr4042-g14_Q2" factor="100"/>
-    <curve model="NETWORK" variable="Tr4042-g14_iS2ToS1Side2"/>
     <curve model="NETWORK" variable="42_1_P" factor="100"/>
     <curve model="NETWORK" variable="42_1_Q" factor="100"/>
     <curve model="g01" variable="generator_PGen"/>
-    <curve model="g01" variable="generator_PGenPu"/>
-    <curve model="g01" variable="generator_P0Pu"/>
     <curve model="g01" variable="generator_UPu"/>
     <curve model="NETWORK" variable="61_1_P"/>
     <curve model="NETWORK" variable="61_1_Q"/>
+    <curve model="NETWORK" variable="61_1_PRefPu"/>
+    <curve model="NETWORK" variable="61_1_QRefPu"/>
     <curve model="NETWORK" variable="62_1_P"/>
     <curve model="NETWORK" variable="62_1_Q"/>
+    <curve model="NETWORK" variable="62_1_PRefPu"/>
+    <curve model="NETWORK" variable="62_1_QRefPu"/>
     <curve model="NETWORK" variable="63_1_P"/>
     <curve model="NETWORK" variable="63_1_Q"/>
-    <curve model="SouthLoadsDelta" variable="setPoint_setPoint"/>
-    <curve model="NETWORK" variable="11_1_P"/>
-    <curve model="NETWORK" variable="11_1_Q"/>
-    <curve model="NETWORK" variable="11_1_PRefPu"/>
-    <curve model="NETWORK" variable="11_1_QRefPu"/>
-    <curve model="11_1_PRefPu" variable="input_variable"/>
-    <curve model="11_1_QRefPu" variable="input_variable"/>
-    <curve model="NETWORK" variable="12_1_P"/>
-    <curve model="NETWORK" variable="12_1_DeltaPc"/>
+    <curve model="NETWORK" variable="63_1_PRefPu"/>
+    <curve model="NETWORK" variable="63_1_QRefPu"/>
     <curve model="OmegaRef" variable="omegaRef_0_"/>
 </curvesInput>

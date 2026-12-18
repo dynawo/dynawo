@@ -1,0 +1,921 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite of
+    simulation tools for power systems.
+-->
+<dynamicModelsArchitecture xmlns="http://www.rte-france.com/dynawo">
+  <blackBoxModel id="NETWORK_Tr1011-4011_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1011-4011_state_value" var1="input_variable" id2="NETWORK" var2="Tr1011-4011_state"/>
+  <blackBoxModel id="NETWORK_Tr1011-4011_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1011-4011_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1011-4011_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr11-1011_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr11-1011_state_value" var1="input_variable" id2="NETWORK" var2="Tr11-1011_state"/>
+  <blackBoxModel id="NETWORK_Tr11-1011_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr11-1011_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr11-1011_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4011-g9_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4011-g9_state_value" var1="input_variable" id2="NETWORK" var2="Tr4011-g9_state"/>
+  <blackBoxModel id="NETWORK_Tr4011-g9_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4011-g9_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4011-g9_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1012-4012_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-4012_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-4012_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-4012_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1012-4012_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1012-4012_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1012-g1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-g1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-g1_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-g1_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1012-g1_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1012-g1_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr12-1012_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr12-1012_state_value" var1="input_variable" id2="NETWORK" var2="Tr12-1012_state"/>
+  <blackBoxModel id="NETWORK_Tr12-1012_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr12-1012_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr12-1012_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4012-g10_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4012-g10_state_value" var1="input_variable" id2="NETWORK" var2="Tr4012-g10_state"/>
+  <blackBoxModel id="NETWORK_Tr4012-g10_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4012-g10_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4012-g10_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1013-g2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1013-g2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1013-g2_state"/>
+  <blackBoxModel id="NETWORK_Tr1013-g2_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1013-g2_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1013-g2_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr13-1013_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr13-1013_state_value" var1="input_variable" id2="NETWORK" var2="Tr13-1013_state"/>
+  <blackBoxModel id="NETWORK_Tr13-1013_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr13-1013_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr13-1013_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1014-g3_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1014-g3_state_value" var1="input_variable" id2="NETWORK" var2="Tr1014-g3_state"/>
+  <blackBoxModel id="NETWORK_Tr1014-g3_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1014-g3_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1014-g3_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1021-g4_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1021-g4_state_value" var1="input_variable" id2="NETWORK" var2="Tr1021-g4_state"/>
+  <blackBoxModel id="NETWORK_Tr1021-g4_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1021-g4_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1021-g4_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1022-4022_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-4022_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-4022_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-4022_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1022-4022_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1022-4022_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1022-g5_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-g5_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-g5_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-g5_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1022-g5_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1022-g5_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr22-1022_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr22-1022_state_value" var1="input_variable" id2="NETWORK" var2="Tr22-1022_state"/>
+  <blackBoxModel id="NETWORK_Tr22-1022_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr22-1022_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr22-1022_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1-1041_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1-1041_state_value" var1="input_variable" id2="NETWORK" var2="Tr1-1041_state"/>
+  <blackBoxModel id="NETWORK_Tr1-1041_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1-1041_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1-1041_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1042-g6_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1042-g6_state_value" var1="input_variable" id2="NETWORK" var2="Tr1042-g6_state"/>
+  <blackBoxModel id="NETWORK_Tr1042-g6_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1042-g6_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1042-g6_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr2-1042_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2-1042_state_value" var1="input_variable" id2="NETWORK" var2="Tr2-1042_state"/>
+  <blackBoxModel id="NETWORK_Tr2-1042_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr2-1042_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr2-1042_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1043-g7_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1043-g7_state_value" var1="input_variable" id2="NETWORK" var2="Tr1043-g7_state"/>
+  <blackBoxModel id="NETWORK_Tr1043-g7_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1043-g7_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1043-g7_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr3-1043_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr3-1043_state_value" var1="input_variable" id2="NETWORK" var2="Tr3-1043_state"/>
+  <blackBoxModel id="NETWORK_Tr3-1043_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr3-1043_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr3-1043_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044a_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044a_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044a_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1044-4044a_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044a_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044b_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044b_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044b_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1044-4044b_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044b_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4-1044_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4-1044_state_value" var1="input_variable" id2="NETWORK" var2="Tr4-1044_state"/>
+  <blackBoxModel id="NETWORK_Tr4-1044_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4-1044_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4-1044_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045a_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045a_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045a_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1045-4045a_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045a_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045b_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045b_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045b_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr1045-4045b_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045b_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr5-1045_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr5-1045_state_value" var1="input_variable" id2="NETWORK" var2="Tr5-1045_state"/>
+  <blackBoxModel id="NETWORK_Tr5-1045_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr5-1045_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr5-1045_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr2031-4031_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2031-4031_state_value" var1="input_variable" id2="NETWORK" var2="Tr2031-4031_state"/>
+  <blackBoxModel id="NETWORK_Tr2031-4031_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr2031-4031_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr2031-4031_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr31-2031_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr31-2031_state_value" var1="input_variable" id2="NETWORK" var2="Tr31-2031_state"/>
+  <blackBoxModel id="NETWORK_Tr31-2031_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr31-2031_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr31-2031_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4031-g12_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4031-g12_state_value" var1="input_variable" id2="NETWORK" var2="Tr4031-g12_state"/>
+  <blackBoxModel id="NETWORK_Tr4031-g12_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4031-g12_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4031-g12_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr2032-g8_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2032-g8_state_value" var1="input_variable" id2="NETWORK" var2="Tr2032-g8_state"/>
+  <blackBoxModel id="NETWORK_Tr2032-g8_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr2032-g8_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr2032-g8_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr32-2032_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr32-2032_state_value" var1="input_variable" id2="NETWORK" var2="Tr32-2032_state"/>
+  <blackBoxModel id="NETWORK_Tr32-2032_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr32-2032_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr32-2032_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4021-g11_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4021-g11_state_value" var1="input_variable" id2="NETWORK" var2="Tr4021-g11_state"/>
+  <blackBoxModel id="NETWORK_Tr4021-g11_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4021-g11_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4021-g11_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4041-g13_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4041-g13_state_value" var1="input_variable" id2="NETWORK" var2="Tr4041-g13_state"/>
+  <blackBoxModel id="NETWORK_Tr4041-g13_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4041-g13_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4041-g13_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr41-4041_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr41-4041_state_value" var1="input_variable" id2="NETWORK" var2="Tr41-4041_state"/>
+  <blackBoxModel id="NETWORK_Tr41-4041_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr41-4041_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr41-4041_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4042-g14_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4042-g14_state_value" var1="input_variable" id2="NETWORK" var2="Tr4042-g14_state"/>
+  <blackBoxModel id="NETWORK_Tr4042-g14_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4042-g14_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4042-g14_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr42-4042_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr42-4042_state_value" var1="input_variable" id2="NETWORK" var2="Tr42-4042_state"/>
+  <blackBoxModel id="NETWORK_Tr42-4042_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr42-4042_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr42-4042_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr43-4043_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr43-4043_state_value" var1="input_variable" id2="NETWORK" var2="Tr43-4043_state"/>
+  <blackBoxModel id="NETWORK_Tr43-4043_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr43-4043_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr43-4043_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr46-4046_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr46-4046_state_value" var1="input_variable" id2="NETWORK" var2="Tr46-4046_state"/>
+  <blackBoxModel id="NETWORK_Tr46-4046_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr46-4046_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr46-4046_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4047-g15_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4047-g15_state_value" var1="input_variable" id2="NETWORK" var2="Tr4047-g15_state"/>
+  <blackBoxModel id="NETWORK_Tr4047-g15_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4047-g15_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4047-g15_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr47-4047_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr47-4047_state_value" var1="input_variable" id2="NETWORK" var2="Tr47-4047_state"/>
+  <blackBoxModel id="NETWORK_Tr47-4047_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr47-4047_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr47-4047_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4051-g16_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4051-g16_state_value" var1="input_variable" id2="NETWORK" var2="Tr4051-g16_state"/>
+  <blackBoxModel id="NETWORK_Tr4051-g16_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4051-g16_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4051-g16_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr51-4051_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr51-4051_state_value" var1="input_variable" id2="NETWORK" var2="Tr51-4051_state"/>
+  <blackBoxModel id="NETWORK_Tr51-4051_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr51-4051_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr51-4051_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr61-4061_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr61-4061_state_value" var1="input_variable" id2="NETWORK" var2="Tr61-4061_state"/>
+  <blackBoxModel id="NETWORK_Tr61-4061_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr61-4061_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr61-4061_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4061-g17_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4061-g17_state_value" var1="input_variable" id2="NETWORK" var2="Tr4061-g17_state"/>
+  <blackBoxModel id="NETWORK_Tr4061-g17_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4061-g17_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4061-g17_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr62-4062_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr62-4062_state_value" var1="input_variable" id2="NETWORK" var2="Tr62-4062_state"/>
+  <blackBoxModel id="NETWORK_Tr62-4062_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr62-4062_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr62-4062_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4063-g18_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4063-g18_state_value" var1="input_variable" id2="NETWORK" var2="Tr4063-g18_state"/>
+  <blackBoxModel id="NETWORK_Tr4063-g18_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4063-g18_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4063-g18_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr63-4063_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr63-4063_state_value" var1="input_variable" id2="NETWORK" var2="Tr63-4063_state"/>
+  <blackBoxModel id="NETWORK_Tr63-4063_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr63-4063_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr63-4063_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4071-g19_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4071-g19_state_value" var1="input_variable" id2="NETWORK" var2="Tr4071-g19_state"/>
+  <blackBoxModel id="NETWORK_Tr4071-g19_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4071-g19_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4071-g19_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr71-4071_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr71-4071_state_value" var1="input_variable" id2="NETWORK" var2="Tr71-4071_state"/>
+  <blackBoxModel id="NETWORK_Tr71-4071_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr71-4071_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr71-4071_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr4072-g20_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4072-g20_state_value" var1="input_variable" id2="NETWORK" var2="Tr4072-g20_state"/>
+  <blackBoxModel id="NETWORK_Tr4072-g20_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr4072-g20_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr4072-g20_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_Tr72-4072_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr72-4072_state_value" var1="input_variable" id2="NETWORK" var2="Tr72-4072_state"/>
+  <blackBoxModel id="NETWORK_Tr72-4072_TAP_CHANGER_locked_value" lib="DYNModelUpdatableBoolean"/>
+  <connect id1="NETWORK_Tr72-4072_TAP_CHANGER_locked_value" var1="input_variable" id2="NETWORK" var2="Tr72-4072_TAP_CHANGER_locked"/>
+  <blackBoxModel id="NETWORK_L1011-1013a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013a_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013a_state"/>
+  <blackBoxModel id="NETWORK_L1011-1013b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013b_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013b_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014a_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014a_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014b_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014b_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014a_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014a_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014b_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014b_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022a_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022a_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022b_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022b_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043a_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043a_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043b_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043b_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045a_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045a_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045b_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045b_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044a_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044a_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044b_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044b_state"/>
+  <blackBoxModel id="NETWORK_L1042-1045_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1045_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1045_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044a_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044a_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044b_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044b_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032a_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032a_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032b_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032b_state"/>
+  <blackBoxModel id="NETWORK_L4011-4012_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4012_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4012_state"/>
+  <blackBoxModel id="NETWORK_L4011-4021_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4021_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4021_state"/>
+  <blackBoxModel id="NETWORK_L4011-4022_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4022_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4022_state"/>
+  <blackBoxModel id="NETWORK_L4011-4071_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4071_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4071_state"/>
+  <blackBoxModel id="NETWORK_L4012-4022_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4022_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4022_state"/>
+  <blackBoxModel id="NETWORK_L4012-4071_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4071_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4071_state"/>
+  <blackBoxModel id="NETWORK_L4021-4032_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4032_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4032_state"/>
+  <blackBoxModel id="NETWORK_L4021-4042_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4042_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4042_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031a_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031a_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031b_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031b_state"/>
+  <blackBoxModel id="NETWORK_L4031-4032_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4032_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4032_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041a_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041a_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041b_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041b_state"/>
+  <blackBoxModel id="NETWORK_L4032-4042_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4042_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4042_state"/>
+  <blackBoxModel id="NETWORK_L4032-4044_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4044_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4044_state"/>
+  <blackBoxModel id="NETWORK_L4041-4044_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4044_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4044_state"/>
+  <blackBoxModel id="NETWORK_L4041-4061_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4061_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4061_state"/>
+  <blackBoxModel id="NETWORK_L4042-4043_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4043_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4043_state"/>
+  <blackBoxModel id="NETWORK_L4042-4044_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4044_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4044_state"/>
+  <blackBoxModel id="NETWORK_L4043-4044_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4044_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4044_state"/>
+  <blackBoxModel id="NETWORK_L4043-4046_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4046_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4046_state"/>
+  <blackBoxModel id="NETWORK_L4043-4047_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4047_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4047_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045a_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045a_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045b_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045b_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051a_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051a_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051b_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051b_state"/>
+  <blackBoxModel id="NETWORK_L4045-4062_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4062_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4062_state"/>
+  <blackBoxModel id="NETWORK_L4046-4047_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4046-4047_state_value" var1="input_variable" id2="NETWORK" var2="L4046-4047_state"/>
+  <blackBoxModel id="NETWORK_L4061-4062_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4061-4062_state_value" var1="input_variable" id2="NETWORK" var2="L4061-4062_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063a_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063a_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063b_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063b_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072a_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072a_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072a_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072b_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072b_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072b_state"/>
+  <blackBoxModel id="NETWORK_11_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_11_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="11_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_11_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_11_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="11_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_12_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_12_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="12_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_12_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_12_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="12_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_13_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_13_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="13_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_13_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_13_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="13_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_22_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_22_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="22_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_22_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_22_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="22_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_01_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_01_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="01_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_01_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_01_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="01_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_02_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_02_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="02_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_02_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_02_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="02_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_03_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_03_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="03_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_03_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_03_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="03_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_04_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_04_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="04_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_04_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_04_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="04_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_05_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_05_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="05_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_05_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_05_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="05_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_31_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_31_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="31_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_31_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_31_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="31_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_32_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_32_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="32_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_32_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_32_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="32_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_41_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_41_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="41_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_41_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_41_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="41_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_42_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_42_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="42_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_42_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_42_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="42_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_43_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_43_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="43_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_43_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_43_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="43_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_46_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_46_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="46_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_46_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_46_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="46_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_47_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_47_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="47_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_47_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_47_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="47_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_51_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_51_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="51_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_51_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_51_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="51_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_61_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_61_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="61_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_61_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_61_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="61_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_62_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_62_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="62_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_62_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_62_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="62_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_63_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_63_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="63_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_63_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_63_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="63_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_71_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_71_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="71_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_71_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_71_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="71_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_72_1_PRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_72_1_PRefPu_value" var1="input_variable" id2="NETWORK" var2="72_1_PRefPu"/>
+  <blackBoxModel id="NETWORK_72_1_QRefPu_value" lib="DYNModelUpdatableDiscrete"/>
+  <connect id1="NETWORK_72_1_QRefPu_value" var1="input_variable" id2="NETWORK" var2="72_1_QRefPu"/>
+  <blackBoxModel id="NETWORK_Tr1011-4011_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1011-4011_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1011-4011_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr11-1011_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr11-1011_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr11-1011_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1011-1013a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1011-1013b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr1011-4011_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1011-4011_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1011-4011_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr4011-g9_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4011-g9_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4011-g9_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4012_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4012_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4012_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4021_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4021_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4021_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4011-4022_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4022_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4022_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4071_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4071_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4071_breaker2_state"/>
+  <blackBoxModel id="NETWORK_11_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_11_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="11_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr11-1011_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr11-1011_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr11-1011_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g09_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g09_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g09_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4011-g9_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4011-g9_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4011-g9_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-4012_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-4012_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-4012_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-g1_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-g1_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-g1_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr12-1012_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr12-1012_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr12-1012_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_4012-Ind_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4012-Ind_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4012-Ind_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-4012_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-4012_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-4012_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr4012-g10_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4012-g10_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4012-g10_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4012_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4012_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4012_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4012-4022_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4022_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4022_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4012-4071_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4071_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4071_breaker2_state"/>
+  <blackBoxModel id="NETWORK_12_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_12_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="12_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr12-1012_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr12-1012_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr12-1012_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g01_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g01_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g01_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1012-g1_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1012-g1_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1012-g1_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g10_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g10_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g10_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4012-g10_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4012-g10_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4012-g10_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1013-g2_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1013-g2_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1013-g2_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr13-1013_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr13-1013_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr13-1013_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1011-1013a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1011-1013b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1011-1013b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1011-1013b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_13_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_13_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="13_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr13-1013_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr13-1013_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr13-1013_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g02_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g02_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g02_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1013-g2_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1013-g2_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1013-g2_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1014-g3_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1014-g3_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1014-g3_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1012-1014b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1012-1014b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1012-1014b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1013-1014b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1013-1014b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1013-1014b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g03_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g03_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g03_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1014-g3_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1014-g3_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1014-g3_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1021-g4_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1021-g4_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1021-g4_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g04_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g04_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g04_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1021-g4_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1021-g4_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1021-g4_breaker2_state"/>
+  <blackBoxModel id="NETWORK_1022-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_1022-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="1022-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-4022_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-4022_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-4022_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-g5_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-g5_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-g5_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr22-1022_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr22-1022_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr22-1022_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1021-1022b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1021-1022b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1021-1022b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-4022_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-4022_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-4022_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4022_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4022_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4022_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4012-4022_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4022_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4022_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_22_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_22_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="22_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr22-1022_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr22-1022_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr22-1022_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g05_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g05_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g05_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1022-g5_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1022-g5_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1022-g5_breaker2_state"/>
+  <blackBoxModel id="NETWORK_1041-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_1041-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="1041-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1-1041_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1-1041_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1-1041_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_01_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_01_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="01_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1-1041_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1-1041_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1-1041_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1042-g6_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1042-g6_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1042-g6_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr2-1042_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2-1042_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr2-1042_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1042-1045_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1045_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1045_breaker1_state"/>
+  <blackBoxModel id="NETWORK_02_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_02_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="02_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr2-1042_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2-1042_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr2-1042_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g06_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g06_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g06_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1042-g6_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1042-g6_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1042-g6_breaker2_state"/>
+  <blackBoxModel id="NETWORK_1043-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_1043-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="1043-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1043-g7_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1043-g7_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1043-g7_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr3-1043_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr3-1043_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr3-1043_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1041-1043b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1043b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1043b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_03_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_03_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="03_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr3-1043_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr3-1043_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr3-1043_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g07_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g07_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g07_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1043-g7_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1043-g7_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1043-g7_breaker2_state"/>
+  <blackBoxModel id="NETWORK_1044-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_1044-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="1044-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4-1044_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4-1044_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4-1044_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1042-1044b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1044b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1044b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1043-1044b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1043-1044b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1043-1044b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr1044-4044b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1044-4044b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1044-4044b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4032-4044_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4044_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4044_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4041-4044_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4044_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4044_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4042-4044_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4044_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4044_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4043-4044_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4044_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4044_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_04_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_04_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="04_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4-1044_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4-1044_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4-1044_breaker2_state"/>
+  <blackBoxModel id="NETWORK_1045-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_1045-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="1045-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr5-1045_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr5-1045_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr5-1045_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L1041-1045b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1041-1045b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L1041-1045b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L1042-1045_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L1042-1045_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L1042-1045_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr1045-4045b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr1045-4045b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr1045-4045b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4044-4045b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4044-4045b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4044-4045b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4045-4062_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4062_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4062_breaker1_state"/>
+  <blackBoxModel id="NETWORK_05_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_05_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="05_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr5-1045_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr5-1045_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr5-1045_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr2031-4031_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2031-4031_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr2031-4031_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr31-2031_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr31-2031_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr31-2031_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr2031-4031_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2031-4031_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr2031-4031_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr4031-g12_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4031-g12_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4031-g12_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4022-4031b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4022-4031b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4022-4031b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4031-4032_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4032_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4032_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_31_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_31_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="31_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr31-2031_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr31-2031_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr31-2031_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g12_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g12_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g12_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4031-g12_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4031-g12_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4031-g12_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr2032-g8_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2032-g8_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr2032-g8_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr32-2032_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr32-2032_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr32-2032_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L2031-2032b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L2031-2032b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L2031-2032b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_32_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_32_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="32_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr32-2032_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr32-2032_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr32-2032_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g08_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g08_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g08_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr2032-g8_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr2032-g8_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr2032-g8_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4021-g11_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4021-g11_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4021-g11_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4021_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4021_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4021_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4021-4032_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4032_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4032_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4021-4042_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4042_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4042_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g11_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g11_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g11_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4021-g11_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4021-g11_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4021-g11_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4021-4032_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4032_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4032_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4031-4032_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4032_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4032_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4032-4042_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4042_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4042_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4032-4044_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4044_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4044_breaker1_state"/>
+  <blackBoxModel id="NETWORK_4041-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4041-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4041-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4041-g13_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4041-g13_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4041-g13_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr41-4041_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr41-4041_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr41-4041_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4031-4041b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4031-4041b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4031-4041b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4041-4044_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4044_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4044_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4041-4061_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4061_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4061_breaker1_state"/>
+  <blackBoxModel id="NETWORK_41_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_41_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="41_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr41-4041_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr41-4041_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr41-4041_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g13_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g13_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g13_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4041-g13_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4041-g13_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4041-g13_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4042-g14_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4042-g14_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4042-g14_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr42-4042_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr42-4042_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr42-4042_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4021-4042_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4021-4042_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4021-4042_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4032-4042_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4032-4042_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4032-4042_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4042-4043_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4043_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4043_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4042-4044_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4044_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4044_breaker1_state"/>
+  <blackBoxModel id="NETWORK_42_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_42_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="42_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr42-4042_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr42-4042_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr42-4042_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g14_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g14_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g14_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4042-g14_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4042-g14_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4042-g14_breaker2_state"/>
+  <blackBoxModel id="NETWORK_4043-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4043-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4043-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr43-4043_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr43-4043_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr43-4043_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4042-4043_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4042-4043_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4042-4043_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4043-4044_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4044_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4044_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4043-4046_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4046_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4046_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4043-4047_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4047_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4047_breaker1_state"/>
+  <blackBoxModel id="NETWORK_43_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_43_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="43_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr43-4043_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr43-4043_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr43-4043_breaker2_state"/>
+  <blackBoxModel id="NETWORK_4046-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4046-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4046-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr46-4046_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr46-4046_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr46-4046_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4043-4046_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4046_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4046_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4046-4047_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4046-4047_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4046-4047_breaker1_state"/>
+  <blackBoxModel id="NETWORK_46_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_46_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="46_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr46-4046_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr46-4046_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr46-4046_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4047-g15_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4047-g15_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4047-g15_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr47-4047_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr47-4047_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr47-4047_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4043-4047_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4043-4047_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4043-4047_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4046-4047_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4046-4047_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4046-4047_breaker2_state"/>
+  <blackBoxModel id="NETWORK_47_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_47_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="47_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr47-4047_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr47-4047_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr47-4047_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g15_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g15_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g15_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4047-g15_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4047-g15_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4047-g15_breaker2_state"/>
+  <blackBoxModel id="NETWORK_4051-Cap_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4051-Cap_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4051-Cap_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4051-g16_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4051-g16_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4051-g16_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr51-4051_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr51-4051_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr51-4051_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4045-4051b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4051b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4051b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_51_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_51_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="51_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr51-4051_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr51-4051_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr51-4051_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g16_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g16_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g16_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4051-g16_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4051-g16_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4051-g16_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr61-4061_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr61-4061_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr61-4061_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4041-4061_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4041-4061_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4041-4061_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4061-4062_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4061-4062_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4061-4062_breaker1_state"/>
+  <blackBoxModel id="NETWORK_61_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_61_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="61_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr61-4061_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr61-4061_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr61-4061_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4061-g17_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4061-g17_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4061-g17_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr62-4062_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr62-4062_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr62-4062_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4045-4062_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4045-4062_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4045-4062_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4061-4062_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4061-4062_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4061-4062_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_62_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_62_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="62_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr62-4062_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr62-4062_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr62-4062_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g17_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g17_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g17_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4061-g17_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4061-g17_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4061-g17_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4063-g18_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4063-g18_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4063-g18_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr63-4063_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr63-4063_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr63-4063_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4062-4063b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4062-4063b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4062-4063b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_63_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_63_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="63_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr63-4063_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr63-4063_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr63-4063_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g18_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g18_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g18_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4063-g18_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4063-g18_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4063-g18_breaker2_state"/>
+  <blackBoxModel id="NETWORK_4071-Ind_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_4071-Ind_breaker_state_value" var1="input_variable" id2="NETWORK" var2="4071-Ind_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4071-g19_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4071-g19_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4071-g19_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr71-4071_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr71-4071_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr71-4071_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4011-4071_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4011-4071_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4011-4071_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4012-4071_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4012-4071_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4012-4071_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072a_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072a_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072a_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072b_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072b_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072b_breaker1_state"/>
+  <blackBoxModel id="NETWORK_71_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_71_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="71_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr71-4071_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr71-4071_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr71-4071_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g19_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g19_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g19_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4071-g19_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4071-g19_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4071-g19_breaker2_state"/>
+  <blackBoxModel id="NETWORK_Tr4072-g20_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4072-g20_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr4072-g20_breaker1_state"/>
+  <blackBoxModel id="NETWORK_Tr72-4072_breaker1_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr72-4072_breaker1_state_value" var1="input_variable" id2="NETWORK" var2="Tr72-4072_breaker1_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072a_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072a_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072a_breaker2_state"/>
+  <blackBoxModel id="NETWORK_L4071-4072b_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_L4071-4072b_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="L4071-4072b_breaker2_state"/>
+  <blackBoxModel id="NETWORK_72_1_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_72_1_breaker_state_value" var1="input_variable" id2="NETWORK" var2="72_1_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr72-4072_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr72-4072_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr72-4072_breaker2_state"/>
+  <blackBoxModel id="NETWORK_g20_breaker_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_g20_breaker_state_value" var1="input_variable" id2="NETWORK" var2="g20_breaker_state"/>
+  <blackBoxModel id="NETWORK_Tr4072-g20_breaker2_state_value" lib="DYNModelUpdatableInteger"/>
+  <connect id1="NETWORK_Tr4072-g20_breaker2_state_value" var1="input_variable" id2="NETWORK" var2="Tr4072-g20_breaker2_state"/>
+</dynamicModelsArchitecture>
