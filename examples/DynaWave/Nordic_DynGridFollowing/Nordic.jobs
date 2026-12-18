@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <dyn:jobs xmlns:dyn="http://www.rte-france.com/dynawo">
   <dyn:job name="Nordic32 with Dyn Grid Following model">
-    <dyn:solver lib="dynawo_SolverSIM" parFile="Solver.par" parId="Solver" />
+    <dyn:solver lib="dynawo_SolverSIM" parFile="Solvers.par" parId="SIM" />
     <dyn:modeler compileDir="outputs/compilation">
       <dyn:network iidmFile="Nordic.xiidm" parFile="Network.par" parId="Network" />
       <dyn:dynModels dydFile="Nordic.dyd" />
@@ -14,7 +14,27 @@
       <dyn:dumpInitValues local="true" global="true" init="true" />
       <dyn:timeline exportMode="XML" />
       <dyn:finalState exportIIDMFile="false" exportDumpFile="false" />
-      <dyn:curves inputFile="Nordic.crv" exportMode="CSV" />
+      <dyn:curves inputFile="Nordic.crv" exportMode="CSV" timeStep="0.1"/>
+      <dyn:logs>
+        <dyn:appender tag="" file="dynawaltz.log" lvlFilter="INFO" />
+      </dyn:logs>
+    </dyn:outputs>
+  </dyn:job>
+  <dyn:job name="Nordic32 with Dyn Grid Following model with dynamic lines">
+    <dyn:solver lib="dynawo_SolverSIM" parFile="Solvers.par" parId="SIM" />
+    <dyn:modeler compileDir="outputs/compilation">
+      <dyn:network iidmFile="Nordic.xiidm" parFile="Network_dynamic.par" parId="Network" />
+      <dyn:dynModels dydFile="Nordic_dynamic.dyd" />
+      <dyn:dynModels dydFile="Events.dyd" />
+      <dyn:precompiledModels useStandardModels="true" />
+      <dyn:modelicaModels useStandardModels="false" />
+    </dyn:modeler>
+    <dyn:simulation startTime="0" stopTime="145.245" precision="1.0E-6" /><!--with dynamic line the simulation lasts few seconds longer-->
+    <dyn:outputs directory="outputs_dynamic">
+      <dyn:dumpInitValues local="true" global="true" init="true" />
+      <dyn:timeline exportMode="XML" />
+      <dyn:finalState exportIIDMFile="false" exportDumpFile="false" />
+      <dyn:curves inputFile="Nordic.crv" exportMode="CSV"  timeStep="0.1"/>
       <dyn:logs>
         <dyn:appender tag="" file="dynawaltz.log" lvlFilter="INFO" />
       </dyn:logs>

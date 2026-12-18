@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <dyn:parametersSet xmlns:dyn="http://www.rte-france.com/dynawo">
-  <dyn:set id="Solver">
+  <dyn:set id="SIM">
     <dyn:par type="BOOL" name="enableSilentZ" value="true" />
     <dyn:par type="DOUBLE" name="fnormtol" value="1e-4" />
     <dyn:par type="DOUBLE" name="fnormtolAlg" value="1e-4" />
@@ -40,5 +40,15 @@
     <dyn:par type="DOUBLE" name="scsteptolAlgInit" value="1e-4" />
     <dyn:par type="DOUBLE" name="scsteptolAlgJ" value="1e-4" />
     <dyn:par type="BOOL" name="skipNRIfInitialGuessOK" value="true" />
+  </dyn:set>
+  <dyn:set id="IDA">
+    <dyn:par type="INT" name="order" value="2"/>
+    <dyn:par type="DOUBLE" name="initStep" value="1e-10"/>
+    <dyn:par type="DOUBLE" name="minStep" value="1e-10"/>
+    <dyn:par type="DOUBLE" name="maxStep" value="1"/>
+    <dyn:par type="DOUBLE" name="absAccuracy" value="1e-6"/>
+    <dyn:par type="DOUBLE" name="relAccuracy" value="1e-4"/>
+    <dyn:par type="DOUBLE" name="minimalAcceptableStep" value="1e-10"/>
+    <dyn:par type="INT" name="maximumNumberSlowStepIncrease" value="40"/>
   </dyn:set>
 </dyn:parametersSet>

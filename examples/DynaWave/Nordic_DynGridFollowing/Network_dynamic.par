@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dyn:parametersSet xmlns:dyn="http://www.rte-france.com/dynawo">
+  <dyn:set id="Network">
+    <dyn:par type="DOUBLE" name="capacitor_no_reclosing_delay" value="300" />
+    <dyn:par type="DOUBLE" name="dangling_line_currentLimit_maxTimeOperation" value="90" />
+    <dyn:par type="DOUBLE" name="line_currentLimit_maxTimeOperation" value="90" />
+    <dyn:par type="BOOL" name="line_isDynamic" value="true"/>
+    <dyn:par type="DOUBLE" name="load_Tp" value="90" />
+    <dyn:par type="DOUBLE" name="load_Tq" value="90" />
+    <dyn:par type="DOUBLE" name="load_alpha" value="1" />
+    <dyn:par type="DOUBLE" name="load_alphaLong" value="0" />
+    <dyn:par type="DOUBLE" name="load_beta" value="2" />
+    <dyn:par type="DOUBLE" name="load_betaLong" value="0" />
+    <dyn:par type="BOOL" name="load_isControllable" value="false" />
+    <dyn:par type="BOOL" name="load_isRestorative" value="false" />
+    <dyn:par type="DOUBLE" name="load_zPMax" value="100" />
+    <dyn:par type="DOUBLE" name="load_zQMax" value="100" />
+    <dyn:par type="DOUBLE" name="reactance_no_reclosing_delay" value="0" />
+    <dyn:par type="DOUBLE" name="transformer_currentLimit_maxTimeOperation" value="90" />
+    <dyn:par type="DOUBLE" name="transformer_t1st_HT" value="30" />
+    <dyn:par type="DOUBLE" name="transformer_t1st_THT" value="30" />
+    <dyn:par type="DOUBLE" name="transformer_tNext_HT" value="10" />
+    <dyn:par type="DOUBLE" name="transformer_tNext_THT" value="10" />
+    <dyn:par type="DOUBLE" name="transformer_tolV" value="0.014999999700000001" />
+    <dyn:par type="BOOL" name="4032_401_hasShortCircuitCapabilities" value="true" />
+  </dyn:set>
+</dyn:parametersSet>
