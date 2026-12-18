@@ -965,10 +965,8 @@ SolverIDA::reinit() {
   modeChangeType_t modeChangeType = model_->getModeChangeType();
   if (modeChangeType == NO_MODE) return;
 
-  if (modeChangeType == MODEL_REINIT_MODE) {
-    model_->exportContinuousVariables(&vectorY_[0], &vectorYp_[0]);
-    modeChangeType == DIFFERENTIAL_MODE;
-  }
+  // only needed for modelica reinit() call by model
+  model_->exportContinuousVariables(&vectorY_[0], &vectorYp_[0]);
 
   const bool evaluateOnlyMode = optimizeReinitAlgebraicResidualsEvaluations_;
   if (modeChangeType >= minimumModeChangeTypeForAlgebraicRestoration_) {
