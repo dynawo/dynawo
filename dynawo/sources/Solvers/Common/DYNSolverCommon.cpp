@@ -17,6 +17,7 @@
  * @brief Common utility method shared between all solvers
  *
  */
+#include <algorithm>
 #include <string>
 #include <cmath>
 #include <sunmatrix/sunmatrix_sparse.h>
@@ -31,52 +32,94 @@
 namespace DYN {
 
 bool
-SolverCommon::copySparseToKINSOL(const SparseMatrix& smj, SUNMatrix& JJ, const int& size, sunindextype * lastRowVals) {
+SolverCommon::copySparseToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix, const MatrixStructure& lastStructure) {
   bool matrixStructChange = false;
-  if (SM_NNZ_S(JJ) < smj.nbElem()) {
-    free(SM_INDEXPTRS_S(JJ));
-    free(SM_INDEXVALS_S(JJ));
-    free(SM_DATA_S(JJ));
-    SM_NNZ_S(JJ) = smj.nbElem();
-    SM_INDEXPTRS_S(JJ) = reinterpret_cast<sunindextype*> (malloc((size + 1) * sizeof (sunindextype)));
-    SM_INDEXVALS_S(JJ) = reinterpret_cast<sunindextype*> (malloc(SM_NNZ_S(JJ) * sizeof (sunindextype)));
-    SM_DATA_S(JJ) = reinterpret_cast<realtype*> (malloc(SM_NNZ_S(JJ) * sizeof (realtype)));
+  if (SM_NNZ_S(sundialsMatrix) < smj.nbElem()) {
+    freeSUNMatrix(sundialsMatrix);
+    allocateSUNMatrix(smj, sundialsMatrix);
     matrixStructChange = true;
   }
 
-  // NNZ has to be actualized anyway
-  SM_NNZ_S(JJ) = smj.nbElem();
+  copySparseMatrixToSUNMatrix(smj, sundialsMatrix);
 
-  for (unsigned i = 0, iEnd = size + 1; i < iEnd; ++i) {
-    SM_INDEXPTRS_S(JJ)[i] = smj.Ap_[i];  //!!! implicit conversion from unsigned to sunindextype
-  }
-  for (unsigned i = 0, iEnd = smj.nbElem(); i < iEnd; ++i) {
-    SM_INDEXVALS_S(JJ)[i] = smj.Ai_[i];  //!!! implicit conversion from int to sunindextype
-    SM_DATA_S(JJ)[i] = smj.Ax_[i];  //!!! implicit conversion from double to realtype
-  }
-
-  if (lastRowVals != NULL) {
-    if (memcmp(lastRowVals, SM_INDEXVALS_S(JJ), sizeof (sunindextype)*SM_NNZ_S(JJ)) != 0) {
-      matrixStructChange = true;
-    }
-  } else {  // first time or size change
+  if (!hasSameStructure(smj, lastStructure)) {
     matrixStructChange = true;
   }
 
   return matrixStructChange;
 }
 
-void SolverCommon::propagateMatrixStructureChangeToKINSOL(const SparseMatrix& smj, SUNMatrix& JJ, const int& size, sunindextype** lastRowVals,
+bool
+SolverCommon::hasSameStructure(const SparseMatrix& smj, const MatrixStructure& structure) {
+  // Ap_ and Ai_ are allocated by blocks: only the first nbCol + 1 (resp. nbElem) values are meaningful
+  const std::size_t nbColPtrs = static_cast<std::size_t>(smj.nbCol() + 1);
+  const std::size_t nbNonZeros = static_cast<std::size_t>(smj.nbElem());
+  if (structure.colPtrs.size() != nbColPtrs || structure.rowVals.size() != nbNonZeros)
+    return false;
+
+  const auto& ap = smj.getAp();
+  const auto& ai = smj.getAi();
+  return std::equal(structure.colPtrs.begin(), structure.colPtrs.end(), ap.begin())
+      && std::equal(structure.rowVals.begin(), structure.rowVals.end(), ai.begin());
+}
+
+void
+SolverCommon::saveStructure(const SparseMatrix& smj, MatrixStructure& structure) {
+  const int nbColPtrs = smj.nbCol() + 1;
+  const int nbNonZeros = smj.nbElem();
+  const auto& ap = smj.getAp();
+  const auto& ai = smj.getAi();
+  structure.colPtrs.assign(ap.begin(), ap.begin() + nbColPtrs);  //!!! implicit conversion from unsigned to sunindextype
+  structure.rowVals.assign(ai.begin(), ai.begin() + nbNonZeros);  //!!! implicit conversion from unsigned to sunindextype
+}
+
+void
+SolverCommon::copySparseMatrixToSUNMatrix(SparseMatrix& smj, SUNMatrix& sundialsMatrix) {
+  SM_NNZ_S(sundialsMatrix) = smj.nbElem();
+  auto size = smj.nbCol();
+  const auto& ap = smj.getAp();
+  const auto& ai = smj.getAi();
+  const auto& ax = smj.getAx();
+  for (unsigned i = 0, iEnd = size + 1; i < iEnd; ++i) {
+    SM_INDEXPTRS_S(sundialsMatrix)[i] = ap[i];  //!!! implicit conversion from unsigned to sunindextype
+  }
+  for (unsigned i = 0, iEnd = smj.nbElem(); i < iEnd; ++i) {
+    SM_INDEXVALS_S(sundialsMatrix)[i] = ai[i];  //!!! implicit conversion from int to sunindextype
+    SM_DATA_S(sundialsMatrix)[i] = ax[i];  //!!! implicit conversion from double to realtype
+  }
+}
+
+void SolverCommon::allocateSUNMatrix(SparseMatrix& smj, SUNMatrix& sundialsMatrix) {
+  auto size = smj.nbCol();
+  SM_NNZ_S(sundialsMatrix) = smj.nbElem();
+  SM_INDEXPTRS_S(sundialsMatrix) = reinterpret_cast<sunindextype*> (malloc((size + 1) * sizeof (sunindextype)));
+  SM_INDEXVALS_S(sundialsMatrix) = reinterpret_cast<sunindextype*> (malloc(SM_NNZ_S(sundialsMatrix) * sizeof (sunindextype)));
+  SM_DATA_S(sundialsMatrix) = reinterpret_cast<realtype*> (malloc(SM_NNZ_S(sundialsMatrix) * sizeof (realtype)));
+}
+
+void
+SolverCommon::freeSUNMatrix(SUNMatrix& sundialsMatrix) {
+  if (SM_INDEXPTRS_S(sundialsMatrix) != NULL) {
+    free(SM_INDEXPTRS_S(sundialsMatrix));
+    SM_INDEXPTRS_S(sundialsMatrix) = NULL;
+  }
+  if (SM_INDEXVALS_S(sundialsMatrix) != NULL) {
+    free(SM_INDEXVALS_S(sundialsMatrix));
+    SM_INDEXVALS_S(sundialsMatrix) = NULL;
+  }
+  if (SM_DATA_S(sundialsMatrix) != NULL) {
+    free(SM_DATA_S(sundialsMatrix));
+    SM_DATA_S(sundialsMatrix) = NULL;
+  }
+}
+
+void SolverCommon::propagateMatrixStructureChangeToKINSOL(SparseMatrix& smj, SUNMatrix& sundialsMatrix, MatrixStructure& lastStructure,
                                                           SUNLinearSolver& LS, bool log) {
-  bool matrixStructChange = copySparseToKINSOL(smj, JJ, size, *lastRowVals);
+  bool matrixStructChange = copySparseToKINSOL(smj, sundialsMatrix, lastStructure);
 
   if (matrixStructChange) {
-    SUNLinSol_KLUReInit(LS, JJ, SM_NNZ_S(JJ), 2);  // reinit symbolic factorisation
-    if (*lastRowVals != NULL) {
-      free(*lastRowVals);
-    }
-    *lastRowVals = reinterpret_cast<sunindextype*> (malloc(sizeof (sunindextype)*SM_NNZ_S(JJ)));
-    memcpy(*lastRowVals, SM_INDEXVALS_S(JJ), sizeof (sunindextype)*SM_NNZ_S(JJ));
+    SUNLinSol_KLUReInit(LS, sundialsMatrix, SM_NNZ_S(sundialsMatrix), 2);  // reinit symbolic factorisation
+    saveStructure(smj, lastStructure);
     if (log)
       Trace::debug() << DYNLog(MatrixStructureChange) << Trace::endline;
   }
