@@ -10,10 +10,49 @@
 # of simulation tools for power systems.
 
 
+import copy
 import lxml.etree
 
 from ..utils.Common import *
 from ..utils.UpdateXMLExceptions import *
+
+
+class _SharedParsetState:
+    """
+    State of a parset XML element, shared by every Parset object wrapping it
+
+    Attributes
+    ----------
+    users : int
+        number of Parset objects wrapping the parset XML element
+    update_pass : int
+        update pass during which owner and snapshot were set
+    owner : Parset
+        first Parset object that accessed the parset XML element during the current update pass
+    snapshot : lxml.etree._Element
+        copy of the parset XML element before the current update pass modified it
+    """
+    def __init__(self):
+        self.users = 0
+        self.update_pass = None
+        self.owner = None
+        self.snapshot = None
+
+
+# key : parset XML element, value : _SharedParsetState
+_shared_parset_states = dict()
+_current_update_pass = 0
+
+
+def start_new_update_pass():
+    """
+    Notify that a new update function (ticket) is about to be applied
+
+    A parset shared by several models must be migrated once per update function: the first model accessing it
+    migrates it, the following ones read its content as it was before the update function started.
+    """
+    global _current_update_pass
+    _current_update_pass += 1
 
 
 class Parset:
@@ -22,9 +61,15 @@ class Parset:
     ----------
     __parset : lxml.etree._Element
         parset content
+    __shared_state : _SharedParsetState
+        state shared by every Parset object wrapping the same parset XML element
     """
     def __init__(self, parset):
         self.__parset = parset
+        self.__shared_state = None
+        if parset is not None:
+            self.__shared_state = _shared_parset_states.setdefault(parset, _SharedParsetState())
+            self.__shared_state.users += 1
 
     # ---------------------------------------------------------------
     #   USER METHODS
@@ -63,6 +108,7 @@ class Parset:
 
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.add_param.__name__)
+        self.__register_access()
 
         params_with_same_name = self.__parset.xpath('./dyn:par[@name="' + param_name + '"]', namespaces=NAMESPACE_URI)
         if len(params_with_same_name) == 0:
@@ -98,6 +144,7 @@ class Parset:
 
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.add_ref.__name__)
+        self.__register_access()
 
         refs_with_same_name = self.__parset.xpath('./dyn:reference[@name="' + ref_name + '"]', namespaces=NAMESPACE_URI)
         if len(refs_with_same_name) == 0:
@@ -123,6 +170,7 @@ class Parset:
         """
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.remove_param_or_ref.__name__)
+        self.__register_access()
 
         input_xpath = './*[self::dyn:par or self::dyn:reference][@name="' + param_name + '"]'
         elem = self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
@@ -143,6 +191,7 @@ class Parset:
         """
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.change_param_or_ref_name.__name__)
+        self.__register_access()
 
         input_xpath = './*[self::dyn:par or self::dyn:reference][@name="' + current_name + '"]'
         elem = self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
@@ -156,9 +205,10 @@ class Parset:
     def get_param_value(self, param_name):
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.get_param_value.__name__)
+        self.__register_access()
 
         input_xpath = './dyn:par[@name="' + param_name + '"]'
-        elem = self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
+        elem = self.__read_xpath(input_xpath)
         if len(elem) == 1:
             elem_type = elem[0].attrib['type']
             current_elem_value = elem[0].attrib['value']
@@ -193,6 +243,7 @@ class Parset:
     def change_param_value(self, param_name, new_value):
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.change_param_value.__name__)
+        self.__register_access()
 
         input_xpath = './dyn:par[@name="' + param_name + '"]'
         parameter = self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
@@ -227,12 +278,14 @@ class Parset:
     def check_if_param_exists(self, param_name):
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.check_if_param_exists.__name__)
+        self.__register_access()
         does_param_exist = self.__check_if_parset_elem_exists(XML_PARAMETER, param_name)
         return does_param_exist
 
     def check_if_ref_exists(self, ref_name):
         if self.__parset is None:
             raise ParsetDoesNotExistError(self.check_if_ref_exists.__name__)
+        self.__register_access()
         does_ref_exist = self.__check_if_parset_elem_exists(XML_REFERENCE, ref_name)
         return does_ref_exist
 
@@ -244,13 +297,47 @@ class Parset:
         if elem_type not in [XML_PARAMETER, XML_REFERENCE]:
             raise UnknownXMLElementError(elem_type)
         input_xpath = './dyn:' + elem_type + '[@name="' + elem_name + '"]'
-        elem = self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
+        elem = self.__read_xpath(input_xpath)
         if len(elem) == 1:
             return True
         elif len(elem) == 0:
             return False
         else:
             raise DuplicateParametersError(elem_name, self.__parset.attrib['id'], self.__parset.base)
+
+    def __register_access(self):
+        """
+        If the parset XML element is shared by several Parset objects, record the first one accessing it during the
+        current update pass as its owner, and keep a copy of its content before this update pass modifies it
+        """
+        state = self.__shared_state
+        if state.users < 2 or state.update_pass == _current_update_pass:
+            return
+        state.update_pass = _current_update_pass
+        state.owner = self
+        state.snapshot = copy.deepcopy(self.__parset)
+
+    def __read_xpath(self, input_xpath):
+        """
+        Evaluate a read-only xpath on the parset content
+
+        The owner of the parset XML element (or a Parset object that does not share it) reads its current content.
+        The other Parset objects sharing it read first its content as it was before the current update pass, so that
+        the update function finds the parameters it migrates even if the owner already migrated them; they read its
+        current content only for elements absent from this copy (elements added during the current update pass).
+
+        Parameter:
+            input_xpath (str): xpath relative to the parset XML element
+
+        Returns:
+            elems (list[lxml.etree._Element]): elements matching the xpath
+        """
+        state = self.__shared_state
+        if state.users >= 2 and state.owner is not self and state.snapshot is not None:
+            elems = state.snapshot.xpath(input_xpath, namespaces=NAMESPACE_URI)
+            if len(elems) != 0:
+                return elems
+        return self.__parset.xpath(input_xpath, namespaces=NAMESPACE_URI)
 
     def __convert_str_to_bool(self, param_name, param_value):
         if param_value == XML_TRUE:

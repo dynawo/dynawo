@@ -52,6 +52,7 @@ set(MODEL_FILES
   Dc1a.mandatoryParam
   Dc1c.mo
   Dc1c.extvar
+  Dc1c.mandatoryParam
   ExAc1.mo
   ExAc1.extvar
   ExAc1.mandatoryParam

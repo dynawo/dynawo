@@ -46,7 +46,7 @@ class TestDyd(unittest.TestCase):
         ref_par_file_path = os.path.join(test_dir_path, "reference/fic_PAR.xml")
         project_env = dict(os.environ)
         project_env['PYTHONPATH'] = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
-        subprocess.run(["python", update_XML_script,
+        subprocess.run([sys.executable, update_XML_script,
                         "--job", input_job_file_path,
                         "--origin", "1.3.0",
                         "--version", "1.4.0",
