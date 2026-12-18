@@ -12,12 +12,12 @@
     simulation tools for power systems.
 -->
 <dyn:jobs xmlns:dyn="http://www.rte-france.com/dynawo">
-    <dyn:job name="Nordic Test System with a fault, the tripping of a line and a voltage collapse">
+    <dyn:job name="Nordic node-breaker interactive simulation - external clock">
         <dyn:solver lib="dynawo_SolverSIM" parFile="Solver.par" parId="Solver"/>
         <dyn:modeler compileDir="outputs/compilation">
             <dyn:network iidmFile="Nordic.xiidm" parFile="Network.par" parId="Network"/>
             <dyn:dynModels dydFile="Nordic.dyd"/>
-            <dyn:dynModels dydFile="Events.dyd"/>
+            <dyn:dynModels dydFile="RTConnectors.dyd"/>
             <dyn:precompiledModels useStandardModels="true"/>
             <dyn:modelicaModels useStandardModels="false"/>
         </dyn:modeler>
@@ -28,7 +28,7 @@
             <dyn:finalState exportIIDMFile="true" exportDumpFile="true"/>
             <dyn:curves inputFile="Nordic.crv" exportMode="CSV"/>
             <dyn:logs>
-                <dyn:appender tag="" file="dynawaltz.log" lvlFilter="DEBUG"/>
+                <dyn:appender tag="" file="dynawaltz.log" lvlFilter="INFO"/>
             </dyn:logs>
         </dyn:outputs>
         <dyn:interactiveSettings couplingTimeStep="1">
