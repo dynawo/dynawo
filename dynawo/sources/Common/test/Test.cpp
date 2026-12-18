@@ -452,6 +452,19 @@ TEST(CommonTest, testSparseMatrix) {
   check_status = mat.check();
   ASSERT_EQ(SparseMatrix::CHECK_ZERO_ROW, check_status.code);
   ASSERT_EQ(1, check_status.info);
+
+  // zero row 0: the unused part of the row index array (filled with 0) must not hide it
+  mat.init(3, 3);
+  mat.changeCol();
+  mat.addTerm(1, 1.);
+  mat.changeCol();
+  mat.addTerm(2, 1.);
+  mat.changeCol();
+  mat.addTerm(1, 1.);
+
+  check_status = mat.check();
+  ASSERT_EQ(SparseMatrix::CHECK_ZERO_ROW, check_status.code);
+  ASSERT_EQ(0, check_status.info);
 }
 
 TEST(CommonTest, testSparseMatrixStructuralTerm) {
@@ -497,6 +510,33 @@ TEST(CommonTest, testSparseMatrixStructuralTerm) {
   ASSERT_DOUBLE_EQ(M.Ax_[1], 0.);
 
   setCurrentPrecision(previousPrecision);
+}
+
+TEST(CommonTest, testSparseMatrixNanOrInfTerms) {
+  SparseMatrix smj;
+  smj.init(3, 3);
+  smj.changeCol();
+  smj.addTerm(0, 1.);
+  smj.changeCol();
+  smj.addTerm(2, nan(""));
+  smj.addTerm(1, 2.);
+  smj.changeCol();
+  const double zero = 0.;
+  smj.addStructuralTerm(1, 1. / zero);
+  ASSERT_EQ(smj.nbColStarted(), 3);
+
+  // (row, column) of each NaN or infinite term, in insertion order
+  const std::vector<std::pair<int, int> >& terms = smj.getNanOrInfTerms();
+  ASSERT_EQ(terms.size(), 2U);
+  ASSERT_EQ(terms[0], std::make_pair(2, 1));
+  ASSERT_EQ(terms[1], std::make_pair(1, 2));
+
+  // init resets the list, like the withoutNan/withoutInf flags
+  smj.init(3, 3);
+  ASSERT_TRUE(smj.getNanOrInfTerms().empty());
+  ASSERT_EQ(smj.nbColStarted(), 0);
+  ASSERT_EQ(smj.withoutNan(), true);
+  ASSERT_EQ(smj.withoutInf(), true);
 }
 
 

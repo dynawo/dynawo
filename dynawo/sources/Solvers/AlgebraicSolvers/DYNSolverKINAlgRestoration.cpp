@@ -292,18 +292,22 @@ SolverKINAlgRestoration::evalF_KIN(N_Vector yy, N_Vector rr, void *data) {
 
 #if _DEBUG_
 void
-SolverKINAlgRestoration::checkJacobian(const SparseMatrix& smj, Model& model) {
-  SparseMatrix::CheckError error = smj.check();
-  string sub_model_name;
+SolverKINAlgRestoration::checkJacobian(const SparseMatrix& smj, Model& model, const vector<int>& indexF, const vector<int>& indexY) {
+  const SparseMatrix::CheckError error = smj.check();
+  string subModelName;
   string equation;
-  string equation_bis;
-  int local_index;
+  int localIndex;
+  // smj is the reduced jacobian: its indices must be converted back to global indices
   switch (error.code) {
-  case SparseMatrix::CHECK_ZERO_ROW:
-    throw DYNError(DYN::Error::SOLVER_ALGO, SolverJacobianWithNulRow, error.info, model.getVariableName(error.info));
-  case SparseMatrix::CHECK_ZERO_COLUMN:
-    model.getFInfos(error.info, sub_model_name, local_index, equation);
-    throw DYNError(DYN::Error::SOLVER_ALGO, SolverJacobianWithNulColumn, error.info, equation);
+  case SparseMatrix::CHECK_ZERO_ROW: {
+    const int globalYIndex = indexY[error.info];
+    throw DYNError(DYN::Error::SOLVER_ALGO, SolverJacobianWithNulRow, globalYIndex, model.getVariableName(globalYIndex));
+  }
+  case SparseMatrix::CHECK_ZERO_COLUMN: {
+    const int globalFIndex = indexF[error.info];
+    model.getFInfos(globalFIndex, subModelName, localIndex, equation);
+    throw DYNError(DYN::Error::SOLVER_ALGO, SolverJacobianWithNulColumn, globalFIndex, equation);
+  }
   case SparseMatrix::CHECK_OK:
     // do nothing
     break;
@@ -329,7 +333,7 @@ SolverKINAlgRestoration::evalJ_KIN(N_Vector /*yy*/, N_Vector /*rr*/,
   smj.erase(solver->ignoreY_, solver->ignoreF_, smjKin);
 #if _DEBUG_
   if (solver->checkJacobian_) {
-    checkJacobian(smjKin, model);
+    checkJacobian(smjKin, model, solver->indexF_, solver->indexY_);
   }
 #endif
   SolverCommon::propagateMatrixStructureChangeToKINSOL(smjKin, JJ, size, &solver->lastRowVals_, solver->linearSolver_, true);

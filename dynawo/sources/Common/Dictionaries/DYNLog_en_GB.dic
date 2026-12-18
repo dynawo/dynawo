@@ -300,6 +300,8 @@ XmlParsingError               =             error while parsing file %1% : %2%
 ExecutingCommand              =             executing command : %1%
 UnexpectedError               =             unexpected error
 DelayMode                     =             %1% mode for delay %2% with delayTime %3%
+JacobianNanInfTerms           =             %1% NaN or Inf term(s) in the jacobian of model %2%, the first %3% are:
+JacobianNanInfTerm            =             equation F[%1%]: %2% / variable x[%3%]: %4%
 Linearization                 =             linearization at time %1%
 // --> RT
 ActionListExtendedNetwork     =             action list extended for NETWORK SubModel
