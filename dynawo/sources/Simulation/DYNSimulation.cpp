@@ -312,6 +312,11 @@ Simulation::configureSimulationOutputs() {
     configureLostEquipmentsOutputs();
     configureLinearizationOutputs();
   }
+
+  if (jobEntry_->getSimulationEntry()->getEnableRealTimeTracking()) {
+    stepDurations_.reset(new StepDurationsCollection());
+    stepDurationsFile_ = createAbsolutePath("simRT.csv", outputsDirectory_);
+  }
 }
 
 void
@@ -1050,6 +1055,11 @@ Simulation::simulate() {
     }
     int currentIterNb = 0;
     double nextTimeStep = 0;
+
+    // Start of the simulation loop, after initialization: origin of the elapsed time of the step durations
+    if (stepDurations_)
+      stepDurations_->start();
+
     while (!end() && !SignalHandler::gotExitSignal() && criteriaChecked) {
       double elapsed = timer.elapsed();
       double timeout = jobEntry_->getSimulationEntry()->getTimeout();
@@ -1060,6 +1070,9 @@ Simulation::simulate() {
       }
 
       const bool isCheckCriteriaIter = data_ && activateCriteria_ && currentIterNb % criteriaStep_ == 0;
+
+      if (stepDurations_)
+        stepDurations_->beginStep();
 
       solver_->solve(tStop_, tCurrent_);
       solver_->printSolve();
@@ -1119,6 +1132,9 @@ Simulation::simulate() {
         linearizationExporter_->exportLinearizedSystem(model_->evalLinearization(tCurrent_, solver_->getCurrentY(), solver_->getCurrentYP()),
                                                        linearizationDir);
       }
+
+      if (stepDurations_)
+        stepDurations_->endStep(tCurrent_);
 
       if (hasIntermediateStateToDump() && !isCheckCriteriaIter) {
         // In case it was not already done beause of check criteria and intermediate state dump will be done at least one for current
@@ -1346,6 +1362,14 @@ Simulation::terminate() {
     Timer timer2("DataInterfaceIIDM::exportStateVariables");
 #endif
     data_->exportStateVariables();
+  }
+
+  if (stepDurations_ && !stepDurations_->empty()) {
+    ofstream fileStepDurations;
+    openFileStream(fileStepDurations, stepDurationsFile_);
+    stepDurations_->exportToStream(fileStepDurations);
+    fileStepDurations.close();
+    fs::permissions(stepDurationsFile_, fs::group_read | fs::group_write | fs::owner_write | fs::others_write | fs::owner_read | fs::others_read);
   }
 
   if (data_ && isLostEquipmentsExported() && !lostEquipmentsOutputFile_.empty()) {
