@@ -113,6 +113,31 @@ mainly to handle compilation of Modelica models. Below we explain how to use
 them to generate a .so library or to compile Modelica models at run-time.
 \textbf{Nevertheless, if you want to often use a new Modelica model into your simulations, we recommend adding it to the \Dynawo library (for this, see \ref{Dynawo_Advanced_Documentation_Adding_Modelica_Model_To_Library}).} \\
 
+\subsection{Environment variables}
+
+The \Dynawo launcher and the \lstinline[language=bash]{envDynawo.sh} script set the environment variables needed by the executables. They only need to be set by hand when the executables are called directly.
+
+\begin{table}[H]
+\center
+\begin{tabular}{ l | p{4cm} }
+\toprule
+\textbf{{Name}} & \textbf{{Description}} \\
+\midrule
+\footnotesize{DYNAWO\_INSTALL\_DIR} & \small{installation directory of \Dynawo} \\
+\footnotesize{DYNAWO\_DDB\_DIR} & \small{directory of the models delivered with \Dynawo (precompiled models and Modelica library), used when ``useStandardModels'' is true} \\
+\footnotesize{DYNAWO\_RESOURCES\_DIR} & \small{directories of the resources (dictionaries...), separated by ``:''} \\
+\footnotesize{DYNAWO\_DICTIONARIES} & \small{name of the mapping file of the dictionaries (without its .dic extension), searched in the resources directories} \\
+\footnotesize{DYNAWO\_SCRIPTS\_DIR} & \small{directory of the scripts used to compile the Modelica models} \\
+\footnotesize{DYNAWO\_LIBIIDM\_EXTENSIONS} & \small{directories of the IIDM extension libraries, separated by ``:'' (``;'' on Windows)} \\
+\footnotesize{DYNAWO\_USE\_XSD\_VALIDATION} & \small{true to validate the input files against their XSD schemas} \\
+\footnotesize{DYNAWO\_XSD\_DIR} & \small{directory of the XSD schemas, used when the validation is activated} \\
+\footnotesize{DYNAWO\_LOGS\_NO\_TIMESTAMP} & \small{YES to remove the date and time from all the logs} \\
+\footnotesize{DYNAWO\_HEADER\_FILES\_FOR\_PREASSEMBLED} & \small{additional header files, separated by spaces, given to the compilation of the models compiled at run time} \\
+\bottomrule
+\end{tabular}
+\caption{Environment variables read by the \Dynawo executables}
+\end{table}
+
 \subsection[Dynawo commands]{\Dynawo commands}
 
 To see all available \Dynawo commands run:
@@ -207,6 +232,15 @@ In this model the \lstinline[language=Modelica]{v} variable needs to be connecte
 A Test.extvar file is needed to declare the variable as \textbf{external}:
 
 \lstinputlisting[language=XML,title=Test.extvar]{../resources/exampleExecutables/TestCompile/ExternalVariables/Test.extvar}
+
+Each ``variable'' of an extvar file has the following attributes:
+\begin{itemize}
+\item ``id'': name of the variable in the Modelica model;
+\item ``type'': continuous, discrete, boolean, continuousArray or discreteArray;
+\item ``size'': number of elements, for the array types;
+\item ``optional'' (boolean, false by default): an optional continuous variable may stay unconnected; a non-optional one must be connected, otherwise the simulation fails;
+\item ``defaultValue'' (0 by default): value of an optional continuous variable that is not connected.
+\end{itemize}
 
 To generate the .so library of this model, the following commands are used:
 \begin{lstlisting}[language=bash,deletekeywords={jobs,help}]
