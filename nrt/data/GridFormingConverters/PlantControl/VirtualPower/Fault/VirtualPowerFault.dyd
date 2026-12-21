@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+    Copyright (c) 2026, RTE (http://www.rte-france.com)
+    See AUTHORS.txt
+    All rights reserved.
+    This Source Code Form is subject to the terms of the Mozilla Public
+    License, v. 2.0. If a copy of the MPL was not distributed with this
+    file, you can obtain one at http://mozilla.org/MPL/2.0/.
+    SPDX-License-Identifier: MPL-2.0
+
+    This file is part of Dynawo, a hybrid C++/Modelica open source suite
+    of simulation tools for power systems.
+-->
+<dyn:dynamicModelsArchitecture xmlns:dyn="http://www.rte-france.com/dynawo">
+  <!-- 250 ms bolted fault at the regulated bus, as in Y. Laba, PhD thesis, Centrale Lille, 2025, section 3.2.2, Fig. 3.4, with plant controller:
+       Infinite bus -> Line1 (Xg = 0.05 pu, Rg/Xg = 0.1, base SNom) -> Measurements -> plant terminal (regulated bus, bolted fault)
+       [negligible plant transformer and line -> GFM VSM with current saturation and virtual power] -->
+  <dyn:blackBoxModel id="PlantControlVirtualPower" lib="DynGridFormingVirtualSynchronousMachineVirtualPowerPlantControlFull" parFile="VirtualPowerFault.par" parId="1"/>
+  <dyn:blackBoxModel id="Grid" lib="InfiniteBus" parFile="VirtualPowerFault.par" parId="4"/>
+  <dyn:blackBoxModel id="nodeFault" lib="NodeFault" parFile="VirtualPowerFault.par" parId="3"/>
+  <dyn:blackBoxModel id="Line1" lib="Line" parFile="VirtualPowerFault.par" parId="10"/>
+  <dyn:blackBoxModel id="Measurements" lib="Measurements" parFile="VirtualPowerFault.par" parId="11"/>
+  <dyn:blackBoxModel id="OmegaRefSrc" lib="SetPoint" parFile="VirtualPowerFault.par" parId="5"/>
+  <dyn:blackBoxModel id="URefSrc" lib="SetPoint" parFile="VirtualPowerFault.par" parId="6"/>
+  <dyn:blackBoxModel id="PRefSrc" lib="SetPoint" parFile="VirtualPowerFault.par" parId="8"/>
+  <!-- Electrical network -->
+  <dyn:connect id1="Grid" var1="infiniteBus_terminal" id2="Line1" var2="line_terminal1"/>
+  <dyn:connect id1="Line1" var1="line_terminal2" id2="Measurements" var2="measurements_terminal1"/>
+  <dyn:connect id1="nodeFault" var1="fault_terminal" id2="Measurements" var2="measurements_terminal2"/>
+  <dyn:connect id1="Measurements" var1="measurements_terminal2" id2="PlantControlVirtualPower" var2="VSMVirtualPowerPlantControl_terminal"/>
+  <!-- Setpoints -->
+  <dyn:connect id1="OmegaRefSrc" var1="setPoint_setPoint" id2="PlantControlVirtualPower" var2="VSMVirtualPowerPlantControl_omegaRefPu"/>
+  <dyn:connect id1="PRefSrc" var1="setPoint_setPoint" id2="PlantControlVirtualPower" var2="VSMVirtualPowerPlantControl_PRefPu"/>
+  <dyn:connect id1="URefSrc" var1="setPoint_setPoint" id2="PlantControlVirtualPower" var2="VSMVirtualPowerPlantControl_URefPu"/>
+</dyn:dynamicModelsArchitecture>

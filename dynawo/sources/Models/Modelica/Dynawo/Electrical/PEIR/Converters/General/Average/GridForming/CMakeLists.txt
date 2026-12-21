@@ -24,6 +24,9 @@ set(MODEL_FILES
   DynGFMDroop.mo
   DynGFMDroop.extvar
   DynGFMDroop.mandatoryParam
+  DynGFMVSMVirtualPower.mo
+  DynGFMVSMVirtualPower.extvar
+  DynGFMVSMVirtualPower.mandatoryParam
   )
 
 #

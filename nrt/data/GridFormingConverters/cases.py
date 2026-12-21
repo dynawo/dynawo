@@ -55,6 +55,25 @@ job_file = os.path.join(os.path.dirname(__file__), "SMIB", "DynGFMVSMConvPLL", "
 
 test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
 
+###################################################################
+#      GridForming - DYNGFMVSMVirtualPower - Bolted fault         #
+###################################################################
+
+case_name = "SMIB - DynGFMVSMVirtualPower - Bolted fault"
+case_description = "SMIB -- 250 ms bolted fault at the PCC on DynGFMVSMVirtualPower, (Y. Laba thesis, Fig. 3.4)"
+job_file = os.path.join(os.path.dirname(__file__), "SMIB", "DynGFMVSMVirtualPower", "Fault", "VSMPvirt.jobs")
+
+test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
+
+###################################################################
+#       GridForming - DYNGFMVSMVirtualPower - Phase jump          #
+###################################################################
+
+case_name = "SMIB - DynGFMVSMVirtualPower - Phase jump"
+case_description = "SMIB -- Phase jump of -pi/3 on DynGFMVSMVirtualPower, (Y. Laba thesis, Fig. 3.5)"
+job_file = os.path.join(os.path.dirname(__file__), "SMIB", "DynGFMVSMVirtualPower", "PhaseJump", "VSMPvirtPhaseJump.jobs")
+
+test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
 
 ###################################################################
 #           GridForming - DYNGFMDroop - Voltage Angle Step        #
@@ -116,5 +135,25 @@ test_cases.append((case_name, case_description, job_file, 10, standardReturnCode
 case_name = "GridForming - PlantControl with Droop - RoCoF"
 case_description = "PlantControl -- Droop "
 job_file = os.path.join(os.path.dirname(__file__), "PlantControl", "Droop", "DroopPlantControl.jobs")
+
+test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
+
+#######################################################################
+#     GridForming - PlantControl with VSM & Virtual Power - Fault     #
+#######################################################################
+
+case_name = "GridForming - PlantControl with VSM & Virtual Power - Fault"
+case_description = "PlantControl -- VSM & Virtual Power -- Fault"
+job_file = os.path.join(os.path.dirname(__file__), "PlantControl", "VirtualPower", "Fault", "VirtualPowerFault.jobs")
+
+test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
+
+#######################################################################
+#  GridForming - PlantControl with VSM & Virtual Power - Phase Jump   #
+#######################################################################
+
+case_name = "GridForming - PlantControl with VSM & Virtual Power - Phase Jump"
+case_description = "PlantControl -- VSM & Virtual Power -- Phase Jump"
+job_file = os.path.join(os.path.dirname(__file__), "PlantControl", "VirtualPower", "PhaseJump", "VirtualPowerPhaseJump.jobs")
 
 test_cases.append((case_name, case_description, job_file, 10, standardReturnCodeType, standardReturnCode))
