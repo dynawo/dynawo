@@ -232,7 +232,7 @@ equation
 
   annotation(
     preferredView = "diagram",
-    Icon(graphics = {Text(origin = {-45, -130}, extent = {{-23, 10}, {21, -10}}, textString = "PAuxPu"), Text(origin = {-93, -130}, extent = {{-23, 10}, {21, -10}}, textString = "UAuxPu"), Text(origin = {-29, 11}, extent = {{-41, 19}, {97, -41}}, textString = "REPC C"), Text(origin = {81, -132}, extent = {{-21, 8}, {19, -8}}, textString = "Pf")}),
+    Icon(graphics = {Text(origin = {-45, -130}, extent = {{-23, 10}, {21, -10}}, textString = "PAuxPu"), Text(origin = {-93, -130}, extent = {{-23, 10}, {21, -10}}, textString = "UAuxPu"), Text(origin = {-29, 11}, extent = {{-41, 19}, {97, -41}}, textString = "REPC C"), Text(origin = {81, -132}, extent = {{-21, 8}, {19, -8}}, textString = "pf")}),
     Diagram(coordinateSystem(extent = {{-600, -300}, {600, 300}}), graphics),
     Documentation(info = "<html><head></head><body>
     <p>This block contains the generic WECC plant level control model type C (REPC_C), without the mechanically switched shunt (MSS) logic. It is based on the EPRI <i>Model User Guide for Generic Renewable Energy System Models</i> (3002027129, 2023), section 4.3, figures 4-14, 4-16 and 4-18, and table 4-5.</p>
