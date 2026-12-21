@@ -35,7 +35,7 @@ class TestBasicNrtUtils(unittest.TestCase):
             case_path, "IEEE14.jobs"), 1, "ALLOWED", [0])
         test.launch(5)
         self.assertFalse(test.tooLong_)
-        self.assertEqual(test.code_, 0)
+        self.assertEqual(test.code_, 0, "dynawo jobs failed:\n" + test.outputs_.decode("utf-8", "replace") + test.errors_.decode("utf-8", "replace"))
 
 
 # the main function
