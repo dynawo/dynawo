@@ -21,13 +21,13 @@ model PLL "Phase-Locked Loop"
   parameter Types.PerUnit OmegaMinPu "Lower frequency limit in pu (base OmegaNom)";
 
   //Input variables
-  Modelica.Blocks.Interfaces.RealInput omegaRefPu(start = SystemBase.omegaRef0Pu) "Reference frequency of the system in pu (base OmegaNom)" annotation(
+  Modelica.Blocks.Interfaces.RealInput omegaRefPu(start = OmegaRef0Pu) "Reference frequency of the system in pu (base OmegaNom)" annotation(
     Placement(visible = true, transformation(origin = {-150, -80}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {-110, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.ComplexBlocks.Interfaces.ComplexInput uPu(re(start = u0Pu.re), im(start = u0Pu.im)) "Complex voltage at PCC in pu (base UNom)" annotation(
     Placement(visible = true, transformation(origin = {-150, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {-110, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   //Output variables
-  Modelica.Blocks.Interfaces.RealOutput omegaPLLPu(start = SystemBase.omegaRef0Pu) "Measured frequency in pu (base OmegaNom)" annotation(
+  Modelica.Blocks.Interfaces.RealOutput omegaPLLPu(start = Omega0Pu) "Measured frequency in pu (base OmegaNom)" annotation(
     Placement(visible = true, transformation(origin = {150, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 50}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Interfaces.RealOutput phi(start = Modelica.ComplexMath.arg(u0Pu)) "Voltage phase at PCC in rad" annotation(
     Placement(visible = true, transformation(origin = {150, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0), iconTransformation(origin = {110, 10}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
@@ -38,7 +38,7 @@ model PLL "Phase-Locked Loop"
     Placement(visible = true, transformation(origin = {110, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Sources.RealExpression realExpression(y = uPu.im * cos(phi) - uPu.re * sin(phi)) annotation(
     Placement(visible = true, transformation(origin = {-85, 0}, extent = {{-45, -15}, {45, 15}}, rotation = 0)));
-  Modelica.Blocks.Continuous.LimIntegrator limIntegrator(k = Ki, outMax = OmegaMaxPu - SystemBase.omegaRef0Pu, outMin =  OmegaMinPu -SystemBase.omegaRef0Pu) annotation(
+  Modelica.Blocks.Continuous.LimIntegrator limIntegrator(k = Ki, outMax = OmegaMaxPu - SystemBase.omegaRef0Pu, outMin =  OmegaMinPu -SystemBase.omegaRef0Pu, y_start = Omega0Pu - OmegaRef0Pu) annotation(
     Placement(visible = true, transformation(origin = {0, -20}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
   Modelica.Blocks.Math.Add add1 annotation(
     Placement(visible = true, transformation(origin = {50, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
@@ -47,6 +47,8 @@ model PLL "Phase-Locked Loop"
 
   //Initial parameter
   parameter Types.ComplexVoltagePu u0Pu "Start value of complex voltage at PCC in pu (base UNom)";
+  parameter Types.AngularVelocityPu Omega0Pu = SystemBase.omegaRef0Pu "Start value of the measured frequency (frequency of the voltage at PCC) in pu (base OmegaNom)";
+  parameter Types.AngularVelocityPu OmegaRef0Pu = SystemBase.omegaRef0Pu "Start value of the reference frequency of the system (omegaRefPu input) in pu (base OmegaNom)";
 
 equation
   connect(add2.y, omegaPLLPu) annotation(
@@ -77,6 +79,8 @@ equation
 </pre>
 
 <p> If uqPu is zero, the internal phasor is locked with the measured phasor and rotates with the same frequency.</p>
+
+<p> <b>Initialization:</b> in steady state uqPu = 0, so the proportional part is zero and the integral part carries the whole deviation between the measured frequency and the reference frequency: limIntegrator.y = Omega0Pu - OmegaRef0Pu. Both start values default to SystemBase.omegaRef0Pu (integral part initialized at zero).</p>
 
 </body></html>"),
     Diagram(coordinateSystem(extent = {{-140, -100}, {140, 100}})),
