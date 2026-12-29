@@ -2438,7 +2438,6 @@ class Factory:
                 for eq in eq_list:
                     self.list_for_evalmode.append("\n  // mode linked with " + var_name + "\n")
                     self.list_for_evalmode.extend (eq.get_body_for_evalmode())
-                    self.list_for_evalmode.extend("  modeChangeType = DIFFERENTIAL_MODE;\n \n")
                     self.list_for_evalmode.append("\n")
 
         self.list_for_evalmode.append("  return modeChangeType;\n")

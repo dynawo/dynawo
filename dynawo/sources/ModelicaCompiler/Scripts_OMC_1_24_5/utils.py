@@ -1646,8 +1646,6 @@ def format_for_modelica_reinit_evalmode(body):
     entered_if = False
     exited_if = False
     nb_opened_brackets = 0
-    need_to_iterate_pattern = NEED_TO_ITERATE_ACTIVATION
-    mode_change_line = "return ALGEBRAIC_J_UPDATE_MODE;"
     for line in body:
         line = mmc_strings_len1(line)
 
@@ -1658,7 +1656,7 @@ def format_for_modelica_reinit_evalmode(body):
         line = replace_var_names(line)
 
         # entering if evaluation : only keep the mode setting line
-        if ('if' in line) and (r'VarsPre\[' in line):
+        if ('if' in line) and ("VarsPre[" in line):
             entered_if = True
 
         if (entered_if and (not exited_if)):
@@ -1674,11 +1672,7 @@ def format_for_modelica_reinit_evalmode(body):
                 text_to_return.append (line)
 
             elif (nb_opened_brackets > 0):
-                if (need_to_iterate_pattern not in line):
-                    continue
-                else:
-                    new_line = line.replace (need_to_iterate_pattern, mode_change_line)
-                    text_to_return.append (new_line)
+                text_to_return.append(line.replace (NEED_TO_ITERATE_ACTIVATION,"modeChangeType = std::max(modeChangeType, DIFFERENTIAL_MODE);"))
         else:
             text_to_return.append (line)
 

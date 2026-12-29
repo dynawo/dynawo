@@ -483,7 +483,6 @@ ModelMulti::evalZ(const double t) {
 #if defined(_DEBUG_) || defined(PRINT_TIMERS)
   Timer timer("ModelMulti::evalZ");
 #endif
-  // if (sizeZ() == 0) return;
   // calculate Z by model
   for (const auto& subModel : subModels_)
     subModel->evalZSub(t);

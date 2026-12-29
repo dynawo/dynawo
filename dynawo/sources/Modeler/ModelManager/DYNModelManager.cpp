@@ -568,18 +568,16 @@ ModelManager::evalJtPrim(const double t, const double cj, const int rowOffset, S
 
 void
 ModelManager::evalZ(const double t) {
-  // if (sizeZ() > 0) {
-    setManagerTime(t);
+  setManagerTime(t);
 
-    // setZomc reads the calculated variables through the cache (getCalculatedVar).
-    // The cache is not invalidated after setZomc: like algebraic variables, calculated variables keep
-    // their values during the discrete iterations at a given time and are only recomputed once y changes
-    if (!calculatedVarsUpToDate_) {
-      evalCalculatedVars();
-      calculatedVarsUpToDate_ = true;
-    }
-    modelModelica()->setZomc();
-  // }
+  // setZomc reads the calculated variables through the cache (getCalculatedVar).
+  // The cache is not invalidated after setZomc: like algebraic variables, calculated variables keep
+  // their values during the discrete iterations at a given time and are only recomputed once y changes
+  if (!calculatedVarsUpToDate_) {
+    evalCalculatedVars();
+    calculatedVarsUpToDate_ = true;
+  }
+  modelModelica()->setZomc();
 }
 
 modeChangeType_t
