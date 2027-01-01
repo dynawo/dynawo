@@ -1234,7 +1234,7 @@ class ReaderOMC:
             for var in self.list_vars:
                 name = var.get_name()
                 if "_dummy_der" in name:
-                    name = "der("+name.repplace("_dummy_der","")+")"
+                    name = "der("+name.replace("_dummy_der","")+")"
                 if name == var_name:
                     var.set_start_text_06inz(['{/n', var_assignment, '}'])
                     var.set_init_by_extend_in_06inz(True)
